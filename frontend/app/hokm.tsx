@@ -41,7 +41,7 @@ function reducer(st:State,action:{type:string;seat?:number;card?:Card;trump?:Sui
   if(scores[0]+scores[1]===13)return {...st,scores,status:"finished",message:scores[0]>scores[1]?"تیم شما این دور را برد!":"این دور را حریف برد."};
   return {...st,scores,trick:[],turn:w,status:"playing",message:`امتیاز دست: شما ${scores[0]} - حریف ${scores[1]}`};
  }
- if(action.type==="RESET")return initial();
+ if(action.type==="RESET")return deal();
  return st;
 }
 function initial():State{return {hands:[[],[],[],[]],trick:[],turn:0,trump:null,scores:[0,0],status:"pick",message:"خال حکم را انتخاب کن."};}
