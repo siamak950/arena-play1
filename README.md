@@ -41,6 +41,9 @@ npm run build:web
 
 پروژه Pages موجود در Cloudflare در حال حاضر به‌عنوان میزبان Arena Play تأیید نشده است؛ بدون بررسی مقصد، تنظیمات آن را تغییر ندهید. کلیدهای Supabase را در GitHub commit نکنید؛ service role فقط در محیط امن سرور قرار بگیرد.
 
+## Migrationهای دیتابیس
+- `202612220001_fix_game_finish_round_ambiguous_delete.sql`: رفع ابهام نام ستون `round_id` در حذف secret دور پس از تسویه بازی.
+
 ## گام‌های بعدی
 1. اجرای موفق CI و تست روی موبایل.
 2. تکمیل احراز هویت و اتصال امن به Supabase.
