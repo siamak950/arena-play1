@@ -34,7 +34,7 @@ export default function AuthScreen(){
   let alive=true;
   let timer:number|undefined;
   let timeout:number|undefined;
-  void supabase.auth.getSession().then(({data})=>{if(alive&&data.session)router.replace("/menu");});
+  let sessionCheckStarted=false;
   const load=()=>{
    if(!alive)return false;
    const web=window.Telegram?.WebApp;
@@ -50,6 +50,31 @@ export default function AuthScreen(){
     setLoginUsername(web?.initDataUnsafe?.user?.username||"");
     setReady(true);
     setError("");
+    if(!sessionCheckStarted){
+     sessionCheckStarted=true;
+     void (async()=>{
+      const {data:{session}}=await supabase.auth.getSession();
+      if(!alive||!session)return;
+      try{
+       const check=await fetch(SUPABASE_URL.replace(/\\/$/,"")+"/functions/v1/telegram-auth",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},
+        body:JSON.stringify({action:"validate_session",initData:data})
+       });
+       const checked=await check.json();
+       if(!alive)return;
+       if(check.ok&&checked.valid&&checked.profile?.id===session.user.id){
+        router.replace("/menu");
+       }else{
+        await supabase.auth.signOut();
+        if(alive)setError("نشست قبلی متعلق به حساب تلگرام فعلی نبود و برای جلوگیری از ورود اشتباه بسته شد. حالا با حساب درست وارد شو.");
+       }
+      }catch{
+       if(alive)setError("بررسی نشست قبلی انجام نشد. برای امنیت، دوباره وارد حساب شو.");
+       await supabase.auth.signOut();
+      }
+     })();
+    }
     if(timer)window.clearInterval(timer);
     if(timeout)window.clearTimeout(timeout);
     return true;
