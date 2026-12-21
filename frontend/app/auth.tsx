@@ -32,23 +32,47 @@ export default function AuthScreen(){
 
  useEffect(()=>{
   let alive=true;
+  let timer:number|undefined;
+  let timeout:number|undefined;
   void supabase.auth.getSession().then(({data})=>{if(alive&&data.session)router.replace("/menu");});
   const load=()=>{
+   if(!alive)return false;
    const web=window.Telegram?.WebApp;
    if(!web)return false;
-   web.ready();web.expand();
-   if(web.initData){setInitData(web.initData);setTelegramName(web.initDataUnsafe?.user?.first_name||"");setLoginUsername(web.initDataUnsafe?.user?.username||"");setReady(true);}
-   return true;
+   try{web.ready();web.expand();}catch{}
+   const data=web.initData;
+   if(typeof data==="string"&&data.length>0){
+    setInitData(data);
+    setTelegramName(web.initDataUnsafe?.user?.first_name||"");
+    setLoginUsername(web.initDataUnsafe?.user?.username||"");
+    setReady(true);
+    setError("");
+    if(timer)window.clearInterval(timer);
+    if(timeout)window.clearTimeout(timeout);
+    return true;
+   }
+   return false;
   };
-  if(load())return;
-  const script=document.createElement("script");
-  script.src="https://telegram.org/js/telegram-web-app.js";
-  script.async=true;
-  script.onload=()=>{load();};
-  script.onerror=()=>setError("اتصال به محیط تلگرام برقرار نشد. بازی را از داخل ربات باز کن.");
-  document.head.appendChild(script);
-  const timer=window.setInterval(()=>{if(load())window.clearInterval(timer);},300);
-  return()=>{alive=false;window.clearInterval(timer);};
+  // Telegram may create WebApp before initData becomes available.
+  // Keep checking the same object instead of treating its existence as ready.
+  if(!load()){
+   const scriptId="telegram-web-app-sdk";
+   if(!document.getElementById(scriptId)){
+    const script=document.createElement("script");
+    script.id=scriptId;
+    script.src="https://telegram.org/js/telegram-web-app.js";
+    script.async=true;
+    script.onerror=()=>{if(alive)setError("بارگذاری ابزار تلگرام ناموفق بود. ربات را به‌روزرسانی و دوباره باز کن.");};
+    document.head.appendChild(script);
+   }
+   timer=window.setInterval(()=>{load();},150);
+   timeout=window.setTimeout(()=>{
+    if(alive&&!window.Telegram?.WebApp?.initData){
+     setError("اطلاعات ورود امن از تلگرام دریافت نشد. صفحه را فقط با دکمه Web App داخل ربات باز کن و تلگرام را به‌روز نگه دار.");
+    }
+   },15000);
+  }
+  return()=>{alive=false;if(timer)window.clearInterval(timer);if(timeout)window.clearTimeout(timeout);};
  },[router]);
 
  const submit=async()=>{
