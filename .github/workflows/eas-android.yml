@@ -10,6 +10,11 @@ on:
         options:
           - preview
           - production
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/eas-android.yml"
 permissions:
   contents: write
 jobs:
@@ -54,4 +59,4 @@ jobs:
         working-directory: frontend
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: npx --yes eas-cli@latest build --platform android --profile "${{ inputs.build_profile }}" --non-interactive --no-wait
+        run: npx --yes eas-cli@latest build --platform android --profile "${{ inputs.build_profile || 'preview' }}" --non-interactive --no-wait
