@@ -75,7 +75,6 @@ export default function AuthScreen(){
     // then always leave the infinite-spinner state with a useful diagnostic.
     if(alive&&!load()){
      const sdk=!!window.Telegram?.WebApp;
-     const script=!!document.getElementById("telegram-web-app-sdk");
      setError("اطلاعات ورود امن دریافت نشد. وضعیت: "+(sdk?"ابزار تلگرام بارگذاری شده، اما داده ورود خالی است.":"ابزار تلگرام در دسترس نیست.")+" صفحه را از دکمه داخل ربات باز کن؛ اگر باز هم حل نشد، احتمالاً دکمه به ربات دیگری وصل است.");
     }
    },15000);
