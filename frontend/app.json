@@ -1,1 +1,13 @@
-{"expo":{"name":"ARENA PLAY","slug":"arena-play","scheme":"arenaplay","version":"0.1.0","orientation":"portrait","userInterfaceStyle":"dark","plugins":["expo-router"],"android":{"package":"com.siamak950.arenaplay"}}}
+{
+  "expo": {
+    "name": "ARENA PLAY",
+    "slug": "arena-play",
+    "scheme": "arenaplay",
+    "version": "0.2.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "plugins": ["expo-router"],
+    "web": {"bundler":"metro","output":"static"},
+    "android": {"package":"com.siamak950.arenaplay"}
+  }
+}
