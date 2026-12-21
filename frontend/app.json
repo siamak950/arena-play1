@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "ARENA PLAY",
+    "slug": "arena-play",
+    "scheme": "arenaplay",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "plugins": ["expo-router"],
+    "experiments": { "typedRoutes": true },
+    "android": { "package": "com.siamak950.arenaplay" },
+    "web": { "bundler": "metro", "output": "static" }
+  }
+}
