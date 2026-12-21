@@ -56,7 +56,7 @@ export default function AuthScreen(){
       const {data:{session}}=await supabase.auth.getSession();
       if(!alive||!session)return;
       try{
-       const check=await fetch(SUPABASE_URL.replace(/\\/$/,"")+"/functions/v1/telegram-auth",{
+       const check=await fetch(SUPABASE_URL.replace(/\/$/,"")+"/functions/v1/telegram-auth",{
         method:"POST",
         headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},
         body:JSON.stringify({action:"validate_session",initData:data})
