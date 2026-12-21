@@ -79,6 +79,36 @@ async def wallet_ledger(request: Request):
         raise HTTPException(r.status_code, "Could not load wallet")
     return r.json()
 
+@app.get("/api/cup/rooms")
+async def cup_rooms(request: Request):
+    auth = request.headers.get("authorization")
+    if not auth:
+        raise HTTPException(401, "Authentication required")
+    async with httpx.AsyncClient(timeout=20) as client:
+        r = await client.get(
+            f"{settings.supabase_url.rstrip('/')}/rest/v1/game_rooms",
+            headers=supabase_headers(auth),
+            params={"select": "*", "order": "created_at.desc", "limit": "50"},
+        )
+    if r.status_code >= 400:
+        raise HTTPException(r.status_code, "Could not load rooms")
+    return r.json()
+
+@app.post("/api/cup/rooms")
+async def create_cup_room(payload: dict, request: Request):
+    auth = request.headers.get("authorization")
+    if not auth:
+        raise HTTPException(401, "Authentication required")
+    async with httpx.AsyncClient(timeout=20) as client:
+        r = await client.post(
+            f"{settings.supabase_url.rstrip('/')}/rest/v1/game_rooms",
+            headers={**supabase_headers(auth), "Prefer": "return=representation"},
+            json=payload,
+        )
+    if r.status_code >= 400:
+        raise HTTPException(r.status_code, "Could not create room")
+    return r.json()
+
 @app.post("/api/rpc/{name}")
 async def rpc(name: str, payload: dict, request: Request):
     if name not in RPC_ALLOWLIST:
