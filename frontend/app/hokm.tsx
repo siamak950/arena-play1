@@ -7,7 +7,7 @@ type Card={suit:Suit;rank:number};
 type Played={seat:number;card:Card};
 type State={hands:Card[][];trick:Played[];turn:number;trump:Suit|null;scores:[number,number];status:"pick"|"playing"|"trickDone"|"finished";message:string};
 const suits:Suit[]=["♠","♥","♦","♣"];
-const labels=["آس","۲","۳","۴","۵","۶","۷","۸","۹","۱۰","سرباز","بی‌بی","شاه"];
+const labels=["۲","۳","۴","۵","۶","۷","۸","۹","۱۰","سرباز","بی‌بی","شاه","آس"];
 const makeDeck=():Card[]=>suits.flatMap(s=>Array.from({length:13},(_,i)=>({suit:s,rank:i+2})));
 const shuffle=<T,>(a:T[]):T[]=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;};
 const team=(seat:number)=>seat%2===0?0:1;
@@ -59,7 +59,7 @@ export default function Hokm(){
   <View style={s.score}><Text style={s.scoreText}>تیم شما {state.scores[0]}  :  {state.scores[1]} حریف</Text></View>
   {state.status==="pick"&&<View style={s.panel}><Text style={s.info}>خال حکم را انتخاب کن</Text><View style={s.suits}>{suits.map(suit=><Pressable key={suit} onPress={()=>dispatch({type:"TRUMP",trump:suit})} style={s.suitButton}><Text style={[s.suitText,red(suit)&&s.red]}>{suit}</Text></Pressable>)}</View></View>}
   {state.status!=="pick"&&<View style={s.table}>
-   <Text style={s.player}>{names[1]} • {state.hands[1].length} کارت</Text>
+   <Text style={s.player}>{names[2]} • {state.hands[2].length} کارت</Text>
    <View style={s.middle}><Text style={s.playerSide}>{names[3]} • {state.hands[3].length}</Text><View style={s.trick}>
     {state.trick.map(p=><View key={p.seat} style={s.played}><Text style={[s.playedCard,red(p.card.suit)&&s.red]}>{cardName(p.card)}</Text><Text style={s.playedBy}>{names[p.seat]}</Text></View>)}
     {state.trick.length===0&&<Text style={s.empty}>کارت‌ها اینجا بازی می‌شوند</Text>}
