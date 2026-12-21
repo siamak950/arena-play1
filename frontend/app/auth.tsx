@@ -31,6 +31,8 @@ export default function AuthScreen(){
  const [ready,setReady]=useState(false);
 
  useEffect(()=>{
+  let alive=true;
+  void supabase.auth.getSession().then(({data})=>{if(alive&&data.session)router.replace("/menu");});
   const load=()=>{
    const web=window.Telegram?.WebApp;
    if(!web)return false;
@@ -46,8 +48,8 @@ export default function AuthScreen(){
   script.onerror=()=>setError("اتصال به محیط تلگرام برقرار نشد. بازی را از داخل ربات باز کن.");
   document.head.appendChild(script);
   const timer=window.setInterval(()=>{if(load())window.clearInterval(timer);},300);
-  return()=>{window.clearInterval(timer);};
- },[]);
+  return()=>{alive=false;window.clearInterval(timer);};
+ },[router]);
 
  const submit=async()=>{
   setError("");
