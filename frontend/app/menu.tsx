@@ -57,6 +57,7 @@ export default function Menu(){
   {!email&&!loading&&<Pressable style={s.auth} onPress={()=>r.push("/auth")}><Text style={s.authText}>ورود / ثبت‌نام</Text></Pressable>}
   {!!profileError&&!isManager&&<Text style={s.gold}>خطا در خواندن نقش حساب: {profileError}</Text>}
   {isAdmin&&<Pressable style={s.admin} onPress={()=>r.push("/admin" as never)}><Text style={s.adminText}>🛡️ پنل مدیریت</Text></Pressable>}
+  {email&&<Pressable style={s.social} onPress={()=>r.push("/social" as never)}><Text style={s.socialText}>✦  میدان اجتماعی | چت، دوستان و گروه‌ها</Text></Pressable>}
   {games.map(([i,t,p])=><Pressable key={t} style={s.card} onPress={()=>r.push(p as never)}><Text style={s.icon}>{i}</Text><Text style={s.title}>{t}</Text><Text style={s.gold}>‹</Text></Pressable>)}
  </ScrollView>;
 }
@@ -70,6 +71,8 @@ const s=StyleSheet.create({
  authText:{color:"#f2d58f",textAlign:"center",fontWeight:"800"},
  admin:{padding:16,borderRadius:13,backgroundColor:"#245b91",borderWidth:1,borderColor:"#6aa9df"},
  adminText:{color:"#fff",textAlign:"center",fontWeight:"900",fontSize:17},
+ social:{padding:17,borderRadius:16,backgroundColor:"#263654",borderWidth:1,borderColor:"#9b7c48",shadowColor:"#d2a65c",shadowOpacity:0.22,shadowRadius:12,elevation:5},
+ socialText:{color:"#f5d894",textAlign:"center",fontWeight:"900",fontSize:16},
  logout:{color:"#ffad9e",textAlign:"center",padding:5},
  card:{backgroundColor:"#1b241e",borderWidth:1,borderColor:"#344538",padding:20,borderRadius:16,flexDirection:"row",alignItems:"center",gap:14},
  icon:{fontSize:25},title:{color:"#f5f5f0",fontSize:18,fontWeight:"700",flex:1}
