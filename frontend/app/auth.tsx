@@ -38,13 +38,16 @@ export default function AuthScreen(){
   const load=()=>{
    if(!alive)return false;
    const web=window.Telegram?.WebApp;
-   if(!web)return false;
-   try{web.ready();web.expand();}catch{}
-   const data=web.initData;
+   try{web?.ready();web?.expand();}catch{}
+   // Telegram sends signed launch data in the URL fragment. Capture it too,
+   // so Expo Router or a late SDK load cannot hide the original launch payload.
+   const fragment=window.location.hash.startsWith("#")?window.location.hash.slice(1):window.location.hash;
+   const fragmentData=new URLSearchParams(fragment).get("tgWebAppData")||"";
+   const data=(typeof web?.initData==="string"&&web.initData.length>0)?web.initData:fragmentData;
    if(typeof data==="string"&&data.length>0){
     setInitData(data);
-    setTelegramName(web.initDataUnsafe?.user?.first_name||"");
-    setLoginUsername(web.initDataUnsafe?.user?.username||"");
+    setTelegramName(web?.initDataUnsafe?.user?.first_name||"");
+    setLoginUsername(web?.initDataUnsafe?.user?.username||"");
     setReady(true);
     setError("");
     if(timer)window.clearInterval(timer);
@@ -116,8 +119,9 @@ export default function AuthScreen(){
  return <View style={s.page}>
   <Text style={s.brand}>ARENA PLAY</Text>
   <Text style={s.title}>ورود امن با تلگرام</Text>
-  <Text style={s.note}>{ready?("سلام "+(telegramName||"بازیکن")+"!"): "در حال اتصال به تلگرام..."}</Text>
-  {!ready&&<ActivityIndicator color="#e5bd63" />}
+  <Text style={s.note}>{ready?("سلام "+(telegramName||"بازیکن")+"!"):error?"اتصال تلگرام برقرار نشد":"در حال اتصال به تلگرام..."}</Text>
+  {!ready&&!error&&<ActivityIndicator color="#e5bd63" />}
+  {!ready&&!!error&&<Pressable onPress={()=>window.location.reload()} style={s.retry}><Text style={s.tabText}>تلاش دوباره</Text></Pressable>}
   <View style={s.tabs}>
    <Pressable onPress={()=>{setMode("register");setError("");}} style={[s.tab,mode==="register"&&s.active]}><Text style={s.tabText}>ثبت‌نام</Text></Pressable>
    <Pressable onPress={()=>{setMode("login");setError("");}} style={[s.tab,mode==="login"&&s.active]}><Text style={s.tabText}>ورود</Text></Pressable>
@@ -136,6 +140,7 @@ const s=StyleSheet.create({
  brand:{color:"#e5bd63",fontSize:30,fontWeight:"900",textAlign:"center"},
  title:{color:"#f5f5f0",fontSize:20,textAlign:"center"},
  note:{color:"#b9c3ba",textAlign:"center"},
+ retry:{backgroundColor:"#755a2a",padding:12,borderRadius:12,alignItems:"center"},
  tabs:{flexDirection:"row",gap:10},
  tab:{flex:1,padding:13,borderRadius:12,backgroundColor:"#202a22",alignItems:"center"},
  active:{backgroundColor:"#755a2a"},
