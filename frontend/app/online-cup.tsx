@@ -23,6 +23,7 @@ export default function OnlineCup(){
  const start=()=>act(async()=>await supabase.rpc("game_start_round",{p_room:roomId}));
  const finish=()=>act(async()=>await supabase.rpc("game_finish_round",{p_room:roomId}));
  const next=()=>act(async()=>await supabase.rpc("game_room_next_round",{p_room:roomId}));
+ const leave=async()=>{if(busy)return;setBusy(true);try{const {error:e}=await supabase.rpc("game_leave_room",{p_room:roomId});if(e)throw e;setRoomId("");setSnap(null);setJoinCode("");}catch(e:any){Alert.alert("خطا",e?.message||"خروج انجام نشد");}finally{setBusy(false);}};
  const room=snap?.room;const me=snap?.players?.find(p=>p.user_id===uid);const owner=room?.owner_id===uid;
  const ready=!!snap?.players?.length&&snap.players.length===room?.capacity&&snap.players.every(p=>p.ready);
  return <ScrollView contentContainerStyle={s.page}>
@@ -37,7 +38,7 @@ export default function OnlineCup(){
  {room.status==="waiting"&&owner&&<Pressable disabled={!ready||busy} onPress={start} style={[s.button,!ready&&s.disabled]}><Text style={s.btnTxt}>شروع دور</Text></Pressable>}
  {room.status==="playing"&&<View style={s.panel}><Text style={s.heading}>توپ در حال حرکت است…</Text><Text style={s.txt}>جایگاه تو: {me?.cup==null?"؟":me.cup+1}</Text>{owner&&<Pressable disabled={busy} onPress={finish} style={s.button}><Text style={s.btnTxt}>نمایش نتیجه و تسویه</Text></Pressable>}</View>}
  {room.status==="finished"&&<View style={s.panel}><Text style={s.heading}>نتیجه دور {snap?.round?.round_no}</Text><Text style={s.result}>جایگاه برنده: {snap?.round?.winning_cup==null?"؟":snap.round.winning_cup+1}</Text><Text style={s.txt}>{snap?.round?.winners?.includes(uid)?"تبریک! برنده شدی 🏆":"این دور برنده نشدی."}</Text>{owner&&<Pressable disabled={busy} onPress={next} style={s.button}><Text style={s.btnTxt}>دور بعدی</Text></Pressable>}</View>}
- <Pressable onPress={()=>{setRoomId("");setSnap(null);}} style={s.leave}><Text style={s.hint}>خروج از اتاق</Text></Pressable></>}
+ <Pressable onPress={leave} disabled={busy} style={s.leave}><Text style={s.hint}>خروج از اتاق</Text></Pressable></>}
  {!!error&&<Text style={s.error}>{error}</Text>}<Text style={s.foot}>بازی آزمایشی با سکه داخلی، بدون پول واقعی</Text>
  </ScrollView>;
 }
