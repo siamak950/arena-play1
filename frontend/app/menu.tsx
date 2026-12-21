@@ -9,11 +9,11 @@ const games = [
 export default function Menu() {
   return <ScrollView contentContainerStyle={s.page}>
     <Text style={s.brand}>ARENA PLAY</Text><Text style={s.caption}>میدان بازی تو</Text>
-    <View style={s.balance}><Text style={s.small}>موجودی سکه</Text><Text style={s.coins}>۱۰۰۰ 🪙</Text></View>
+    <View style={s.balance}><Text style={s.small}>نسخه بازسازی و آزمایشی</Text><Text style={s.coins}>ARENA 🪙</Text></View>
     {games.map(g => <Link key={g.title} href={g.route as any} style={s.card}>
       <Text style={s.title}>{g.title}</Text><Text style={s.sub}>{g.subtitle}</Text>
     </Link>)}
-    <Link href="/profile" style={s.footer}>حساب کاربری و تنظیمات</Link>
+    <Link href="/login" style={s.footer}>ورود به حساب</Link>\n    <Link href="/profile" style={s.footer}>پروفایل و تنظیمات</Link>
   </ScrollView>;
 }
 const s = StyleSheet.create({
