@@ -16,13 +16,13 @@ export default function AdminScreen(){
   const load=async()=>{
    const {data:{session}}=await supabase.auth.getSession();
    if(!session){if(alive){setLoading(false);r.replace("/auth");}return;}
-   const {data,error:profileError}=await supabase.from("game_profiles")
-    .select("id,username,role,status").eq("id",session.user.id).maybeSingle();
+   const {data:managerAllowed,error:managerError}=await supabase.rpc("game_is_manager");
    if(!alive)return;
-   if(profileError||!data){setError("اطلاعات حساب از پایگاه داده دریافت نشد.");setLoading(false);return;}
-   const permitted=(data.role==="owner"||data.role==="manager")&&data.status==="active";
-   if(!permitted){setAllowed(false);setLoading(false);return;}
-   setAllowed(true);setRole(data.role);setName(data.username||"");
+   if(managerError||managerAllowed!==true){setError(managerError?.message||"مجوز مدیریت برای این حساب فعال نیست.");setAllowed(false);setLoading(false);return;}
+   setAllowed(true);
+   const {data}=await supabase.from("game_profiles").select("username,role,status").eq("id",session.user.id).maybeSingle();
+   if(data){setRole(data.role||"manager");setName(data.username||"");}
+   else{setRole("manager");setName(session.user.email||"حساب مدیر");}
    const [active,pending]=await Promise.all([
     supabase.from("game_profiles").select("id",{count:"exact",head:true}).eq("status","active"),
     supabase.from("game_profiles").select("id",{count:"exact",head:true}).eq("status","pending")
