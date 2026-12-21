@@ -64,7 +64,7 @@ export default function Hokm(){
     {state.trick.map(p=><View key={p.seat} style={s.played}><Text style={[s.playedCard,red(p.card.suit)&&s.red]}>{cardName(p.card)}</Text><Text style={s.playedBy}>{names[p.seat]}</Text></View>)}
     {state.trick.length===0&&<Text style={s.empty}>کارت‌ها اینجا بازی می‌شوند</Text>}
    </View><Text style={s.playerSide}>{names[1]} </Text></View>
-   <Text style={s.player}>{names[2]} • {state.hands[2].length} کارت</Text>
+   <Text style={s.player}>{names[0]} • {state.hands[0].length} کارت</Text>
   </View>}
   <Text style={s.info}>{state.message}</Text>
   {state.status!=="pick"&&<><Text style={s.handTitle}>دست شما • حکم {state.trump}</Text><View style={s.hand}>{state.hands[0].slice().sort((a,b)=>suits.indexOf(a.suit)-suits.indexOf(b.suit)||a.rank-b.rank).map(c=><Pressable key={c.suit+c.rank} disabled={state.turn!==0||state.status!=="playing"} onPress={()=>dispatch({type:"PLAY",seat:0,card:c})} style={[s.card,state.turn!==0&&s.disabled]}><Text style={[s.cardText,red(c.suit)&&s.red]}>{cardName(c)}</Text></Pressable>)}</View></>}
