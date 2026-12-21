@@ -1,0 +1,124 @@
+-- Arena Play social layer: secure group, follow and treasury RPCs.
+create or replace function public.game_social_groups()
+returns jsonb language plpgsql stable security definer set search_path=public as $$
+declare v jsonb;
+begin
+ if not public.game_is_active() then raise exception 'not_active'; end if;
+ select coalesce(jsonb_agg(x order by x.created_at desc),'[]'::jsonb) into v from (
+  select g.id,g.name,g.visibility,g.description,g.avatar_url,g.owner_id,g.created_at,
+   (select count(*) from public.game_group_members m where m.group_id=g.id) members,
+   exists(select 1 from public.game_group_members m where m.group_id=g.id and m.user_id=auth.uid()) joined
+  from public.game_groups g where g.is_active and (g.visibility='public' or exists(
+   select 1 from public.game_group_members m where m.group_id=g.id and m.user_id=auth.uid()))
+ ) x;
+ return v;
+end $$;
+create or replace function public.game_social_create_group(p_name text,p_visibility text,p_description text default '')
+returns uuid language plpgsql security definer set search_path=public as $$
+declare gid uuid; clean text:=trim(coalesce(p_name,''));
+begin
+ if not public.game_is_active() then raise exception 'not_active'; end if;
+ if char_length(clean) not between 3 and 40 or p_visibility not in ('public','private') then raise exception 'invalid_group'; end if;
+ insert into public.game_groups(name,owner_id,visibility,description) values(clean,auth.uid(),p_visibility,left(trim(coalesce(p_description,'')),240)) returning id into gid;
+ insert into public.game_group_members(group_id,user_id,member_role) values(gid,auth.uid(),'owner');
+ insert into public.game_group_treasuries(group_id,balance) values(gid,0) on conflict(group_id) do nothing;
+ return gid;
+end $$;
+create or replace function public.game_social_join_group(p_group uuid)
+returns boolean language plpgsql security definer set search_path=public as $$
+begin
+ if not public.game_is_active() then raise exception 'not_active'; end if;
+ if not exists(select 1 from public.game_groups where id=p_group and is_active and visibility='public') then raise exception 'group_not_joinable'; end if;
+ insert into public.game_group_members(group_id,user_id,member_role) values(p_group,auth.uid(),'member') on conflict do nothing;
+ return true;
+end $$;
+create or replace function public.game_social_leave_group(p_group uuid)
+returns boolean language plpgsql security definer set search_path=public as $$
+begin
+ if not public.game_is_active() then raise exception 'not_active'; end if;
+ if exists(select 1 from public.game_groups where id=p_group and owner_id=auth.uid()) then raise exception 'owner_cannot_leave'; end if;
+ delete from public.game_group_members where group_id=p_group and user_id=auth.uid();
+ return true;
+end $$;
+create or replace function public.game_social_group_snapshot(p_group uuid)
+returns jsonb language plpgsql stable security definer set search_path=public as $$
+declare v jsonb;
+begin
+ if not public.game_is_active() then raise exception 'not_active'; end if;
+ if not exists(select 1 from public.game_group_members where group_id=p_group and user_id=auth.uid()) then raise exception 'not_group_member'; end if;
+ select jsonb_build_object(
+  'group',(select to_jsonb(g) from public.game_groups g where g.id=p_group),
+  'balance',(select coalesce(t.balance,0) from public.game_group_treasuries t where t.group_id=p_group),
+  'members',(select coalesce(jsonb_agg(jsonb_build_object('username',p.username,'role',m.member_role) order by m.joined_at),'[]'::jsonb)
+   from public.game_group_members m join public.game_profiles p on p.id=m.user_id where m.group_id=p_group),
+  'messages',(select coalesce(jsonb_agg(z order by z.id),'[]'::jsonb) from (
+   select x.id,x.body,x.created_at,p.username,(x.sender_id=auth.uid()) mine
+   from public.game_group_messages x join public.game_profiles p on p.id=x.sender_id
+   where x.group_id=p_group order by x.id desc limit 60) z)
+ ) into v;
+ return v;
+end $$;
+create or replace function public.game_social_group_send(p_group uuid,p_body text)
+returns bigint language plpgsql security definer set search_path=public as $$
+declare mid bigint; clean text:=trim(coalesce(p_body,''));
+begin
+ if not public.game_is_active() then raise exception 'not_active'; end if;
+ if char_length(clean) not between 1 and 500 then raise exception 'invalid_message'; end if;
+ if not exists(select 1 from public.game_group_members where group_id=p_group and user_id=auth.uid()
+  and (muted_until is null or muted_until<now())) then raise exception 'not_group_member_or_muted'; end if;
+ insert into public.game_group_messages(group_id,sender_id,body) values(p_group,auth.uid(),clean) returning id into mid;
+ return mid;
+end $$;
+create or replace function public.game_social_follow(p_username text,p_follow boolean)
+returns boolean language plpgsql security definer set search_path=public as $$
+declare target uuid;
+begin
+ if not public.game_is_active() then raise exception 'not_active'; end if;
+ select id into target from public.game_profiles where username=lower(trim(coalesce(p_username,''))) and status='active';
+ if target is null or target=auth.uid() then raise exception 'invalid_target'; end if;
+ if p_follow then insert into public.game_follows(follower_id,followed_id) values(auth.uid(),target) on conflict do nothing;
+ else delete from public.game_follows where follower_id=auth.uid() and followed_id=target; end if;
+ return true;
+end $$;
+create or replace function public.game_social_following_list()
+returns jsonb language sql stable security definer set search_path=public as $$
+ select coalesce(jsonb_agg(p.username order by p.username),'[]'::jsonb)
+ from public.game_follows f join public.game_profiles p on p.id=f.followed_id
+ where f.follower_id=auth.uid() and p.status='active';
+$$;
+create or replace function public.game_social_invite_to_group(p_group uuid,p_username text)
+returns boolean language plpgsql security definer set search_path=public as $$
+declare target uuid;
+begin
+ if not public.game_is_active() then raise exception 'not_active'; end if;
+ if not exists(select 1 from public.game_groups where id=p_group and owner_id=auth.uid() and is_active) then raise exception 'not_group_owner'; end if;
+ select id into target from public.game_profiles where username=lower(trim(coalesce(p_username,''))) and status='active';
+ if target is null then raise exception 'player_not_found'; end if;
+ insert into public.game_group_members(group_id,user_id,member_role) values(p_group,target,'member') on conflict do nothing;
+ return true;
+end $$;
+create or replace function public.game_social_group_donate(p_group uuid,p_amount bigint)
+returns bigint language plpgsql security definer set search_path=public as $$
+declare new_balance bigint;
+begin
+ if not public.game_is_active() then raise exception 'not_active'; end if;
+ if p_amount is null or p_amount<1 or p_amount>1000000 then raise exception 'invalid_amount'; end if;
+ if not exists(select 1 from public.game_group_members where group_id=p_group and user_id=auth.uid()) then raise exception 'not_group_member'; end if;
+ update public.game_profiles set coins=coins-p_amount,updated_at=now() where id=auth.uid() and coins>=p_amount;
+ if not found then raise exception 'insufficient_coins'; end if;
+ update public.game_group_treasuries set balance=balance+p_amount,updated_at=now() where group_id=p_group returning balance into new_balance;
+ insert into public.game_group_coin_ledger(group_id,actor_id,delta,entry_type,note)
+ values(p_group,auth.uid(),p_amount,'donation','member_donation');
+ insert into public.game_coin_ledger(user_id,delta,reason) values(auth.uid(),-p_amount,'group_treasury_donation');
+ return new_balance;
+end $$;
+grant execute on function public.game_social_groups() to authenticated;
+grant execute on function public.game_social_create_group(text,text,text) to authenticated;
+grant execute on function public.game_social_join_group(uuid) to authenticated;
+grant execute on function public.game_social_leave_group(uuid) to authenticated;
+grant execute on function public.game_social_group_snapshot(uuid) to authenticated;
+grant execute on function public.game_social_group_send(uuid,text) to authenticated;
+grant execute on function public.game_social_follow(text,boolean) to authenticated;
+grant execute on function public.game_social_following_list() to authenticated;
+grant execute on function public.game_social_invite_to_group(uuid,text) to authenticated;
+grant execute on function public.game_social_group_donate(uuid,bigint) to authenticated;
