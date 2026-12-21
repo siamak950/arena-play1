@@ -24,6 +24,9 @@
         "projectId": "a29e49c7-761f-44fd-ad75-13e578837400"
       }
     },
-    "owner": "siamakafshin"
+    "owner": "siamakafshin",
+    "experiments": {
+      "baseUrl": "/arena-play1"
+    }
   }
 }
