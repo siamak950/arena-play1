@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 import httpx
 from .config import settings
+from .telegram import verify_telegram_init_data
 
 app = FastAPI(title="Arena Play API", version="0.1.0")
 app.add_middleware(
@@ -25,6 +26,16 @@ def supabase_headers(token: str | None = None) -> dict[str, str]:
     if token:
         headers["Authorization"] = token if token.lower().startswith("bearer ") else f"Bearer {token}"
     return headers
+
+@app.post("/api/telegram/verify")
+async def telegram_verify(request: Request):
+    init_data = request.headers.get("X-Telegram-Init-Data", "")
+    if not init_data:
+        raise HTTPException(401, "Telegram initData is required")
+    try:
+        return verify_telegram_init_data(init_data)
+    except (ValueError, TypeError):
+        raise HTTPException(401, "Invalid or expired Telegram session")
 
 @app.get("/api/health")
 async def health():
