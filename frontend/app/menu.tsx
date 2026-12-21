@@ -9,6 +9,8 @@ export default function Menu(){
  const [username,setUsername]=useState("");
  const [coins,setCoins]=useState<number|null>(null);
  const [role,setRole]=useState("");
+ const [isManager,setIsManager]=useState(false);
+ const [profileError,setProfileError]=useState("");
  const [status,setStatus]=useState("");
  const [loading,setLoading]=useState(true);
  useEffect(()=>{
@@ -18,12 +20,17 @@ export default function Menu(){
    if(!alive)return;
    setEmail(session?.user.email??"");
    if(session){
-    const {data,error}=await supabase.from("game_profiles").select("username,coins,role,status").eq("id",session.user.id).maybeSingle();
+    const [profileResult,managerResult]=await Promise.all([
+     supabase.from("game_profiles").select("username,coins,role,status").eq("id",session.user.id).maybeSingle(),
+     supabase.rpc("game_is_manager")
+    ]);
     if(alive){
-     if(error){setUsername("");setCoins(null);setRole("");setStatus("");}
-     else if(data){setUsername(data.username??"");setCoins(data.coins??0);setRole(data.role??"player");setStatus(data.status??"");}
+     const data=profileResult.data;
+     if(profileResult.error){setProfileError(profileResult.error.message);setUsername(session.user.email??"");setCoins(null);}
+     else if(data){setProfileError("");setUsername(data.username??"");setCoins(data.coins??0);setRole(data.role??"player");setStatus(data.status??"");}
+     setIsManager(managerResult.data===true);
     }
-   }else{setUsername("");setCoins(null);setRole("");setStatus("");}
+   }else{setUsername("");setCoins(null);setRole("");setStatus("");setIsManager(false);setProfileError("");}
    if(alive)setLoading(false);
   };
   void load();
@@ -35,7 +42,7 @@ export default function Menu(){
   if(error)Alert.alert("خطا",error.message);
   else{setEmail("");setUsername("");setCoins(null);setRole("");setStatus("");}
  };
- const isAdmin=(role==="owner"||role==="manager")&&status==="active";
+ const isAdmin=isManager||((role==="owner"||role==="manager")&&status==="active");
  const roleLabel=role==="owner"?"مدیر اصلی":role==="manager"?"مدیر":"بازیکن";
  return <ScrollView contentContainerStyle={s.page}>
   <Text style={s.brand}>ARENA PLAY</Text><Text style={s.sub}>میدان بازی، رقابت و سرگرمی</Text>
@@ -48,6 +55,7 @@ export default function Menu(){
    </>:<Text style={s.gold}>برای مشاهده موجودی وارد حساب شو</Text>}
   </View>
   {!email&&!loading&&<Pressable style={s.auth} onPress={()=>r.push("/auth")}><Text style={s.authText}>ورود / ثبت‌نام</Text></Pressable>}
+  {!!profileError&&!isManager&&<Text style={s.gold}>خطا در خواندن نقش حساب: {profileError}</Text>}
   {isAdmin&&<Pressable style={s.admin} onPress={()=>r.push("/admin" as never)}><Text style={s.adminText}>🛡️ پنل مدیریت</Text></Pressable>}
   {games.map(([i,t,p])=><Pressable key={t} style={s.card} onPress={()=>r.push(p as never)}><Text style={s.icon}>{i}</Text><Text style={s.title}>{t}</Text><Text style={s.gold}>‹</Text></Pressable>)}
  </ScrollView>;
