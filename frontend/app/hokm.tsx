@@ -1,7 +1,3 @@
-import { Link } from "expo-router";
-import { Text, View } from "react-native";
-export default function HokmLobby(){return <View style={{flex:1,backgroundColor:"#121212",justifyContent:"center",padding:24,gap:18}}>
-  <Text style={{color:"#e5bd58",fontSize:28,textAlign:"center",fontWeight:"bold"}}>بازی حکم</Text>
-  <Text style={{color:"#ddd",textAlign:"center",lineHeight:28}}>میز حکم چهار نفره در حال آماده‌سازی است. اتصال اتاق و نوبت‌بندی باید پس از تکمیل RPCهای دیتابیس فعال شود.</Text>
-  <Link href="/menu" style={{color:"#e5bd58",textAlign:"center"}}>بازگشت به منو</Link>
-</View>}
+import {View,Text,Pressable,StyleSheet} from "react-native";import {useRouter} from "expo-router";
+export default function Hokm(){const r=useRouter();return <View style={s.page}><Pressable onPress={()=>r.back()}><Text style={s.gold}>‹ بازگشت</Text></Pressable><Text style={s.head}>حکم</Text><Text style={s.body}>میز چهار نفره حکم در دست بازسازی است.</Text><Text style={s.body}>مرحله بعد: انتخاب حاکم، تعیین خال حکم، پخش کارت و ربات‌ها.</Text></View>}
+const s=StyleSheet.create({page:{flex:1,backgroundColor:"#101411",padding:24,paddingTop:60,gap:25},gold:{color:"#e5bd63"},head:{color:"#e5bd63",fontSize:30,textAlign:"center",marginTop:45,fontWeight:"800"},body:{color:"#e6e9e4",textAlign:"center",lineHeight:26}});

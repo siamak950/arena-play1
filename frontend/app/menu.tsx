@@ -1,28 +1,5 @@
-import { Link } from "expo-router";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-const games = [
-  { title: "توپ و لیوان", route: "/cup", subtitle: "تکی و اتاق چندنفره" },
-  { title: "بازی حکم", route: "/hokm", subtitle: "چهارنفره با ربات" },
-  { title: "تخته نرد", route: "/coming-soon", subtitle: "به‌زودی" },
-  { title: "منچ", route: "/coming-soon", subtitle: "به‌زودی" }
-] as const;
-export default function Menu() {
-  return <ScrollView contentContainerStyle={s.page}>
-    <Text style={s.brand}>ARENA PLAY</Text><Text style={s.caption}>میدان بازی تو</Text>
-    <View style={s.balance}><Text style={s.small}>نسخه بازسازی و آزمایشی</Text><Text style={s.coins}>ARENA 🪙</Text></View>
-    {games.map(g => <Link key={g.title} href={g.route as any} style={s.card}>
-      <Text style={s.title}>{g.title}</Text><Text style={s.sub}>{g.subtitle}</Text>
-    </Link>)}
-    <Link href="/login" style={s.footer}>ورود به حساب</Link>\n    <Link href="/profile" style={s.footer}>پروفایل و تنظیمات</Link>
-  </ScrollView>;
-}
-const s = StyleSheet.create({
- page:{flexGrow:1,backgroundColor:"#121212",padding:22,paddingTop:55,alignItems:"stretch",gap:14},
- brand:{color:"#e5bd58",fontSize:30,fontWeight:"900",textAlign:"center"},
- caption:{color:"#aaa",textAlign:"center",marginBottom:15},
- balance:{backgroundColor:"#202820",borderColor:"#b58b32",borderWidth:1,borderRadius:16,padding:18,alignItems:"center"},
- small:{color:"#aaa"},coins:{color:"#e5bd58",fontSize:25,fontWeight:"bold"},
- card:{backgroundColor:"#222",borderRadius:14,padding:18,borderWidth:1,borderColor:"#383838"},
- title:{color:"#fff",fontSize:20,fontWeight:"bold",textAlign:"right"},
- sub:{color:"#aaa",textAlign:"right",marginTop:5},footer:{color:"#e5bd58",textAlign:"center",padding:15}
-});
+import { ScrollView,Text,View,Pressable,StyleSheet } from "react-native";
+import { useRouter } from "expo-router";
+const games=[["🎯","توپ و لیوان","/cup"],["🂡","بازی حکم","/hokm"],["🎲","تخته نرد","/coming"],["🟡","منچ","/coming"]] as const;
+export default function Menu(){const router=useRouter();return <ScrollView contentContainerStyle={s.page}><Text style={s.brand}>ARENA PLAY</Text><Text style={s.sub}>میدان بازی، رقابت و سرگرمی</Text><View style={s.wallet}><Text style={s.gold}>کیف پول • پس از اتصال حساب فعال می‌شود</Text></View>{games.map(([icon,title,path])=><Pressable key={title} style={s.card} onPress={()=>router.push(path as never)}><Text style={s.icon}>{icon}</Text><Text style={s.title}>{title}</Text><Text style={s.gold}>‹</Text></Pressable>)}<Text style={s.muted}>نسخه بازسازی در حال توسعه است</Text></ScrollView>}
+const s=StyleSheet.create({page:{flexGrow:1,padding:22,paddingTop:65,backgroundColor:"#101411",gap:14},brand:{color:"#e5bd63",fontSize:28,fontWeight:"900",textAlign:"center"},sub:{color:"#b9c3ba",textAlign:"center",marginBottom:18},wallet:{backgroundColor:"#202a22",padding:18,borderRadius:14},gold:{color:"#e5bd63",textAlign:"center"},card:{backgroundColor:"#1b241e",borderWidth:1,borderColor:"#344538",padding:20,borderRadius:16,flexDirection:"row",alignItems:"center",gap:14},icon:{fontSize:25},title:{color:"#f5f5f0",fontSize:18,fontWeight:"700",flex:1},muted:{color:"#89948b",textAlign:"center",marginTop:18,fontSize:12}});

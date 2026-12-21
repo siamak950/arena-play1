@@ -1,24 +1,3 @@
-import { Link } from "expo-router";
-import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
-const gold = "#e5bd58";
-export default function CupGame() {
-  const [choice,setChoice] = useState<number|null>(null);
-  const [result,setResult] = useState<number|null>(null);
-  const start = () => { const winning = Math.floor(Math.random()*3); setResult(winning); };
-  return <View style={{flex:1,backgroundColor:"#121212",padding:22,justifyContent:"center",gap:22}}>
-    <Text style={{color:gold,fontSize:26,textAlign:"center",fontWeight:"bold"}}>توپ و لیوان</Text>
-    <Text style={{color:"#ddd",textAlign:"center"}}>یکی از لیوان‌ها را انتخاب کن، بعد توپ را پیدا کن.</Text>
-    <View style={{flexDirection:"row",justifyContent:"space-around"}}>
-      {[0,1,2].map(n=><Pressable key={n} onPress={()=>{setChoice(n);setResult(null)}} style={{padding:18,borderRadius:14,backgroundColor:choice===n?"#66501e":"#292929",borderWidth:1,borderColor:gold}}>
-        <Text style={{fontSize:35}}>🥤</Text><Text style={{color:"white",textAlign:"center"}}>{n+1}</Text>
-      </Pressable>)}
-    </View>
-    <Pressable onPress={start} disabled={choice===null} style={{backgroundColor:choice===null?"#555":gold,padding:16,borderRadius:12}}>
-      <Text style={{textAlign:"center",fontWeight:"bold",color:"#171717"}}>بررسی توپ</Text>
-    </Pressable>
-    {result!==null&&<Text style={{color:"white",fontSize:20,textAlign:"center"}}>{result===choice?"🎉 آفرین! توپ را پیدا کردی":"این بار نشد! جای توپ: "+(result+1)}</Text>}
-    <Pressable onPress={()=>{setChoice(null);setResult(null)}}><Text style={{color:gold,textAlign:"center"}}>دور جدید</Text></Pressable>
-    <Link href="/menu" style={{color:"#bbb",textAlign:"center"}}>بازگشت به منو</Link>
-  </View>;
-}
+import {useState} from "react";import {View,Text,Pressable,StyleSheet} from "react-native";import {useRouter} from "expo-router";
+export default function Cup(){const [pick,setPick]=useState<number|null>(null);const [ball,setBall]=useState<number|null>(null);const r=useRouter();return <View style={s.page}><Pressable onPress={()=>r.back()}><Text style={s.gold}>‹ بازگشت</Text></Pressable><Text style={s.head}>توپ و لیوان</Text><Text style={s.body}>یک لیوان را انتخاب کن و دور آزمایشی را شروع کن.</Text><View style={s.row}>{[0,1,2].map(n=><Pressable key={n} onPress={()=>{setPick(n);setBall(null)}} style={[s.cup,pick===n&&s.sel]}><Text style={s.emoji}>{ball===n?"🔴":"🥤"}</Text><Text style={s.body}>{n+1}</Text></Pressable>)}</View><Pressable style={s.btn} onPress={()=>setBall(Math.floor(Math.random()*3))}><Text style={s.dark}>شروع دور آزمایشی</Text></Pressable>{ball!==null&&<Text style={s.gold}>{pick===ball?"برنده شدی!":"این دور را باختی. دوباره تلاش کن."}</Text>}<Text style={s.small}>نسخه نمایشی، بدون سکه یا شرط واقعی</Text></View>}
+const s=StyleSheet.create({page:{flex:1,backgroundColor:"#101411",padding:24,paddingTop:60,gap:20},gold:{color:"#e5bd63",textAlign:"center",fontSize:18},head:{color:"white",fontSize:28,textAlign:"center",marginTop:25},body:{color:"#dce2dc",textAlign:"center"},row:{flexDirection:"row",justifyContent:"space-around",marginTop:35},cup:{padding:14,backgroundColor:"#202a22",borderRadius:14,alignItems:"center",borderWidth:2,borderColor:"#344538"},sel:{borderColor:"#e5bd63"},emoji:{fontSize:38},btn:{backgroundColor:"#c69c45",padding:17,borderRadius:12,marginTop:30},dark:{color:"#17150f",textAlign:"center",fontWeight:"800"},small:{color:"#89948b",textAlign:"center",fontSize:12}});
