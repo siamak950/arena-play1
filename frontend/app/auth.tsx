@@ -1,26 +1,123 @@
-import {useState} from "react";
-import {Alert,Pressable,StyleSheet,Text,TextInput,View} from "react-native";
+import {useEffect,useState} from "react";
+import {Pressable,StyleSheet,Text,TextInput,View,ActivityIndicator} from "react-native";
 import {useRouter} from "expo-router";
-import {supabase,supabaseConfigured} from "../src/lib/supabase";
+import {supabase} from "../src/lib/supabase";
+
+declare global {
+  interface Window {
+    Telegram?: {
+      WebApp?: {
+        initData: string;
+        initDataUnsafe?: { user?: { username?: string; first_name?: string } };
+        ready: () => void;
+        expand: () => void;
+      };
+    };
+  }
+}
+
+const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "https://picnglvztaremrbbcxii.supabase.co";
+const SUPABASE_KEY = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "sb_publishable_xTLgwpJZOryRqmVCSslyvA_Tu2xdNrb";
+
 export default function AuthScreen(){
- const router=useRouter();const [mode,setMode]=useState<"login"|"signup">("login");
- const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [username,setUsername]=useState("");const [busy,setBusy]=useState(false);
+ const router=useRouter();
+ const [mode,setMode]=useState<"register"|"login">("register");
+ const [initData,setInitData]=useState("");
+ const [telegramName,setTelegramName]=useState("");
+ const [loginUsername,setLoginUsername]=useState("");
+ const [password,setPassword]=useState("");
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState("");
+ const [ready,setReady]=useState(false);
+
+ useEffect(()=>{
+  const load=()=>{
+   const web=window.Telegram?.WebApp;
+   if(!web)return false;
+   web.ready();web.expand();
+   if(web.initData){setInitData(web.initData);setTelegramName(web.initDataUnsafe?.user?.first_name||"");setLoginUsername(web.initDataUnsafe?.user?.username||"");setReady(true);}
+   return true;
+  };
+  if(load())return;
+  const script=document.createElement("script");
+  script.src="https://telegram.org/js/telegram-web-app.js";
+  script.async=true;
+  script.onload=()=>{load();};
+  script.onerror=()=>setError("اتصال به محیط تلگرام برقرار نشد. بازی را از داخل ربات باز کن.");
+  document.head.appendChild(script);
+  const timer=window.setInterval(()=>{if(load())window.clearInterval(timer);},300);
+  return()=>{window.clearInterval(timer);};
+ },[]);
+
  const submit=async()=>{
-  if(!supabaseConfigured){Alert.alert("تنظیمات ناقص","آدرس و کلید عمومی Supabase در تنظیمات برنامه قرار نگرفته‌اند.");return;}
-  if(!email.trim()||password.length<6){Alert.alert("اطلاعات ناقص","ایمیل و رمز حداقل ۶ کاراکتری وارد کن.");return;}
-  if(mode==="signup"&&!/^[a-z0-9_]{5,32}$/.test(username.trim().toLowerCase())){Alert.alert("نام کاربری نامعتبر","نام کاربری انگلیسی، ۵ تا ۳۲ حرف و فقط شامل حروف کوچک، عدد و _ باشد.");return;}
+  setError("");
+  if(!initData){setError("اطلاعات امن تلگرام دریافت نشد. بازی را از دکمه داخل ربات باز کن.");return;}
+  if(password.length<8){setError("رمز عبور باید حداقل ۸ کاراکتر باشد.");return;}
+  if(mode==="login"&&!loginUsername.trim()){setError("نام کاربری حساب را وارد کن.");return;}
   setBusy(true);
   try{
-   const result=mode==="login"?await supabase.auth.signInWithPassword({email:email.trim(),password}):await supabase.auth.signUp({email:email.trim(),password,options:{data:{username:username.trim().toLowerCase()}}});
-   if(result.error)throw result.error;
-   if(result.data.session)router.replace("/menu");else Alert.alert("ثبت‌نام انجام شد","اگر تأیید ایمیل فعال باشد، لینک تأیید را باز کن و بعد وارد شو.");
-  }catch(e:any){Alert.alert("خطا",e?.message||"عملیات انجام نشد.");}finally{setBusy(false);}
+   const response=await fetch(SUPABASE_URL.replace(/\/$/,"")+"/functions/v1/telegram-auth",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
+    body:JSON.stringify({action:mode,initData,password,loginUsername:loginUsername.trim().toLowerCase()})
+   });
+   const result=await response.json();
+   if(!response.ok)throw new Error(result.error||"ورود انجام نشد.");
+   if(!result.session?.access_token||!result.session?.refresh_token)throw new Error("پاسخ ورود از سرور ناقص است.");
+   const {error:sessionError}=await supabase.auth.setSession({
+    access_token:result.session.access_token,
+    refresh_token:result.session.refresh_token
+   });
+   if(sessionError)throw sessionError;
+   if(result.profile?.status==="pending"){
+    setError("حساب ساخته شد، اما هنوز در انتظار تأیید مدیر است. بعد از تأیید می‌توانی بازی کنی.");
+   }
+   router.replace("/menu");
+  }catch(e:any){
+   const messages:Record<string,string>={
+    account_not_registered:"حسابی با این تلگرام پیدا نشد. گزینه ثبت‌نام را انتخاب کن.",
+    telegram_username_required:"برای ساخت حساب، باید در تلگرام یک نام کاربری تنظیم کرده باشی.",
+    telegram_signature_invalid:"اعتبار امضای تلگرام تأیید نشد. بازی را دوباره از ربات باز کن.",
+    telegram_auth_data_expired:"اطلاعات ورود تلگرام منقضی شده است. بازی را دوباره از ربات باز کن.",
+    invalid_password:"رمز عبور درست نیست.",
+    invalid_login_identifier:"نام کاربری حساب درست نیست.",
+    server_secrets_not_configured:"تنظیمات امن سرور کامل نیست؛ مدیر باید تنظیمات ورود تلگرام را بررسی کند."
+   };
+   setError(messages[e?.message]||e?.message||"خطا در ورود به حساب.");
+  }finally{setBusy(false);}
  };
- return <View style={s.page}><Text style={s.brand}>ARENA PLAY</Text><Text style={s.title}>{mode==="login"?"ورود به حساب":"ساخت حساب جدید"}</Text>
- {mode==="signup"&&<TextInput value={username} onChangeText={setUsername} autoCapitalize="none" placeholder="نام کاربری انگلیسی" placeholderTextColor="#849187" style={s.input}/>}
- <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="ایمیل" placeholderTextColor="#849187" style={s.input}/>
- <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="رمز عبور" placeholderTextColor="#849187" style={s.input}/>
- <Pressable disabled={busy} onPress={submit} style={s.button}><Text style={s.buttonText}>{busy?"لطفاً صبر کن...":mode==="login"?"ورود":"ثبت‌نام"}</Text></Pressable>
- <Pressable onPress={()=>setMode(mode==="login"?"signup":"login")}><Text style={s.link}>{mode==="login"?"حساب نداری؟ ثبت‌نام کن":"قبلاً حساب ساختی؟ وارد شو"}</Text></Pressable></View>;
+
+ return <View style={s.page}>
+  <Text style={s.brand}>ARENA PLAY</Text>
+  <Text style={s.title}>ورود امن با تلگرام</Text>
+  <Text style={s.note}>{ready?("سلام "+(telegramName||"بازیکن")+"!"): "در حال اتصال به تلگرام..."}</Text>
+  {!ready&&<ActivityIndicator color="#e5bd63" />}
+  <View style={s.tabs}>
+   <Pressable onPress={()=>{setMode("register");setError("");}} style={[s.tab,mode==="register"&&s.active]}><Text style={s.tabText}>ثبت‌نام</Text></Pressable>
+   <Pressable onPress={()=>{setMode("login");setError("");}} style={[s.tab,mode==="login"&&s.active]}><Text style={s.tabText}>ورود</Text></Pressable>
+  </View>
+  {mode==="login"&&<TextInput value={loginUsername} onChangeText={setLoginUsername} autoCapitalize="none" placeholder="نام کاربری حساب" placeholderTextColor="#849187" style={s.input}/>}
+  <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="رمز عبور (حداقل ۸ کاراکتر)" placeholderTextColor="#849187" style={s.input}/>
+  <Pressable disabled={busy||!ready} onPress={submit} style={[s.button,(busy||!ready)&&s.disabled]}>
+   <Text style={s.buttonText}>{busy?"در حال بررسی...":mode==="register"?"ساخت حساب و ورود":"ورود به بازی"}</Text>
+  </Pressable>
+  {!!error&&<Text style={s.error}>{error}</Text>}
+  <Text style={s.footer}>شناسه تلگرام فقط پس از اعتبارسنجی امضای رسمی تلگرام پذیرفته می‌شود.</Text>
+ </View>;
 }
-const s=StyleSheet.create({page:{flex:1,backgroundColor:"#101411",justifyContent:"center",padding:24,gap:16},brand:{color:"#e5bd63",fontSize:30,fontWeight:"900",textAlign:"center"},title:{color:"#f5f5f0",fontSize:20,textAlign:"center",marginBottom:12},input:{backgroundColor:"#202a22",borderColor:"#3b5140",borderWidth:1,borderRadius:12,padding:15,color:"#fff",textAlign:"left"},button:{backgroundColor:"#d4aa52",padding:16,borderRadius:12,marginTop:8},buttonText:{color:"#17150e",fontWeight:"900",textAlign:"center",fontSize:17},link:{color:"#e5bd63",textAlign:"center",padding:12}});
+const s=StyleSheet.create({
+ page:{flex:1,backgroundColor:"#101411",justifyContent:"center",padding:24,gap:16},
+ brand:{color:"#e5bd63",fontSize:30,fontWeight:"900",textAlign:"center"},
+ title:{color:"#f5f5f0",fontSize:20,textAlign:"center"},
+ note:{color:"#b9c3ba",textAlign:"center"},
+ tabs:{flexDirection:"row",gap:10},
+ tab:{flex:1,padding:13,borderRadius:12,backgroundColor:"#202a22",alignItems:"center"},
+ active:{backgroundColor:"#755a2a"},
+ tabText:{color:"#fff",fontWeight:"800"},
+ input:{backgroundColor:"#202a22",borderColor:"#3b5140",borderWidth:1,borderRadius:12,padding:15,color:"#fff",textAlign:"left"},
+ button:{backgroundColor:"#d4aa52",padding:16,borderRadius:12,marginTop:8},
+ disabled:{opacity:.5},
+ buttonText:{color:"#17150e",fontWeight:"900",textAlign:"center",fontSize:17},
+ error:{color:"#ffb2a8",textAlign:"center",lineHeight:22},
+ footer:{color:"#879188",textAlign:"center",fontSize:12,lineHeight:19}
+});
