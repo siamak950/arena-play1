@@ -2,7 +2,7 @@ import {useEffect,useState,useRef} from "react";
 import {ScrollView,Text,View,Pressable,StyleSheet,Alert,Animated,Platform} from "react-native";
 import {useRouter} from "expo-router";
 import {supabase} from "../src/lib/supabase";
-const gameGroups=[{id:"chance",icon:"🎯",title:"بازی‌های شانسی",items:[[ "🎯","توپ و لیوان","/cup"],["⚽","فوتبال کهکشانی","/football"],["🔴","باران توپ","/baran-top"]]},{id:"online",icon:"🌐",title:"بازی‌های آنلاین و رقابتی",items:[["🌐","اتاق آنلاین توپ و لیوان","/online-cup"],["🂡","بازی حکم","/hokm"],["🎲","تخته نرد","/coming"],["🟡","منچ","/coming"]]}] as const;
+const gameGroups=[{id:"chance",icon:"🎯",title:"بازی‌های شانسی",items:[[ "🎯","توپ و لیوان","/cup"],["⚽","فوتبال کهکشانی","/football"],["🔴","باران توپ","/baran-top"],["💣","مین‌یاب سکه‌ای","/mines"]]},{id:"online",icon:"🌐",title:"بازی‌های آنلاین و رقابتی",items:[["🌐","اتاق آنلاین توپ و لیوان","/online-cup"],["🂡","بازی حکم","/hokm"],["🎲","تخته نرد","/coming"],["🟡","منچ","/coming"]]}] as const;
 export default function Menu(){
  const r=useRouter();
  const drift=useRef(new Animated.Value(0)).current;
