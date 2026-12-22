@@ -22,7 +22,7 @@ export default function OnlineCup(){
  const act=async(fn:()=>Promise<any>)=>{if(busy)return;setBusy(true);setError("");try{const {data:{user},error:e}=await supabase.auth.getUser();if(e||!user)throw e||new Error("ابتدا وارد حساب شو");const r=await fn();if(r.error)throw r.error;await supabase.rpc("game_track_action",{p_action:"game_submit"});await refresh();}catch(e:any){setError(e?.message||"خطا در اجرای عملیات");Alert.alert("خطا",e?.message||"عملیات انجام نشد");}finally{setBusy(false);}};
  const create=()=>act(async()=>{const c=Math.random().toString(36).slice(2,8).toUpperCase();const r=await supabase.rpc("game_create_room",{p_code:c,p_capacity:capacity,p_bet:roomBet,p_multiplier:2});if(!r.error){setRoomId(r.data);setJoinCode(c);}return r;});
  const join=()=>act(async()=>{const r=await supabase.rpc("game_join_room",{p_code:joinCode.trim().toUpperCase()});if(!r.error)setRoomId(r.data);return r;});
- const choose=(cup:number)=>act(async()=>await supabase.rpc("game_submit_bet",{p_room:roomId,p_cup:cup}));
+ const choose=(cup:number)=>{if(busy||snap?.room.status!=="waiting"||me?.ready)return;return act(async()=>await supabase.rpc("game_submit_bet",{p_room:roomId,p_cup:cup}));};
  const start=()=>act(async()=>await supabase.rpc("game_start_round",{p_room:roomId}));
  const finish=()=>act(async()=>await supabase.rpc("game_finish_round",{p_room:roomId}));
  const onDropDone=()=>{setDropDone(true);};
