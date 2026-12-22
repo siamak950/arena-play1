@@ -201,3 +201,21 @@ grant execute on function public.game_private_players() to authenticated;
 grant execute on function public.game_private_send(text,text,text) to authenticated;
 grant execute on function public.game_private_snapshot(text,text) to authenticated;
 grant execute on function public.game_piggybank_donate(bigint) to authenticated;
+
+-- Reveal the already-locked random outcome only after every bet is locked.
+create or replace function public.game_room_reveal_target(p_room uuid)
+returns integer language plpgsql security definer set search_path=public as $$
+declare room_status text; target integer;
+begin
+ if not public.game_is_active() then raise exception 'not_active'; end if;
+ if not exists(select 1 from public.game_room_players where room_id=p_room and user_id=auth.uid()) then raise exception 'not_room_member'; end if;
+ select status into room_status from public.game_rooms where id=p_room;
+ if room_status<>'playing' then raise exception 'round_not_playing'; end if;
+ select s.outcome into target from public.game_rounds r
+ join public.game_round_secrets s on s.round_id=r.id
+ where r.room_id=p_room and r.status='open' order by r.round_no desc limit 1;
+ if target is null then raise exception 'round_secret_missing'; end if;
+ return target;
+end $$;
+revoke all on function public.game_room_reveal_target(uuid) from public,anon;
+grant execute on function public.game_room_reveal_target(uuid) to authenticated;
