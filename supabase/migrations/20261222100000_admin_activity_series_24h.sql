@@ -3,7 +3,7 @@ returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_role text; v_result jsonb;
 begin
  select role into v_role from public.game_profiles where id=auth.uid() and status='active';
- if v_role not in ('manager','owner') then raise exception 'admin access required'; end if;
+ if coalesce(v_role,'') not in ('manager','owner') then raise exception 'admin access required'; end if;
  select jsonb_agg(jsonb_build_object(
   'hour',to_char(h,'HH24:00'),
   'messages',(select count(*) from public.game_lobby_chat_messages m where m.created_at>=h and m.created_at<h+interval '1 hour')
