@@ -83,8 +83,10 @@ export default function AuthScreen(){
    }
    return false;
   };
-  // Telegram may create WebApp before initData becomes available.
-  // Keep checking the same object instead of treating its existence as ready.
+  // Standalone website must never wait for Telegram. Show username/password
+  // immediately; if opened inside Telegram, signed initData switches to Telegram auth.
+  setStandalone(true);
+  setReady(true);
   if(!load()){
    const scriptId="telegram-web-app-sdk";
    if(!document.getElementById(scriptId)){
@@ -97,18 +99,8 @@ export default function AuthScreen(){
    }
    timer=window.setInterval(()=>{load();},150);
    timeout=window.setTimeout(()=>{
-    // Do not test only whether the WebApp object exists: Telegram can expose
-    // the object while initData is still empty. Re-run the full reader once,
-    // then always leave the infinite-spinner state with a useful diagnostic.
-    if(alive&&!load()){
-     // Normal browsers do not receive Telegram initData. Enable the secure
-     // username/password web flow instead of leaving the page on a spinner.
-     setStandalone(true);
-     setReady(true);
-     setError("");
-     if(timer)window.clearInterval(timer);
-    }
-   },3000);
+    if(alive&&!load()&&timer)window.clearInterval(timer);
+   },10000);
   }
   return()=>{alive=false;if(timer)window.clearInterval(timer);if(timeout)window.clearTimeout(timeout);};
  },[router,destination]);
