@@ -13,7 +13,8 @@ export default function CupGame(){
  const [bet,setBet]=useState(10),[coins,setCoins]=useState(0);
  const [phase,setPhase]=useState<"ready"|"dropping"|"result">("ready");
  const [message,setMessage]=useState("یک لیوان را انتخاب کن، مبلغ شرط را مشخص کن و شروع بزن.");
- const [busy,setBusy]=useState(false);\n const [boardWidth,setBoardWidth]=useState(300);
+ const [busy,setBusy]=useState(false);
+ const [boardWidth,setBoardWidth]=useState(300);
  const pos=useRef(new Animated.ValueXY({x:0,y:-18})).current;
  const scale=useRef(new Animated.Value(1)).current;
  useEffect(()=>{let live=true;(async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user)return;const {data}=await supabase.from("game_profiles").select("coins").eq("id",user.id).maybeSingle();if(live&&data)setCoins(Number(data.coins)||0);})();return()=>{live=false;};},[]);
