@@ -3,7 +3,7 @@ import {Platform,Pressable,StyleSheet,Text,View} from "react-native";
 import {useRouter} from "expo-router";
 import {WebView} from "react-native-webview";
 
-const GAME_URL="https://siamak950.github.io/arena-play1/baran-top.html";
+const GAME_URL="https://siamak950.github.io/arena-play1/baran-game.html";
 const BrowserFrame:any="iframe";
 
 export default function BaranTop(){
