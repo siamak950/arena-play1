@@ -22,7 +22,8 @@ export default function Social(){
    if(tab==="lobby"){const x=await rpc("game_chat_snapshot",{p_game_key:"social"});setMessages(x?.messages||[]);}
    if(tab==="private"&&selectedPlayer){const x=await rpc("game_private_snapshot",{p_other_username:selectedPlayer,p_channel:channel(selectedPlayer)});setMessages(x?.messages||[]);}
    if(tab==="groups"){const g=await rpc("game_social_groups");setGroups(g||[]);if(selectedGroup){const x=await rpc("game_social_group_snapshot",{p_group:selectedGroup.id});setGroupData(x);setMessages(x?.messages||[]);}}
-   if(tab==="friends"){const f=await rpc("game_social_following_list");setFollowing(f||[]);}\n   if(tab==="private"){const ib=await rpc("game_social_inbox");setInbox(ib||[]);}\n   if(tab==="private"){const ib=await rpc("game_social_inbox");setInbox(ib||[]);}
+   if(tab==="friends"){const f=await rpc("game_social_following_list");setFollowing(f||[]);}
+   if(tab==="private"){const ib=await rpc("game_social_inbox");setInbox(ib||[]);}
   }catch(e){console.warn(e);}
  },[tab,selectedPlayer,selectedGroup,role,players,myId]);
  useEffect(()=>{load().catch(e=>Alert.alert("خطا",e.message));},[load]);
