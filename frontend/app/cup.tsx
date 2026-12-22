@@ -13,28 +13,33 @@ export default function CupGame(){
  const [bet,setBet]=useState(10),[coins,setCoins]=useState(0);
  const [phase,setPhase]=useState<"ready"|"dropping"|"result">("ready");
  const [message,setMessage]=useState("یک لیوان را انتخاب کن، مبلغ شرط را مشخص کن و شروع بزن.");
- const [busy,setBusy]=useState(false);
+ const [busy,setBusy]=useState(false);\n const [boardWidth,setBoardWidth]=useState(300);
  const pos=useRef(new Animated.ValueXY({x:0,y:-18})).current;
  const scale=useRef(new Animated.Value(1)).current;
  useEffect(()=>{let live=true;(async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user)return;const {data}=await supabase.from("game_profiles").select("coins").eq("id",user.id).maybeSingle();if(live&&data)setCoins(Number(data.coins)||0);})();return()=>{live=false;};},[]);
  const wait=(a:Animated.CompositeAnimation)=>new Promise<void>(resolve=>a.start(()=>resolve()));
  const animateBall=async(index:number)=>{
   pos.setValue({x:0,y:-18});scale.setValue(1);
-  const end=(index-2)*63;
+  const end=((index+.5)/5-.5)*boardWidth;
   for(let row=0;row<ROWS;row++){
    const p=(row+1)/ROWS;
-   const lane=(row%2===0?1:-1);
-   const wobble=Math.sin((row+1)*2.12)*17*(1-p)+lane*7;
-   const x=end*p+wobble;
+   const base=end*p;
+   const side=(row%2===0?1:-1);
+   const rebound=row===ROWS-1?0:side*(17+Math.sin(row*1.7)*3)*(1-p*.45);
+   const x=Math.max(-boardWidth*.46,Math.min(boardWidth*.46,base+rebound));
    const y=18+(row+1)*27;
    await wait(Animated.parallel([
-    Animated.timing(pos,{toValue:{x,y},duration:190,easing:Easing.out(Easing.quad),useNativeDriver:false}),
-    Animated.sequence([Animated.timing(scale,{toValue:.88,duration:90,useNativeDriver:false}),Animated.spring(scale,{toValue:1,speed:25,bounciness:9,useNativeDriver:false})])
+    Animated.timing(pos,{toValue:{x,y},duration:430,easing:Easing.inOut(Easing.sin),useNativeDriver:false}),
+    Animated.sequence([
+     Animated.timing(scale,{toValue:.91,duration:210,useNativeDriver:false}),
+     Animated.timing(scale,{toValue:1.04,duration:110,useNativeDriver:false}),
+     Animated.timing(scale,{toValue:1,duration:110,useNativeDriver:false})
+    ])
    ]));
   }
   await wait(Animated.parallel([
-   Animated.spring(pos,{toValue:{x:end,y:238},speed:12,bounciness:5,useNativeDriver:false}),
-   Animated.sequence([Animated.timing(scale,{toValue:1.16,duration:100,useNativeDriver:false}),Animated.spring(scale,{toValue:.9,speed:18,bounciness:5,useNativeDriver:false})])
+   Animated.timing(pos,{toValue:{x:end,y:238},duration:520,easing:Easing.out(Easing.cubic),useNativeDriver:false}),
+   Animated.sequence([Animated.timing(scale,{toValue:1.12,duration:180,useNativeDriver:false}),Animated.timing(scale,{toValue:.94,duration:180,useNativeDriver:false}),Animated.timing(scale,{toValue:1,duration:160,useNativeDriver:false})])
   ]));
  };
  const start=async()=>{
@@ -68,7 +73,7 @@ export default function CupGame(){
   </View>
   <View style={s.gameArea}>
    <Text style={s.gameTitle}>ARENA PLAY</Text><Text style={s.gameSubtitle}>مسیر سقوط توپ • ۸ ردیف برخورد • ۵ خروجی</Text>
-   <View style={s.machine}><View style={s.board}>
+   <View style={s.machine}><View style={s.board} onLayout={e=>setBoardWidth(e.nativeEvent.layout.width)}>
     {Array.from({length:ROWS},(_,row)=><View key={row} style={s.pegRow}>{Array.from({length:row%2?6:7},(_,col)=><Peg key={col} spring={(row*3+col)%7===0}/>)}</View>)}
     <Animated.View style={[s.movingBall,{transform:[{translateX:pos.x},{translateY:pos.y},{scale}]}]}><Ball/></Animated.View>
    </View>
