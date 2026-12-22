@@ -4,7 +4,7 @@ import {Animated,Pressable,StyleSheet,Text,View} from "react-native";
 type Point={x:number;y:number};
 type Props={cupCount:5|10;targetCup:number|null;roundNo:number;onDone:()=>void;animate?:boolean;selectedCup?:number|null;onSelectCup?:(n:number)=>void;selectable?:boolean};
 
-const ROWS=8, FIELD_H=276, STAGE_H=356, BALL_R=9, PEG_R=6;
+const ROWS=8, FIELD_H=276, STAGE_H=410, BALL_R=9, PEG_R=6;
 
 function makePath(width:number,count:number,target:number):Point[]{
  const pegs:{x:number;y:number}[]=[];
@@ -103,7 +103,7 @@ const z=StyleSheet.create({
  peg:{position:"absolute",width:12,height:14,borderRadius:8,backgroundColor:"#9fb4ca",borderWidth:1,borderColor:"#f0f7ff",borderBottomWidth:3,borderBottomColor:"#41556f",alignItems:"center",justifyContent:"center",shadowColor:"#d8eaff",shadowOpacity:.65,shadowRadius:5,elevation:5},
  spring:{width:16,height:16,borderRadius:7,backgroundColor:"#bd8137",borderColor:"#ffe0a2",borderBottomColor:"#70451f"},
  pegLight:{width:4,height:4,borderRadius:3,backgroundColor:"#fff"},
- ball:{position:"absolute",top:0,left:"50%",marginLeft:-11,width:22,height:22,borderRadius:12,backgroundColor:"#ed354e",borderWidth:2,borderColor:"#ffc2c9",shadowColor:"#ff3658",shadowOpacity:1,shadowRadius:12,elevation:16,overflow:"hidden",zIndex:20},
+ ball:{position:"absolute",top:-9,left:"50%",marginLeft:-11,width:22,height:22,borderRadius:12,backgroundColor:"#ed354e",borderWidth:2,borderColor:"#ffc2c9",shadowColor:"#ff3658",shadowOpacity:1,shadowRadius:12,elevation:16,overflow:"hidden",zIndex:20},
  ballShadow:{position:"absolute",right:0,bottom:0,width:16,height:16,borderRadius:9,backgroundColor:"#8c0c2a"},ballShine:{position:"absolute",left:4,top:3,width:7,height:5,borderRadius:5,backgroundColor:"#fff"},
  cups:{height:61,flexDirection:"row",gap:3,alignItems:"flex-end",paddingTop:5,zIndex:1},
  cup:{flex:1,height:49,borderRadius:6,borderBottomLeftRadius:14,borderBottomRightRadius:14,backgroundColor:"#8098b4",borderWidth:1,borderColor:"#e4f1ff",borderBottomWidth:5,borderBottomColor:"#344b68",alignItems:"center",justifyContent:"center",overflow:"hidden"},
