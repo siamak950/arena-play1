@@ -4,7 +4,7 @@ import {Animated,Pressable,StyleSheet,Text,View} from "react-native";
 type Point={x:number;y:number};
 type Props={cupCount:5|10;targetCup:number|null;roundNo:number;onDone:()=>void;animate?:boolean;selectedCup?:number|null;onSelectCup?:(n:number)=>void;selectable?:boolean};
 
-const ROWS=8, FIELD_H=276, STAGE_H=410, BALL_R=10, PEG_R=7;
+const ROWS=8,FIELD_H=276,STAGE_H=410,BALL_R=10,PEG_R=7;
 
 function makePath(width:number,count:number,target:number):Point[]{
  const pegs:{x:number;y:number}[]=[];
@@ -18,49 +18,51 @@ function makePath(width:number,count:number,target:number):Point[]{
   for(let step=0;step<2400;step++){
    vy+=1650*dt;
    x+=vx*dt;y+=vy*dt;
-   if(x<BALL_R){x=BALL_R;vx=Math.abs(vx)*.58;}
-   if(x>width-BALL_R){x=width-BALL_R;vx=-Math.abs(vx)*.58;}
+   if(x<BALL_R){x=BALL_R;vx=Math.abs(vx)*.62;}
+   if(x>width-BALL_R){x=width-BALL_R;vx=-Math.abs(vx)*.62;}
    for(const p of pegs){
     const dx=x-p.x,dy=y-p.y,dist=Math.hypot(dx,dy),min=BALL_R+PEG_R;
-    if(dist<min&&dist>.001){
-     const nx=dx/dist,ny=dy/dist;
-     x=p.x+nx*min;y=p.y+ny*min;
-     const normal=vx*nx+vy*ny;
-     if(normal<0){
-      const tx=-ny,ty=nx;
-      const tangent=vx*tx+vy*ty;
-      const bounced=-normal*.48;
-      const slid=tangent*.965;
-      vx=tx*slid+nx*bounced;
-      vy=ty*slid+ny*bounced;
-      hits++;
-     }
+    if(dist>=min||dist<.001)continue;
+    const nx=dx/dist,ny=dy/dist;
+    x=p.x+nx*(min+.15);y=p.y+ny*(min+.15);
+    const normal=vx*nx+vy*ny;
+    if(normal<0){
+     const tx=-ny,ty=nx,tangent=vx*tx+vy*ty;
+     const bounce=-normal*(.62+Math.random()*.12);
+     const slide=tangent*(.985+Math.random()*.01);
+     vx=tx*slide+nx*bounce;
+     vy=ty*slide+ny*bounce;
+     hits++;
     }
    }
    if(step%3===0)points.push({x,y});
    if(y>=FIELD_H-3){
     const cup=Math.max(0,Math.min(count-1,Math.floor(x/width*count)));
-    return {points,cup,hits,score:Math.abs(initialVx)*.001-hits*.035+step*.0002};
+    return {points,cup,hits,steps:step};
    }
   }
   return null;
  };
- let best:{points:Point[];cup:number;hits:number;score:number}|null=null;
- const limit=count===5?520:760,increment=4;
- for(let v=-limit;v<=limit;v+=increment){
-  const result=run(v);
-  if(result&&result.cup===target&&(!best||result.score<best.score))best=result;
+ const candidates:{points:Point[];cup:number;hits:number;steps:number}[]=[];
+ for(let i=0;i<420;i++){
+  const vx=(Math.random()*2-1)*(count===5?650:820);
+  const r=run(vx);
+  if(r&&r.cup===target)candidates.push(r);
  }
- if(!best){
-  for(let v=-limit;v<=limit;v+=increment){
-   const result=run(v);
-   if(result&&(!best||Math.abs(result.cup-target)*100+result.score<Math.abs(best.cup-target)*100+best.score))best=result;
+ if(!candidates.length){
+  for(let v=-900;v<=900;v+=3){
+   const r=run(v);
+   if(r&&r.cup===target)candidates.push(r);
   }
  }
- const points=best?.points||[{x:width/2,y:2},{x:(target+.5)*width/count,y:FIELD_H}];
+ const realistic=candidates.filter(c=>c.hits>=9&&c.hits<=42);
+ const pool=realistic.length?realistic:candidates;
+ const chosen=pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
+ const points=chosen?.points||[{x:width/2,y:2},{x:(target+.5)*width/count,y:FIELD_H}];
  points.push({x:points[points.length-1].x,y:FIELD_H+30});
  return points;
 }
+
 export default function PhysicsDropBoard({cupCount,targetCup,roundNo,onDone,animate=true,selectedCup=null,onSelectCup,selectable=false}:Props){
  const [width,setWidth]=useState(0),[finished,setFinished]=useState(false);
  const pos=useRef(new Animated.ValueXY({x:0,y:8})).current;
@@ -69,8 +71,7 @@ export default function PhysicsDropBoard({cupCount,targetCup,roundNo,onDone,anim
   if(width<100||targetCup===null||targetCup<0||targetCup>=cupCount)return;
   let cancelled=false,frame=0;
   setFinished(false);
-  const endX=(targetCup+.5)*width/cupCount-width/2;
-  if(!animate){pos.setValue({x:endX,y:FIELD_H+30});setFinished(true);return;}
+  if(!animate){pos.setValue({x:(targetCup+.5)*width/cupCount-width/2,y:FIELD_H+30});setFinished(true);return;}
   const path=makePath(width,cupCount,targetCup);
   const duration=Math.max(3000,Math.min(5200,path.length*48));
   let start=0;
@@ -82,7 +83,7 @@ export default function PhysicsDropBoard({cupCount,targetCup,roundNo,onDone,anim
    const a=path[index],b=path[Math.min(index+1,path.length-1)];
    pos.setValue({x:a.x+(b.x-a.x)*mix-width/2,y:a.y+(b.y-a.y)*mix});
    if(progress<1)frame=requestAnimationFrame(tick);
-   else{pos.setValue({x:endX,y:FIELD_H+30});setFinished(true);doneRef.current();}
+   else{const last=path[path.length-1];pos.setValue({x:last.x-width/2,y:last.y});setFinished(true);doneRef.current();}
   };
   frame=requestAnimationFrame(tick);
   return()=>{cancelled=true;cancelAnimationFrame(frame);};
@@ -93,13 +94,13 @@ export default function PhysicsDropBoard({cupCount,targetCup,roundNo,onDone,anim
   for(let col=0;col<n;col++)pegs.push({key:row+"-"+col,x:(col+.5)*width/n,y:22+row*33,spring:(row*3+col)%7===0});
  }
  return <View style={z.shell} onLayout={e=>setWidth(e.nativeEvent.layout.width)}>
-  <View style={z.header}><Text style={z.title}>ARENA • سقوط فیزیکی</Text><Text style={z.caption}>ضربه‌های واقعی و مسیر متغیر</Text></View>
+  <View style={z.header}><Text style={z.title}>ARENA • سقوط شانسی</Text><Text style={z.caption}>برخورد آزاد با میخ‌ها</Text></View>
   <View style={z.field}>
    {width>0&&pegs.map(p=><View key={p.key} style={[z.peg,p.spring?z.spring:null,{left:p.x-(p.spring?8:6),top:p.y-7}]}><View style={z.pegLight}/></View>)}
    {targetCup!==null&&<Animated.View style={[z.ball,{transform:[{translateX:pos.x},{translateY:pos.y}]}]}><Text style={z.football}>⚽</Text></Animated.View>}
   </View>
   <View style={z.cups}>{Array.from({length:cupCount},(_,i)=><Pressable key={i} disabled={!selectable} onPress={()=>onSelectCup?.(i)} style={[z.cup,selectedCup===i&&z.selected,finished&&targetCup===i&&z.winner]}><View style={z.rim}/><Text style={[z.cupText,selectedCup===i&&z.selectedText,finished&&targetCup===i&&z.winText]}>{i+1}</Text></Pressable>)}</View>
-  <Text style={z.footer}>{targetCup===null?"یک جایگاه انتخاب کن":finished?"توپ داخل جایگاه فرود آمد":"توپ در حال برخورد با میله‌هاست"}</Text>
+  <Text style={z.footer}>{targetCup===null?"یک جایگاه انتخاب کن":finished?"توپ وارد یکی از لیوان‌ها شد":"توپ با برخوردهای تصادفی پایین می‌آید"}</Text>
  </View>;
 }
 
