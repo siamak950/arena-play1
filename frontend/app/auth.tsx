@@ -49,7 +49,6 @@ export default function AuthScreen(){
    if(typeof data==="string"&&data.length>0){
     setInitData(data);
     setTelegramName(web?.initDataUnsafe?.user?.first_name||"");
-    setLoginUsername(web?.initDataUnsafe?.user?.username||"");
     setReady(true);
     setError("");
     if(!sessionCheckStarted){
@@ -113,7 +112,7 @@ export default function AuthScreen(){
   setError("");
   if(!initData){setError("اطلاعات امن تلگرام دریافت نشد. بازی را از دکمه داخل ربات باز کن.");return;}
   if(password.length<8){setError("رمز عبور باید حداقل ۸ کاراکتر باشد.");return;}
-  if(mode==="login"&&!loginUsername.trim()){setError("نام کاربری حساب را وارد کن.");return;}
+  
   setBusy(true);
   try{
    const response=await fetch(SUPABASE_URL.replace(/\/$/,"")+"/functions/v1/telegram-auth",{
@@ -157,7 +156,7 @@ export default function AuthScreen(){
    <Pressable onPress={()=>{setMode("register");setError("");}} style={[s.tab,mode==="register"&&s.active]}><Text style={s.tabText}>ثبت‌نام</Text></Pressable>
    <Pressable onPress={()=>{setMode("login");setError("");}} style={[s.tab,mode==="login"&&s.active]}><Text style={s.tabText}>ورود</Text></Pressable>
   </View>
-  {mode==="login"&&<TextInput value={loginUsername} onChangeText={setLoginUsername} autoCapitalize="none" placeholder="نام کاربری حساب" placeholderTextColor="#849187" style={s.input}/>}
+  {mode==="login"&&<TextInput value={loginUsername} onChangeText={setLoginUsername} autoCapitalize="none" placeholder="نام کاربری حساب (اختیاری)" placeholderTextColor="#849187" style={s.input}/>}
   <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="رمز عبور (حداقل ۸ کاراکتر)" placeholderTextColor="#849187" style={s.input}/>
   <Pressable disabled={busy||!ready} onPress={submit} style={[s.button,(busy||!ready)&&s.disabled]}>
    <Text style={s.buttonText}>{busy?"در حال بررسی...":mode==="register"?"ساخت حساب و ورود":"ورود به بازی"}</Text>
