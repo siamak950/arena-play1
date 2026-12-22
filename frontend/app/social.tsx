@@ -25,7 +25,8 @@ export default function Social(){
    if(tab==="friends"){const f=await rpc("game_social_following_list");setFollowing(f||[]);}
   }catch(e){console.warn(e);}
  },[tab,selectedPlayer,selectedGroup,role,players,myId]);
- useEffect(()=>{load().catch(e=>Alert.alert("خطا",e.message));},[load]);\n useEffect(()=>{if(!loading&&params.tab==="private"&&params.user){setTab("private");setSelectedPlayer(String(params.user));}},[loading,params.tab,params.user]);
+ useEffect(()=>{load().catch(e=>Alert.alert("خطا",e.message));},[load]);
+ useEffect(()=>{if(!loading&&params.tab==="private"&&params.user){setTab("private");setSelectedPlayer(String(params.user));}},[loading,params.tab,params.user]);
  useEffect(()=>{if(loading)return;refresh();const id=setInterval(()=>refresh(),5000);return()=>clearInterval(id);},[refresh,loading]);
  const send=async()=>{if(!draft.trim()||busy)return;setBusy(true);try{
   if(tab==="lobby")await rpc("game_chat_send_message",{p_game_key:"social",p_body:draft.trim()});
