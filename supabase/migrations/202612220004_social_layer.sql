@@ -261,3 +261,15 @@ begin
 end $$;
 revoke all on function public.game_social_favorite_group(uuid,boolean) from public,anon;
 grant execute on function public.game_social_favorite_group(uuid,boolean) to authenticated;
+
+-- Chat and membership lookup indexes.
+create index if not exists game_group_messages_group_id_idx
+ on public.game_group_messages(group_id,id desc);
+create index if not exists game_group_members_user_group_idx
+ on public.game_group_members(user_id,group_id);
+create index if not exists game_group_favorites_group_user_idx
+ on public.game_group_favorites(group_id,user_id);
+create index if not exists game_private_messages_reverse_pair_idx
+ on public.game_private_messages(channel,recipient_id,sender_id,id desc);
+create index if not exists game_group_coin_ledger_group_id_idx
+ on public.game_group_coin_ledger(group_id,id desc);
