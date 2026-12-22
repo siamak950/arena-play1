@@ -108,7 +108,7 @@ export default function AuthScreen(){
      setError("");
      if(timer)window.clearInterval(timer);
     }
-   },15000);
+   },3000);
   }
   return()=>{alive=false;if(timer)window.clearInterval(timer);if(timeout)window.clearTimeout(timeout);};
  },[router,destination]);
