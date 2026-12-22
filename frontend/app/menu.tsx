@@ -37,8 +37,7 @@ export default function Menu(){
     </Pressable>
     {expandedGroup===group.id&&<View style={s.groupItems}>{group.items.map(([icon,title,path])=><Pressable key={title} nativeID="arena-menu-card" style={s.card} onPress={()=>title==="باران توپ"?r.push("/baran-top" as never):r.push(path as never)}><Text style={s.icon}>{icon}</Text><Text style={s.title}>{title}</Text><Text style={s.gold}>‹</Text></Pressable>)}</View>}
    </View>)}
-   {email&&<Pressable style={s.social} onPress={()=>r.push("/social" as never)}><Text style={s.socialText}>✦ میدان اجتماعی و گفتگو</Text></Pressable>}
-   {email&&<><Pressable style={s.support} onPress={()=>r.push("/support" as never)}><Text style={s.supportText}>🎧 ارتباط با پشتیبانی</Text></Pressable><Pressable style={s.managerContact} onPress={()=>r.push("/support" as never)}><Text style={s.managerContactText}>👑 ارتباط مستقیم با مدیر</Text></Pressable></>}
+   {email&&<Pressable style={s.managerContact} onPress={()=>r.push("/support" as never)}><Text style={s.managerContactText}>👑 ارتباط مستقیم با مدیر</Text></Pressable>}
   </ScrollView>
   {drawer&&<View style={s.overlay}><Pressable style={s.scrim} onPress={()=>setDrawer(false)}/><View style={s.drawer}>
    <View style={s.drawerHead}><View style={s.avatar}><Text style={s.avatarText}>{username?username.slice(0,1).toUpperCase():"A"}</Text></View><Text style={s.drawerName}>{username?"@"+username:"حساب کاربری"}</Text><Text style={s.drawerEmail}>{email||"برای ورود ضربه بزن"}</Text></View>
@@ -46,8 +45,6 @@ export default function Menu(){
     {email&&item("👤","پروفایل","/profile")}
     {item("⚙️","تنظیمات","/coming")}
     {item("🎮","بازی‌ها","/menu")}
-    {email&&item("💬","چت و میدان اجتماعی","/social")}
-    {email&&item("🎧","ارتباط با پشتیبانی","/support")}
     {email&&item("👑","ارتباط با مدیر","/support")}
     {isAdmin&&item("🛡️","پنل مدیریت","/admin")}
     <View style={s.separator}/>
