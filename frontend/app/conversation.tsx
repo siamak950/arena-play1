@@ -37,7 +37,7 @@ export default function Conversation(){
  const send=async()=>{
   const body=draft.trim();if(!body||busy)return;setBusy(true);
   try{
-   if(kind==="private")await rpc("game_private_send",{p_to_username:username,p_body:body,p_channel:channelName});
+   if(kind==="private")await rpc("game_private_send",{p_to_username:username,p_body:body,p_channel:channelName,p_attachment_url:null,p_attachment_type:null});
    else await rpc("game_social_group_send",{p_group:groupId,p_body:body,p_attachment_url:null,p_attachment_type:null});
    setDraft("");await refresh();
   }catch(e:any){Alert.alert("ارسال پیام ناموفق بود",e.message||"خطا");}
