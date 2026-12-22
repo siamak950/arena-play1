@@ -4,7 +4,7 @@ import {useRouter} from "expo-router";
 import {supabase} from "../src/lib/supabase";
 type Player={user_id:string;username:string;cup:number|null;ready:boolean};
 type Snap={room:{id:string;code:string;owner_id:string;capacity:number;bet:number;multiplier:number;status:string};players:Player[];round:{round_no:number;status:string;winning_cup:number|null;winners:string[]}|null};
-function BallDropBoard({targetCup,roundNo,onDone}:{targetCup:number|null;roundNo:number;onDone:()=>void}){
+function BallDropBoard({targetCup,roundNo,onDone,animate=true}:{targetCup:number|null;roundNo:number;onDone:()=>void;animate?:boolean}){
  const pos=useRef(new Animated.ValueXY({x:0,y:-12})).current;
  const doneRef=useRef(onDone);doneRef.current=onDone;
  const [done,setDone]=useState(false);
@@ -36,7 +36,7 @@ function BallDropBoard({targetCup,roundNo,onDone}:{targetCup:number|null;roundNo
    if(cancelled)return;setDone(true);doneRef.current();
   })();
   return()=>{cancelled=true;};
- },[targetCup,roundNo]);
+ },[targetCup,roundNo,animate]);
  return <View style={d.stage}>
   <View style={d.topline}><Text style={d.stageTitle}>میدان سقوط سه‌بعدی</Text><Text style={d.stageTag}>۳D • فنرهای جهنده</Text></View>
   <View style={d.board}>
@@ -84,8 +84,8 @@ export default function OnlineCup(){
  {room.status==="waiting"&&!me?.ready&&<View style={s.panel}><Text style={s.heading}>یک جایگاه انتخاب کن</Text><View style={s.cups}>{Array.from({length:10},(_,i)=><Pressable key={i} disabled={busy} onPress={()=>choose(i)} style={s.cup}><Text style={s.txt}>{i+1}</Text></Pressable>)}</View><Text style={s.hint}>با انتخاب، ۱۰ سکه از موجودی کم می‌شود.</Text></View>}
  {room.status==="waiting"&&me?.ready&&<Text style={s.hint}>انتخاب ثبت شد. منتظر بقیه بازیکنان بمان.</Text>}
  {room.status==="waiting"&&owner&&<Pressable disabled={!ready||busy} onPress={start} style={[s.button,!ready&&s.disabled]}><Text style={s.btnTxt}>شروع دور</Text></Pressable>}
- {room.status==="playing"&&<View style={s.panel}><Text style={s.heading}>توپ شانسی در حال سقوط است</Text><Text style={s.txt}>انتخاب تو: {me?.cup==null?"؟":me.cup+1} • شرط: {room.bet} سکه</Text>{revealedCup===null?<Text style={s.hint}>در حال آماده‌سازی مسیر سقوط...</Text>:<BallDropBoard targetCup={revealedCup} roundNo={snap?.round?.round_no||0} onDone={onDropDone}/ >}{owner&&dropDone&&<Pressable disabled={busy} onPress={finish} style={s.button}><Text style={s.btnTxt}>تسویه دور</Text></Pressable>}</View>}
- {room.status==="finished"&&<View style={s.panel}><Text style={s.heading}>نتیجه دور {snap?.round?.round_no}</Text><BallDropBoard targetCup={snap?.round?.winning_cup??revealedCup} roundNo={snap?.round?.round_no||0} onDone={()=>{}}/><Text style={s.result}>جایگاه برنده: {snap?.round?.winning_cup==null?"؟":snap.round.winning_cup+1}</Text><Text style={s.txt}>{snap?.round?.winners?.includes(uid)?"تبریک! برنده شدی 🏆":"این دور برنده نشدی."}</Text>{owner&&<Pressable disabled={busy} onPress={next} style={s.button}><Text style={s.btnTxt}>دور بعدی</Text></Pressable>}</View>}
+ {room.status==="playing"&&<View style={s.panel}><Text style={s.heading}>توپ شانسی در حال سقوط است</Text><Text style={s.txt}>انتخاب تو: {me?.cup==null?"؟":me.cup+1} • شرط: {room.bet} سکه</Text>{revealedCup===null?<Text style={s.hint}>در حال آماده‌سازی مسیر سقوط...</Text>:<BallDropBoard targetCup={revealedCup} roundNo={snap?.round?.round_no||0} onDone={onDropDone} animate/>}{owner&&dropDone&&<Pressable disabled={busy} onPress={finish} style={s.button}><Text style={s.btnTxt}>تسویه دور</Text></Pressable>}</View>}
+ {room.status==="finished"&&<View style={s.panel}><Text style={s.heading}>نتیجه دور {snap?.round?.round_no}</Text><BallDropBoard targetCup={snap?.round?.winning_cup??revealedCup} roundNo={snap?.round?.round_no||0} onDone={()=>{}} animate={false}/><Text style={s.result}>جایگاه برنده: {snap?.round?.winning_cup==null?"؟":snap.round.winning_cup+1}</Text><Text style={s.txt}>{snap?.round?.winners?.includes(uid)?"تبریک! برنده شدی 🏆":"این دور برنده نشدی."}</Text>{owner&&<Pressable disabled={busy} onPress={next} style={s.button}><Text style={s.btnTxt}>دور بعدی</Text></Pressable>}</View>}
  <Pressable onPress={leave} disabled={busy} style={s.leave}><Text style={s.hint}>خروج از اتاق</Text></Pressable></>}
  {!!error&&<Text style={s.error}>{error}</Text>}<Text style={s.foot}>بازی آزمایشی با سکه داخلی، بدون پول واقعی</Text>
  </ScrollView>;
