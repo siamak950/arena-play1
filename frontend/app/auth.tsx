@@ -50,7 +50,7 @@ export default function AuthScreen(){
    <TextInput value={loginUsername} onChangeText={setLoginUsername} autoCapitalize="none" placeholder="نام کاربری" placeholderTextColor="#929bb1" style={s.input} textAlign="left"/>
    <Text style={s.label}>رمز عبور</Text>
    <TextInput value={password} onChangeText={setPassword} secureTextEntry={!showPassword} placeholder="رمز عبور" placeholderTextColor="#929bb1" style={s.input} textAlign="left"/>
-   {mode==="register"&&<><Text style={s.label}>تکرار رمز عبور</Text><TextInput value={password2} onChangeText={setPassword2} secureTextEntry={!showPassword} placeholder="تکرار رمز عبور" placeholderTextColor="#929bb1" style={s.input} textAlign="left"/><View style={s.meter}><View style={[s.meterFill,{width:(strength*25)+"%"}]}/></View></>}
+   {mode==="register"&&<><Text style={s.label}>تکرار رمز عبور</Text><TextInput value={password2} onChangeText={setPassword2} secureTextEntry={!showPassword} placeholder="تکرار رمز عبور" placeholderTextColor="#929bb1" style={s.input} textAlign="left"/><View style={s.meter}><View style={[s.meterFill,{width:(`${strength*25}%` as `${number}%`)}]}/></View></>}
    <Pressable onPress={()=>setShowPassword(!showPassword)} style={s.check}><View style={[s.checkbox,showPassword&&s.checked]}>{showPassword&&<Text style={s.tick}>✓</Text>}</View><Text style={s.checkText}>نمایش رمز</Text></Pressable>
    {!!error&&<Text style={s.error}>{error}</Text>}
    <Pressable nativeID="arena-auth-go" disabled={busy||!ready} onPress={submit} style={[s.go,(busy||!ready)&&s.disabled]}><Text style={s.goText}>{busy?"در حال بررسی...":mode==="register"?"ثبت‌نام":"ورود"}</Text></Pressable>
