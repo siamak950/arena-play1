@@ -50,7 +50,7 @@ export default function Menu(){
     <View style={s.separator}/>
     {email?<Pressable style={s.drawerItem} onPress={logout}><Text style={s.drawerIcon}>↪</Text><Text style={[s.drawerLabel,{color:"#ff9d91"}]}>خروج از حساب</Text></Pressable>:item("🔐","ورود / ثبت‌نام","/auth")}
    </ScrollView>
-   <Text style={s.drawerFooter}>ARENA PLAY  •  نسخه اجتماعی</Text>
+   <Text style={s.drawerFooter}>ARENA PLAY</Text>
   </View></View>}
  </View>;
 }
@@ -61,8 +61,6 @@ const s=StyleSheet.create({
  content:{padding:20,paddingBottom:40,gap:14,zIndex:1},wallet:{backgroundColor:"#202a22",padding:18,borderRadius:14,gap:8},gold:{color:"#e5bd63",textAlign:"center"},
  auth:{padding:12,borderRadius:12,borderWidth:1,borderColor:"#d4aa52"},authText:{color:"#f2d58f",textAlign:"center",fontWeight:"800"},
  admin:{padding:16,borderRadius:13,backgroundColor:"#245b91"},adminText:{color:"#fff",textAlign:"center",fontWeight:"900",fontSize:17},
- social:{padding:17,borderRadius:16,backgroundColor:"#263654",borderWidth:1,borderColor:"#9b7c48"},socialText:{color:"#f5d894",textAlign:"center",fontWeight:"900",fontSize:16},
- support:{padding:15,borderRadius:14,backgroundColor:"#203d39",borderWidth:1,borderColor:"#4c8b7b"},supportText:{color:"#c7f5e8",textAlign:"center",fontWeight:"900",fontSize:15},
  managerContact:{padding:15,borderRadius:14,backgroundColor:"#3a3020",borderWidth:1,borderColor:"#a17d3d"},managerContactText:{color:"#f5d894",textAlign:"center",fontWeight:"900",fontSize:15},
  section:{color:"#aab6ab",fontSize:14,fontWeight:"800",marginTop:8,textAlign:"right"},gameGroup:{backgroundColor:"#172019",borderRadius:16,borderWidth:1,borderColor:"#344538",overflow:"hidden"},groupButton:{minHeight:62,flexDirection:"row",alignItems:"center",paddingHorizontal:16,gap:12},groupButtonOn:{backgroundColor:"#26372a"},groupIcon:{fontSize:22,width:30,textAlign:"center"},groupTitle:{color:"#e5eee4",fontSize:16,fontWeight:"800",flex:1,textAlign:"right"},groupTitleOn:{color:"#f2d58f"},chevron:{color:"#e5bd63",fontSize:25,paddingHorizontal:6},groupItems:{paddingHorizontal:10,paddingBottom:10,gap:8,borderTopWidth:1,borderTopColor:"#344538"},card:{backgroundColor:"#1b241e",borderWidth:1,borderColor:"#344538",padding:20,borderRadius:16,flexDirection:"row",alignItems:"center",gap:14},
  icon:{fontSize:25},title:{color:"#f5f5f0",fontSize:18,fontWeight:"700",flex:1},
