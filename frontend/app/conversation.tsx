@@ -1,5 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from "react";
-import {ActivityIndicator,Image,KeyboardAvoidingView,Linking,Platform,Pressable,ScrollView,StatusBar,StyleSheet,Text,TextInput,View,Alert} from "react-native";\nimport * as ImagePicker from "expo-image-picker";\nimport * as DocumentPicker from "expo-document-picker";
+import {ActivityIndicator,Image,KeyboardAvoidingView,Linking,Platform,Pressable,ScrollView,StatusBar,StyleSheet,Text,TextInput,View,Alert} from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import * as DocumentPicker from "expo-document-picker";
 import {useLocalSearchParams,useRouter} from "expo-router";
 import {supabase} from "../src/lib/supabase";
 
@@ -40,7 +42,20 @@ export default function Conversation(){
   }catch(e:any){Alert.alert("ارسال پیام ناموفق بود",e.message||"خطا");}
   finally{setBusy(false);}
  };
- const uploadAttachment=async(uri:string,name:string,mime:string,type:"image"|"file")=>{\n  setUploading(true);try{const {data:{session}}=await supabase.auth.getSession();if(!session)throw new Error("ابتدا وارد حساب شو");\n   const bytes=await fetch(uri).then(r=>r.arrayBuffer());if(bytes.byteLength>12*1024*1024)throw new Error("حداکثر حجم فایل ۱۲ مگابایت است");\n   const ext=(name.split(".").pop()|| (type==="image"?"jpg":"bin")).replace(/[^a-zA-Z0-9]/g,"").slice(0,8)||"bin";\n   const path=session.user.id+"/"+Date.now()+"."+ext;const {error}=await supabase.storage.from("arena-chat-media").upload(path,bytes,{contentType:mime||"application/octet-stream",upsert:false});if(error)throw error;\n   const {data}=supabase.storage.from("arena-chat-media").getPublicUrl(path);\n   if(kind==="private")await rpc("game_private_send",{p_to_username:username,p_body:type==="image"?"تصویر":"فایل: "+name,p_channel:channelName,p_attachment_url:data.publicUrl,p_attachment_type:type});\n   else await rpc("game_social_group_send",{p_group:groupId,p_body:type==="image"?"تصویر":"فایل: "+name,p_attachment_url:data.publicUrl,p_attachment_type:type});\n   await refresh();\n  }catch(e:any){Alert.alert("ارسال فایل ناموفق بود",e.message||"خطا");}finally{setUploading(false);}};\n const chooseImage=async()=>{const perm=await ImagePicker.requestMediaLibraryPermissionsAsync();if(!perm.granted){Alert.alert("دسترسی لازم است","برای انتخاب عکس، اجازه گالری را فعال کن.");return;}const r=await ImagePicker.launchImageLibraryAsync({mediaTypes:ImagePicker.MediaTypeOptions.Images,quality:0.82});if(!r.canceled&&r.assets[0])await uploadAttachment(r.assets[0].uri,"image.jpg",r.assets[0].mimeType||"image/jpeg","image");};\n const chooseFile=async()=>{const r=await DocumentPicker.getDocumentAsync({type:["application/pdf","text/plain"],copyToCacheDirectory:true});if(!r.canceled&&r.assets[0])await uploadAttachment(r.assets[0].uri,r.assets[0].name,r.assets[0].mimeType||"application/octet-stream","file");};\n const openAttach=()=>Alert.alert("ارسال پیوست","نوع پیوست را انتخاب کن.",[{text:"عکس از گالری",onPress:()=>void chooseImage()},{text:"فایل PDF یا متنی",onPress:()=>void chooseFile()},{text:"انصراف",style:"cancel"}]);\n const fmt=(v:any)=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});};
+ const uploadAttachment=async(uri:string,name:string,mime:string,type:"image"|"file")=>{
+  setUploading(true);try{const {data:{session}}=await supabase.auth.getSession();if(!session)throw new Error("ابتدا وارد حساب شو");
+   const bytes=await fetch(uri).then(r=>r.arrayBuffer());if(bytes.byteLength>12*1024*1024)throw new Error("حداکثر حجم فایل ۱۲ مگابایت است");
+   const ext=(name.split(".").pop()|| (type==="image"?"jpg":"bin")).replace(/[^a-zA-Z0-9]/g,"").slice(0,8)||"bin";
+   const path=session.user.id+"/"+Date.now()+"."+ext;const {error}=await supabase.storage.from("arena-chat-media").upload(path,bytes,{contentType:mime||"application/octet-stream",upsert:false});if(error)throw error;
+   const {data}=supabase.storage.from("arena-chat-media").getPublicUrl(path);
+   if(kind==="private")await rpc("game_private_send",{p_to_username:username,p_body:type==="image"?"تصویر":"فایل: "+name,p_channel:channelName,p_attachment_url:data.publicUrl,p_attachment_type:type});
+   else await rpc("game_social_group_send",{p_group:groupId,p_body:type==="image"?"تصویر":"فایل: "+name,p_attachment_url:data.publicUrl,p_attachment_type:type});
+   await refresh();
+  }catch(e:any){Alert.alert("ارسال فایل ناموفق بود",e.message||"خطا");}finally{setUploading(false);}};
+ const chooseImage=async()=>{const perm=await ImagePicker.requestMediaLibraryPermissionsAsync();if(!perm.granted){Alert.alert("دسترسی لازم است","برای انتخاب عکس، اجازه گالری را فعال کن.");return;}const r=await ImagePicker.launchImageLibraryAsync({mediaTypes:ImagePicker.MediaTypeOptions.Images,quality:0.82});if(!r.canceled&&r.assets[0])await uploadAttachment(r.assets[0].uri,"image.jpg",r.assets[0].mimeType||"image/jpeg","image");};
+ const chooseFile=async()=>{const r=await DocumentPicker.getDocumentAsync({type:["application/pdf","text/plain"],copyToCacheDirectory:true});if(!r.canceled&&r.assets[0])await uploadAttachment(r.assets[0].uri,r.assets[0].name,r.assets[0].mimeType||"application/octet-stream","file");};
+ const openAttach=()=>Alert.alert("ارسال پیوست","نوع پیوست را انتخاب کن.",[{text:"عکس از گالری",onPress:()=>void chooseImage()},{text:"فایل PDF یا متنی",onPress:()=>void chooseFile()},{text:"انصراف",style:"cancel"}]);
+ const fmt=(v:any)=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});};
  return <KeyboardAvoidingView style={s.root} behavior={Platform.OS==="ios"?"padding":undefined}>
   <StatusBar barStyle="light-content" backgroundColor="#17212b"/>
   <View style={s.header}>
