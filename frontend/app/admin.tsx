@@ -22,7 +22,7 @@ export default function AdminScreen(){
  const load=useCallback(async()=>{
   setError("");
   const {data:{session}}=await supabase.auth.getSession();
-  if(!session){router.replace("/auth" as never);return;}
+  if(!session){router.replace("/auth?next=admin" as never);return;}
   const {data:me,error:meError}=await supabase.from("game_profiles").select("role,status").eq("id",session.user.id).maybeSingle();
   if(meError||!me||me.status!=="active"||!["manager","owner"].includes(me.role||"")){setAllowed(false);setError(meError?.message||"این حساب دسترسی مدیریت فعال ندارد.");return;}
   setOwner(me.role==="owner");
