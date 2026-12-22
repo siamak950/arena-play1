@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from "react";
-import {ActivityIndicator,KeyboardAvoidingView,Platform,Pressable,ScrollView,StatusBar,StyleSheet,Text,TextInput,View,Alert} from "react-native";
+import {ActivityIndicator,Image,KeyboardAvoidingView,Linking,Platform,Pressable,ScrollView,StatusBar,StyleSheet,Text,TextInput,View,Alert} from "react-native";\nimport * as ImagePicker from "expo-image-picker";\nimport * as DocumentPicker from "expo-document-picker";
 import {useLocalSearchParams,useRouter} from "expo-router";
 import {supabase} from "../src/lib/supabase";
 
@@ -11,7 +11,7 @@ export default function Conversation(){
  const groupId=String(params.groupId||"");
  const title=String(params.title|| (username?"@"+username:"گفتگو"));
  const [me,setMe]=useState("");const [messages,setMessages]=useState<any[]>([]);
- const [draft,setDraft]=useState("");const [busy,setBusy]=useState(false);const [loading,setLoading]=useState(true);
+ const [draft,setDraft]=useState("");const [busy,setBusy]=useState(false);const [uploading,setUploading]=useState(false);const [loading,setLoading]=useState(true);
  const [peer,setPeer]=useState<any>(null);const [channelName,setChannelName]=useState("player");const scroll=useRef<ScrollView>(null);
  const rpc=async(name:string,args:any={})=>{const {data,error}=await supabase.rpc(name,args);if(error)throw error;return data;};
  const refresh=useCallback(async()=>{
@@ -40,7 +40,7 @@ export default function Conversation(){
   }catch(e:any){Alert.alert("ارسال پیام ناموفق بود",e.message||"خطا");}
   finally{setBusy(false);}
  };
- const fmt=(v:any)=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});};
+ const uploadAttachment=async(uri:string,name:string,mime:string,type:"image"|"file")=>{\n  setUploading(true);try{const {data:{session}}=await supabase.auth.getSession();if(!session)throw new Error("ابتدا وارد حساب شو");\n   const bytes=await fetch(uri).then(r=>r.arrayBuffer());if(bytes.byteLength>12*1024*1024)throw new Error("حداکثر حجم فایل ۱۲ مگابایت است");\n   const ext=(name.split(".").pop()|| (type==="image"?"jpg":"bin")).replace(/[^a-zA-Z0-9]/g,"").slice(0,8)||"bin";\n   const path=session.user.id+"/"+Date.now()+"."+ext;const {error}=await supabase.storage.from("arena-chat-media").upload(path,bytes,{contentType:mime||"application/octet-stream",upsert:false});if(error)throw error;\n   const {data}=supabase.storage.from("arena-chat-media").getPublicUrl(path);\n   if(kind==="private")await rpc("game_private_send",{p_to_username:username,p_body:type==="image"?"تصویر":"فایل: "+name,p_channel:channelName,p_attachment_url:data.publicUrl,p_attachment_type:type});\n   else await rpc("game_social_group_send",{p_group:groupId,p_body:type==="image"?"تصویر":"فایل: "+name,p_attachment_url:data.publicUrl,p_attachment_type:type});\n   await refresh();\n  }catch(e:any){Alert.alert("ارسال فایل ناموفق بود",e.message||"خطا");}finally{setUploading(false);}};\n const chooseImage=async()=>{const perm=await ImagePicker.requestMediaLibraryPermissionsAsync();if(!perm.granted){Alert.alert("دسترسی لازم است","برای انتخاب عکس، اجازه گالری را فعال کن.");return;}const r=await ImagePicker.launchImageLibraryAsync({mediaTypes:ImagePicker.MediaTypeOptions.Images,quality:0.82});if(!r.canceled&&r.assets[0])await uploadAttachment(r.assets[0].uri,"image.jpg",r.assets[0].mimeType||"image/jpeg","image");};\n const chooseFile=async()=>{const r=await DocumentPicker.getDocumentAsync({type:["application/pdf","text/plain"],copyToCacheDirectory:true});if(!r.canceled&&r.assets[0])await uploadAttachment(r.assets[0].uri,r.assets[0].name,r.assets[0].mimeType||"application/octet-stream","file");};\n const openAttach=()=>Alert.alert("ارسال پیوست","نوع پیوست را انتخاب کن.",[{text:"عکس از گالری",onPress:()=>void chooseImage()},{text:"فایل PDF یا متنی",onPress:()=>void chooseFile()},{text:"انصراف",style:"cancel"}]);\n const fmt=(v:any)=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});};
  return <KeyboardAvoidingView style={s.root} behavior={Platform.OS==="ios"?"padding":undefined}>
   <StatusBar barStyle="light-content" backgroundColor="#17212b"/>
   <View style={s.header}>
@@ -66,8 +66,8 @@ export default function Conversation(){
     })}
    </ScrollView>}
   <View style={s.composer}>
-   <Pressable style={s.attach} onPress={()=>Alert.alert("پیوست","ارسال عکس، ویدئو و فایل هنوز به فضای ذخیره‌سازی متصل نشده است.")}><Text style={s.attachTxt}>📎</Text></Pressable>
-   <TextInput value={draft} onChangeText={setDraft} placeholder="پیام..." placeholderTextColor="#8b9aa7" multiline maxLength={500} style={s.input} onSubmitEditing={send}/>
+   <Pressable style={s.attach} onPress={openAttach} disabled={uploading}><Text style={s.attachTxt}>{uploading?"…":"📎"}</Text></Pressable>
+   <TextInput value={draft} onChangeText={setDraft} placeholder="پیام..." placeholderTextColor="#8b9aa7" multiline maxLength={500} editable={!uploading} style={s.input} onSubmitEditing={send}/>
    <Pressable onPress={draft.trim()?send:()=>Alert.alert("پیام صوتی","برای ضبط و ارسال ویس باید قابلیت ضبط صدا به برنامه اضافه شود.")} disabled={busy} style={[s.send,busy&&s.sendOff]}><Text style={s.sendTxt}>{draft.trim()?"➤":"🎙"}</Text></Pressable>
   </View>
  </KeyboardAvoidingView>;
@@ -90,7 +90,7 @@ const s=StyleSheet.create({
  empty:{alignSelf:"center",alignItems:"center",marginTop:100,backgroundColor:"#1b2b37",padding:22,borderRadius:18},emptyEmoji:{fontSize:30},emptyTitle:{color:"#edf3f6",fontWeight:"800",marginTop:8},
  loading:{flex:1,alignItems:"center",justifyContent:"center",gap:10},sub:{color:"#9eb1bf",fontSize:12},
  composer:{minHeight:64,backgroundColor:"#17212b",flexDirection:"row",alignItems:"flex-end",paddingHorizontal:8,paddingVertical:9,gap:7,borderTopWidth:1,borderTopColor:"#263746"},
- attach:{width:38,height:42,alignItems:"center",justifyContent:"center"},attachTxt:{color:"#b9c9d3",fontSize:28},
+ attach:{width:38,height:42,alignItems:"center",justifyContent:"center"},attachTxt:{color:"#b9c9d3",fontSize:28},attachmentImage:{width:220,height:180,borderRadius:10,marginBottom:6},fileLink:{color:"#83cfff",fontSize:14,paddingVertical:8},
  input:{flex:1,maxHeight:120,minHeight:42,backgroundColor:"#263746",borderRadius:22,color:"#fff",paddingHorizontal:15,paddingTop:10,paddingBottom:9,fontSize:15,textAlign:"right"},
  send:{width:43,height:43,borderRadius:23,backgroundColor:"#4fae9b",alignItems:"center",justifyContent:"center"},sendOff:{opacity:.45},sendTxt:{color:"#fff",fontSize:21,fontWeight:"900"}
 });
