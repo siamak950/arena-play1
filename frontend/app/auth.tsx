@@ -23,7 +23,7 @@ export default function AuthScreen(){
  const router=useRouter();
  const params=useLocalSearchParams<{next?:string}>();
  const destination=params.next==="admin"?"/admin":"/menu";
- const [mode,setMode]=useState<"register"|"login">("register");
+ const [mode,setMode]=useState<"register"|"login">(params.next==="admin"?"login":"register");
  const [initData,setInitData]=useState("");
  const [telegramName,setTelegramName]=useState("");
  const [loginUsername,setLoginUsername]=useState("");
