@@ -28,7 +28,7 @@ export default function Conversation(){
     setMessages(await withSignedAttachments(x?.messages||[]));
    }else{
     const x=await rpc("game_social_group_snapshot",{p_group:groupId});
-    setMessages(x?.messages||[]);
+    setMessages(await withSignedAttachments(x?.messages||[]));
    }
   }catch(e:any){console.warn(e);if(loading)Alert.alert("گفتگو باز نشد",e.message||"دسترسی به گفتگو ممکن نیست");}
   finally{setLoading(false);}
