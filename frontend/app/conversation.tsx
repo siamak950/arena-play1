@@ -16,13 +16,14 @@ export default function Conversation(){
  const [draft,setDraft]=useState("");const [busy,setBusy]=useState(false);const [uploading,setUploading]=useState(false);const [loading,setLoading]=useState(true);
  const [peer,setPeer]=useState<any>(null);const [channelName,setChannelName]=useState("player");const scroll=useRef<ScrollView>(null);
  const rpc=async(name:string,args:any={})=>{const {data,error}=await supabase.rpc(name,args);if(error)throw error;return data;};
+ const withSignedAttachments=async(rows:any[])=>Promise.all(rows.map(async m=>{if(!m.attachment_url)return m;const {data,error}=await supabase.storage.from("arena-chat-media").createSignedUrl(m.attachment_url,3600);return {...m,attachment_url:error?null:data?.signedUrl||null};}));
  const refresh=useCallback(async()=>{
   if(kind==="private"&&!username)return;
   if(kind==="group"&&!groupId)return;
   try{
    if(kind==="private"){
     const {data:{session}}=await supabase.auth.getSession();
-    if(session){const {data:p}=await supabase.from("game_profiles").select("username,role").eq("id",session.user.id).maybeSingle();if(p){setMe(p.username||"");setPeer({role:p.role});}const players=await rpc("game_private_players");const target=Array.isArray(players)?players.find((v:any)=>v.username===username):null;const ch=p?.role==="owner"||target?.role==="owner"?"admin":"player";setChannelName(ch);const x=await rpc("game_private_snapshot",{p_other_username:username,p_channel:ch});setMessages(x?.messages||[]);return;}
+    if(session){const {data:p}=await supabase.from("game_profiles").select("username,role").eq("id",session.user.id).maybeSingle();if(p){setMe(p.username||"");setPeer({role:p.role});}const players=await rpc("game_private_players");const target=Array.isArray(players)?players.find((v:any)=>v.username===username):null;const ch=p?.role==="owner"||target?.role==="owner"?"admin":"player";setChannelName(ch);const x=await rpc("game_private_snapshot",{p_other_username:username,p_channel:ch});setMessages(await withSignedAttachments(x?.messages||[]));return;}
     const x=await rpc("game_private_snapshot",{p_other_username:username,p_channel:channelName});
     setMessages(x?.messages||[]);
    }else{
@@ -48,7 +49,7 @@ export default function Conversation(){
    const ext=(name.split(".").pop()|| (type==="image"?"jpg":"bin")).replace(/[^a-zA-Z0-9]/g,"").slice(0,8)||"bin";
    const path=session.user.id+"/"+Date.now()+"."+ext;const {error}=await supabase.storage.from("arena-chat-media").upload(path,bytes,{contentType:mime||"application/octet-stream",upsert:false});if(error)throw error;
    const {data}=supabase.storage.from("arena-chat-media").getPublicUrl(path);
-   if(kind==="private")await rpc("game_private_send",{p_to_username:username,p_body:type==="image"?"تصویر":"فایل: "+name,p_channel:channelName,p_attachment_url:data.publicUrl,p_attachment_type:type});
+   if(kind==="private")await rpc("game_private_send",{p_to_username:username,p_body:type==="image"?"تصویر":"فایل: "+name,p_channel:channelName,p_attachment_url:uploaded.path,p_attachment_type:type});
    else await rpc("game_social_group_send",{p_group:groupId,p_body:type==="image"?"تصویر":"فایل: "+name,p_attachment_url:data.publicUrl,p_attachment_type:type});
    await refresh();
   }catch(e:any){Alert.alert("ارسال فایل ناموفق بود",e.message||"خطا");}finally{setUploading(false);}};
