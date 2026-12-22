@@ -43,8 +43,10 @@ jobs:
           mkdir -p frontend/dist
           cp frontend/public/football.html frontend/dist/football.html
           cp frontend/public/mines.html frontend/dist/mines.html
+          cp frontend/public/cannon.html frontend/dist/cannon.html
           test -s frontend/dist/football.html
           test -s frontend/dist/mines.html
+          test -s frontend/dist/cannon.html
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
