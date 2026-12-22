@@ -27,7 +27,8 @@ export default function AdminScreen(){
   if(meError||!me||me.status!=="active"||!["manager","owner"].includes(me.role||"")){setAllowed(false);setError(meError?.message||"این حساب دسترسی مدیریت فعال ندارد.");return;}
   setOwner(me.role==="owner");
   const snap=await rpc("game_admin_snapshot");
-  setData(snap||{});setAllowed(true);
+  const managerRows=me.role==="owner"?await rpc("game_admin_managers"):[];
+  setData({...snap,managers:managerRows||[]});setAllowed(true);
   const gs=snap?.global_settings;const shop=snap?.shop_settings;
   setMultiplier(String(gs?.multiplier??4));setPrice(String(shop?.price_per_100??10000));
   setCardNumber(shop?.card_number??"");setCardHolder(shop?.card_holder??"");setAnnouncement(snap?.announcement?.message??"");
@@ -35,7 +36,7 @@ export default function AdminScreen(){
  useEffect(()=>{let alive=true;void load().catch(e=>setError(e.message||"خطا در دریافت اطلاعات")).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[load]);
  const refresh=async()=>{setRefreshing(true);try{await load()}catch(e:any){setError(e.message)}finally{setRefreshing(false)}};
  const users:Row[]=data.users||[],requests:Row[]=data.requests||[],ledger:Row[]=data.ledger||[],banks:Row[]=data.banks||[];
- const managers=users.filter(p=>["manager","owner"].includes(p.role||""));
+ const managers:Row[]=data.managers||[];
  const filtered=useMemo(()=>users.filter(p=>[p.username,p.display_name,p.id].some(v=>String(v||"").toLowerCase().includes(query.trim().toLowerCase()))),[users,query]);
  const choose=(p:Row)=>{setSelected(p);setUsername(p.username||"");setDisplayName(p.display_name||"");setRole(p.role||"player");setStatus(p.status||"active");setSuspendedUntil(p.suspended_until||"");setBio(p.bio||"");setAvatar(p.avatar_url||"");setDelta("");};
  const act=async(title:string,body:string,fn:()=>Promise<void>)=>Alert.alert(title,body,[{text:"لغو",style:"cancel"},{text:"تأیید",style:"destructive",onPress:()=>{void fn().catch(e=>Alert.alert("عملیات ناموفق",e.message||String(e))).then(()=>load().catch(e=>setError(e.message)));}}]);
