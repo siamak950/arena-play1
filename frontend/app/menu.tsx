@@ -15,7 +15,7 @@ export default function Menu(){
   void load();const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{void load();});return()=>{alive=false;subscription.unsubscribe();};
  },[]);
  const logout=async()=>{const {error}=await supabase.auth.signOut();if(error)Alert.alert("خطا",error.message);else{setEmail("");setUsername("");setCoins(null);setRole("");setStatus("");setDrawer(false);}};
- const isAdmin=isManager||((role==="owner"||role==="manager")&&status==="active");
+ const isAdmin=isManager||role==="owner"||(role==="manager"&&(!status||status==="active"));
  const roleLabel=role==="owner"?"مدیر اصلی":role==="manager"?"مدیر":"بازیکن";
  const item=(icon:string,label:string,path:string)=> <Pressable key={label} style={s.drawerItem} onPress={()=>{setDrawer(false);r.push(path as never);}}><Text style={s.drawerIcon}>{icon}</Text><Text style={s.drawerLabel}>{label}</Text></Pressable>;
  return <View style={s.page}>
@@ -28,6 +28,7 @@ export default function Menu(){
    <Text style={s.section}>بازی‌های Arena</Text>
    {games.map(([i,t,p])=><Pressable key={t} style={s.card} onPress={()=>r.push(p as never)}><Text style={s.icon}>{i}</Text><Text style={s.title}>{t}</Text><Text style={s.gold}>‹</Text></Pressable>)}
    {email&&<Pressable style={s.social} onPress={()=>r.push("/social" as never)}><Text style={s.socialText}>✦ میدان اجتماعی و گفتگو</Text></Pressable>}
+   {email&&<><Pressable style={s.support} onPress={()=>r.push("/support" as never)}><Text style={s.supportText}>🎧 ارتباط با پشتیبانی</Text></Pressable><Pressable style={s.managerContact} onPress={()=>r.push("/support" as never)}><Text style={s.managerContactText}>👑 ارتباط مستقیم با مدیر</Text></Pressable></>}
   </ScrollView>
   {drawer&&<View style={s.overlay}><Pressable style={s.scrim} onPress={()=>setDrawer(false)}/><View style={s.drawer}>
    <View style={s.drawerHead}><View style={s.avatar}><Text style={s.avatarText}>{username?username.slice(0,1).toUpperCase():"A"}</Text></View><Text style={s.drawerName}>{username?"@"+username:"حساب کاربری"}</Text><Text style={s.drawerEmail}>{email||"برای ورود ضربه بزن"}</Text></View>
@@ -36,6 +37,8 @@ export default function Menu(){
     {item("⚙️","تنظیمات","/coming")}
     {item("🎮","بازی‌ها","/menu")}
     {email&&item("💬","چت و میدان اجتماعی","/social")}
+    {email&&item("🎧","ارتباط با پشتیبانی","/support")}
+    {email&&item("👑","ارتباط با مدیر","/support")}
     {isAdmin&&item("🛡️","پنل مدیریت","/admin")}
     <View style={s.separator}/>
     {email?<Pressable style={s.drawerItem} onPress={logout}><Text style={s.drawerIcon}>↪</Text><Text style={[s.drawerLabel,{color:"#ff9d91"}]}>خروج از حساب</Text></Pressable>:item("🔐","ورود / ثبت‌نام","/auth")}
@@ -52,6 +55,8 @@ const s=StyleSheet.create({
  auth:{padding:12,borderRadius:12,borderWidth:1,borderColor:"#d4aa52"},authText:{color:"#f2d58f",textAlign:"center",fontWeight:"800"},
  admin:{padding:16,borderRadius:13,backgroundColor:"#245b91"},adminText:{color:"#fff",textAlign:"center",fontWeight:"900",fontSize:17},
  social:{padding:17,borderRadius:16,backgroundColor:"#263654",borderWidth:1,borderColor:"#9b7c48"},socialText:{color:"#f5d894",textAlign:"center",fontWeight:"900",fontSize:16},
+ support:{padding:15,borderRadius:14,backgroundColor:"#203d39",borderWidth:1,borderColor:"#4c8b7b"},supportText:{color:"#c7f5e8",textAlign:"center",fontWeight:"900",fontSize:15},
+ managerContact:{padding:15,borderRadius:14,backgroundColor:"#3a3020",borderWidth:1,borderColor:"#a17d3d"},managerContactText:{color:"#f5d894",textAlign:"center",fontWeight:"900",fontSize:15},
  section:{color:"#aab6ab",fontSize:14,fontWeight:"800",marginTop:8,textAlign:"right"},card:{backgroundColor:"#1b241e",borderWidth:1,borderColor:"#344538",padding:20,borderRadius:16,flexDirection:"row",alignItems:"center",gap:14},
  icon:{fontSize:25},title:{color:"#f5f5f0",fontSize:18,fontWeight:"700",flex:1},
  overlay:{...StyleSheet.absoluteFillObject,flexDirection:"row",zIndex:20},scrim:{...StyleSheet.absoluteFillObject,backgroundColor:"rgba(0,0,0,0.62)"},
