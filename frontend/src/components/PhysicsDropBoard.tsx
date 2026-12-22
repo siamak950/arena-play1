@@ -82,8 +82,8 @@ export default function PhysicsDropBoard({cupCount,targetCup,roundNo,onDone,anim
    <View pointerEvents="none" style={s.glow}/>
    {pegs.map((p,i)=>{const q=pegPosition(p,tick);return <View key={i} style={[s.peg,{left:q.x*sx-PR*sx,top:q.y*sy-PR*sy,width:2*PR*sx,height:2*PR*sy,borderRadius:PR*sx,backgroundColor:p.kind==="strong"?"#ef4444":p.kind==="soft"?"#22c55e":"#d8e6f5",borderColor:p.kind==="strong"?"#fecaca":p.kind==="soft"?"#bbf7d0":"#fff"}]}/>;})}
    {pos&&<View style={[s.ball,{left:pos.x-R*sx,top:pos.y-R*sy,width:2*R*sx,height:2*R*sy,borderRadius:R*sx,backgroundColor:color}]}><Text style={s.ballMark}>⚽</Text></View>}
-   {Array.from({length:cupCount},(_,i)=><Pressable key={i} disabled={!selectable} onPress={()=>onSelectCup?.(i)} style={[s.cup,{left:i*cw+(i===Math.floor(cupCount/2)?cw*.16:3*sx),width:i===Math.floor(cupCount/2)?cw*.68:cw-6*sx,bottom:3*sy,height:82*sy},selectedCup===i&&s.selected,done&&targetCup===i&&s.winner]}>
-    <View style={s.rim}/><Text style={s.cupText}>{fa(i+1)}</Text>{i===Math.floor(cupCount/2)&&<Text style={s.double}>۲×</Text>}{done&&targetCup===i&&<Text style={s.goal}>★</Text>}
+   {Array.from({length:cupCount},(_,i)=><Pressable key={i} disabled={!selectable} onPress={()=>onSelectCup?.(i)} style={[s.cup,{left:i*cw+(i===Math.floor((cupCount-1)/2)?cw*.16:3*sx),width:i===Math.floor(cupCount/2)?cw*.68:cw-6*sx,bottom:3*sy,height:82*sy},selectedCup===i&&s.selected,done&&targetCup===i&&s.winner]}>
+    <View style={s.rim}/><Text style={s.cupText}>{fa(i+1)}</Text>{i===Math.floor((cupCount-1)/2)&&<Text style={s.double}>۲×</Text>}{done&&targetCup===i&&<Text style={s.goal}>★</Text>}
    </Pressable>)}
   </View>
   <Text style={s.footer}>{done?"توپ وارد لیوان شد":"توپ را تماشا کن؛ برخوردها واقعی‌نما و پیوسته‌اند"}</Text>
