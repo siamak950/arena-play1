@@ -2,12 +2,8 @@ import {useCallback,useEffect,useMemo,useState} from "react";
 import {ActivityIndicator,Alert,Linking,Pressable,RefreshControl,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from "react-native";
 import {useRouter} from "expo-router";
 import {supabase} from "../src/lib/supabase";
-type Tab="home"|"users"|"managers"|"coins"|"games"|"chat"|"social"|"moderation"|"settings";
 type Row=Record<string,any>;
 const tabs:{id:Tab;label:string;icon:string}[]=[
- {id:"home",label:"داشبورد",icon:"⌂"},{id:"chat",label:"اتاق‌های چت",icon:"◌"},
- {id:"moderation",label:"نظارت بر گفتگوها",icon:"⬡"},
- {id:"users",label:"بازیکنان و کاربران",icon:"♙"},{id:"social",label:"گروه‌ها",icon:"◎"},
  {id:"coins",label:"تراکنش‌ها و جوایز",icon:"▤"},{id:"settings",label:"تنظیمات دسترسی",icon:"⚙"},
  {id:"managers",label:"مدیران",icon:"♜"}
 ];
@@ -21,7 +17,6 @@ export default function AdminScreen(){
  const [username,setUsername]=useState(""),[displayName,setDisplayName]=useState(""),[role,setRole]=useState("player"),[status,setStatus]=useState("active"),[suspendedUntil,setSuspendedUntil]=useState(""),[bio,setBio]=useState(""),[avatar,setAvatar]=useState("");
  const [delta,setDelta]=useState(""),[reason,setReason]=useState("اصلاح موجودی توسط مدیریت");
  const [multiplier,setMultiplier]=useState("4"),[price,setPrice]=useState("10000"),[cardNumber,setCardNumber]=useState(""),[cardHolder,setCardHolder]=useState(""),[announcement,setAnnouncement]=useState("");
- const [chatScope,setChatScope]=useState("lobby"),[groupFilter,setGroupFilter]=useState("");
  const rpc=async(name:string,args:Row={})=>{const {data,error}=await supabase.rpc(name,args);if(error)throw error;return data;};
  const load=useCallback(async()=>{
   setError("");
@@ -32,16 +27,13 @@ export default function AdminScreen(){
   setOwner(me.role==="owner");
   const snap=await rpc("game_admin_snapshot");
   const managerRows=me.role==="owner"?await rpc("game_admin_managers"):[];
-  const moderation=await rpc("game_admin_moderation_snapshot");
   const live=await rpc("game_admin_live_metrics");
-  const activity=await rpc("game_admin_activity_series");
-  setData({...snap,managers:managerRows||[],moderation:moderation||{},live:live||{},activity:activity||[]});setAllowed(true);
+  setData({...snap,managers:managerRows||[],live:live||{},activity:activity||[]});setAllowed(true);
   const gs=snap?.global_settings;const shop=snap?.shop_settings;
   setMultiplier(String(gs?.multiplier??4));setPrice(String(shop?.price_per_100??10000));
   setCardNumber(shop?.card_number??"");setCardHolder(shop?.card_holder??"");setAnnouncement(snap?.announcement?.message??"");
  },[router]);
  useEffect(()=>{let alive=true;void load().catch(e=>setError(e.message||"خطا در دریافت اطلاعات")).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[load]);
- useEffect(()=>{if(!allowed)return;const timer=setInterval(()=>{void Promise.all([rpc("game_admin_live_metrics"),rpc("game_admin_activity_series")]).then(([live,activity])=>setData(d=>({...d,live,activity:activity||[]}))).catch(()=>{});},30000);return()=>clearInterval(timer);},[allowed]);
  const refresh=async()=>{setRefreshing(true);try{await load()}catch(e:any){setError(e.message)}finally{setRefreshing(false)}};
  const users:Row[]=data.users||[],requests:Row[]=data.requests||[],ledger:Row[]=data.ledger||[],banks:Row[]=data.banks||[];
  const managers:Row[]=data.managers||[];
@@ -68,25 +60,20 @@ export default function AdminScreen(){
  const saveMultiplier=async()=>{const n=Number(multiplier);if(!Number.isFinite(n)||n<1||n>10)throw new Error("ضریب باید بین ۱ تا ۱۰ باشد.");await rpc("game_admin_set_multiplier",{p_multiplier:n});await load();Alert.alert("ذخیره شد","ضریب عمومی بازی تغییر کرد.");};
  const saveShop=async()=>{const n=Number(price);if(!Number.isSafeInteger(n)||n<1)throw new Error("قیمت معتبر وارد کن.");await rpc("game_admin_update_coin_shop",{p_price_per_100:n,p_card_number:cardNumber,p_card_holder:cardHolder});await load();Alert.alert("ذخیره شد","تنظیمات خرید سکه ذخیره شد.");};
  const saveAnnouncement=async()=>{await rpc("game_admin_set_announcement",{p_message:announcement});await load();Alert.alert("ذخیره شد","پیام عمومی بازیکنان به‌روزرسانی شد.");};
- const deleteMessage=(scope:string,id:number)=>act("حذف پیام","این پیام برای همه کاربران حذف شود؟",async()=>{await rpc("game_admin_delete_chat_message",{p_scope:scope,p_message_id:id});await load();});
- const chatItems:Row[]=chatScope==="lobby"?(data.lobby_messages||[]):chatScope==="private"?(data.private_messages||[]):chatScope==="group"?(data.group_messages||[]):(data.room_messages||[]);
  const stats=data.stats||{};
  if(loading)return <View style={s.center}><ActivityIndicator color="#e5bd63"/><Text style={s.muted}>در حال بررسی دسترسی و بارگذاری مرکز مدیریت…</Text></View>;
  if(!allowed)return <View style={s.center}><Text style={s.heading}>دسترسی مدیریت</Text><Text style={s.muted}>{error||"دسترسی مجاز نیست."}</Text><Btn label="خروج و ورود با حساب مدیر" onPress={()=>void supabase.auth.signOut().then(()=>router.replace("/auth?next=admin" as never))}/><Btn label="بازگشت" secondary onPress={()=>router.replace("/menu" as never)}/></View>;
  return <View style={s.page}>
   <View style={[s.header,wide&&{paddingTop:18}]}><Pressable onPress={()=>router.replace("/menu" as never)}><Text style={s.back}>‹ بازگشت</Text></Pressable><View style={{flex:1}}><Text style={s.brand}>ARENA PLAY • CONTROL CENTER</Text><Text style={s.heading}>داشبورد مدیریت کل</Text></View><Text style={s.shield}>🎮</Text></View>
   <View style={{flex:1,flexDirection:wide?"row-reverse":"column"}}>
-  <ScrollView horizontal={false} showsVerticalScrollIndicator={false} style={wide?{width:230,borderLeftWidth:1,borderColor:"#303548"}:s.mobileNav} contentContainerStyle={[s.tabs,wide&&{flexDirection:"column",alignItems:"stretch",padding:12},!wide&&s.mobileTabs]}>{[{id:"overview",title:"نمای کلی",icon:"⌂",items:tabs.filter(t=>t.id==="home")},{id:"communication",title:"ارتباطات و گفتگو",icon:"▤",items:tabs.filter(t=>["chat","moderation","social"].includes(t.id))},{id:"people",title:"مدیریت کاربران",icon:"♙",items:tabs.filter(t=>t.id==="users"||(owner&&t.id==="managers"))},{id:"finance",title:"مالی و جوایز",icon:"◈",items:tabs.filter(t=>t.id==="coins")},{id:"system",title:"تنظیمات سامانه",icon:"⚙",items:tabs.filter(t=>t.id==="settings")}].map(group=><View key={group.id} style={s.menuGroup}><Pressable onPress={()=>setExpandedGroup(expandedGroup===group.id?"":group.id)} style={[s.groupButton,expandedGroup===group.id&&s.groupButtonOn]}><Text style={s.groupChevron}>{expandedGroup===group.id?"▾":"▸"}</Text><Text style={[s.groupTitle,expandedGroup===group.id&&s.groupTitleOn]}>{group.icon}  {group.title}</Text></Pressable>{expandedGroup===group.id&&group.items.map(t=><Pressable key={t.id} onPress={()=>setTab(t.id)} style={[s.tab,s.subTab,tab===t.id&&s.tabOn]}><Text style={[s.tabText,tab===t.id&&s.tabTextOn]}>{t.icon}  {t.label}</Text></Pressable>)}</View>)}</ScrollView>
+  <ScrollView horizontal={false} showsVerticalScrollIndicator={false} style={wide?{width:230,borderLeftWidth:1,borderColor:"#303548"}:s.mobileNav} contentContainerStyle={[s.tabs,wide&&{flexDirection:"column",alignItems:"stretch",padding:12},!wide&&s.mobileTabs]}>{[{id:"overview",title:"نمای کلی",icon:"⌂",items:tabs.filter(t=>t.id==="home")},{id:"communication",title:"ارتباطات و گفتگو",icon:"▤",items:tabs.filter(t=>false)},{id:"people",title:"مدیریت کاربران",icon:"♙",items:tabs.filter(t=>t.id==="users"||(owner&&t.id==="managers"))},{id:"finance",title:"مالی و جوایز",icon:"◈",items:tabs.filter(t=>t.id==="coins")},{id:"system",title:"تنظیمات سامانه",icon:"⚙",items:tabs.filter(t=>t.id==="settings")}].map(group=><View key={group.id} style={s.menuGroup}><Pressable onPress={()=>setExpandedGroup(expandedGroup===group.id?"":group.id)} style={[s.groupButton,expandedGroup===group.id&&s.groupButtonOn]}><Text style={s.groupChevron}>{expandedGroup===group.id?"▾":"▸"}</Text><Text style={[s.groupTitle,expandedGroup===group.id&&s.groupTitleOn]}>{group.icon}  {group.title}</Text></Pressable>{expandedGroup===group.id&&group.items.map(t=><Pressable key={t.id} onPress={()=>setTab(t.id)} style={[s.tab,s.subTab,tab===t.id&&s.tabOn]}><Text style={[s.tabText,tab===t.id&&s.tabTextOn]}>{t.icon}  {t.label}</Text></Pressable>)}</View>)}</ScrollView>
   <ScrollView style={{flex:1}} contentContainerStyle={[s.body,wide&&{padding:24}]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#8c7cff"/>}>
    {!!error&&<Text style={s.error}>{error}</Text>}
    {tab==="home"&&<><View style={s.dashTitle}><Text style={s.section}>داشبورد مدیریت کل</Text><Text style={s.muted}>نمای کلی سامانه و فعالیت‌های مدیریتی</Text></View>
     <View style={s.grid}>
      <Stat label="کاربران آنلاین همین اکنون" value={data.live?.online_users??0}/>
      <Stat label="اتاق‌های فعال" value={(data.rooms||[]).filter((x:Row)=>x.status==="playing"||x.status==="active").length}/>
-     <Stat label="پیام‌های ارسالی (۲۴ ساعت)" value={stats.chat_messages_24h??0}/>
-     <Stat label="گزارش‌های تخلف بررسی‌نشده" value={data.moderation?.stats?.open_cases??stats.pending_reports??0}/>
     </View>
-    <Panel title="نمودار لحظه‌ای ترافیک و تعاملات (۲۴ ساعت گذشته)"><ActivityChart data={data.activity||[]}/></Panel>
     <View style={s.dashboardColumns}>
      <Panel title="مانیتورینگ زنده بازی‌ها و رقابت‌ها">
       <Text style={s.caption}>آخرین اتاق‌ها و تورنمنت‌های فعال</Text>
@@ -95,7 +82,6 @@ export default function AdminScreen(){
       <Text style={s.caption}>دست‌های اخیر بازی</Text>
       {(data.recent_rounds||[]).slice(0,3).map((x:Row)=><View key={x.id} style={s.monitorRow}><Text style={s.muted}>اتاق {x.room_code||"—"} • دست {x.round_no}</Text><Text style={s.gold}>{x.outcome||x.status||"—"}</Text></View>)}
      </Panel>
-     <Panel title="آخرین گزارش‌های تخلف و چت‌های مشکوک">
       <View style={s.tableHead}><Text style={s.tableCell}>گزارش‌دهنده</Text><Text style={s.tableCell}>کاربر متخلف</Text><Text style={s.tableCell}>نوع تخلف / اقدام</Text><Text style={s.tableCell}>وضعیت</Text></View>
       {(data.moderation?.cases||[]).slice(0,6).map((x:Row)=><View key={x.id} style={s.tableRow}><Text style={s.tableCell}>{x.reporter||"کاربر"}</Text><Text style={s.tableCell}>@{x.username||String(x.user_id||"").slice(0,8)}</Text><Text style={s.tableCell}>{x.reason||"گزارش تخلف"}</Text><Text style={[s.tableCell,{color:x.status==="confirmed"?"#ff8b89":"#e7b85c"}]}>{x.status==="confirmed"?"تأییدشده":"در حال بررسی"}</Text></View>)}
       {!(data.moderation?.cases||[]).length&&<Text style={s.muted}>گزارش مشکوکی برای نمایش وجود ندارد.</Text>}
@@ -121,9 +107,6 @@ export default function AdminScreen(){
     <Panel title="آخرین گردش سکه">{ledger.map(x=><View key={x.id} style={s.ledger}><View style={{flex:1}}><Text style={s.muted}>@{x.username||String(x.user_id||"").slice(0,8)}</Text><Text style={s.caption}>{x.reason}</Text></View><Text style={[s.delta,{color:Number(x.delta)>=0?"#81d6a0":"#ff9b91"}]}>{Number(x.delta)>0?"+":""}{Number(x.delta).toLocaleString("en-US")}</Text></View>)}</Panel>
    </>}
    {tab==="games"&&<><Text style={s.section}>کنترل بازی‌ها و اتاق‌ها</Text><Panel title="تنظیم ضریب عمومی"><Text style={s.muted}>مقدار فعلی: {data.global_settings?.multiplier??"—"} | بازه مجاز ۱ تا ۱۰. تغییرات در تاریخچه ضریب ثبت می‌شود.</Text><Field label="ضریب جدید" value={multiplier} onChangeText={setMultiplier} keyboardType="decimal-pad"/><Btn label="ذخیره ضریب" onPress={()=>void act("تغییر ضریب","ضریب عمومی بازی تغییر کند؟",saveMultiplier)}/></Panel><Panel title="تاریخچه تغییر ضریب">{(data.multiplier_audit||[]).length?(data.multiplier_audit||[]).map((a:Row,i:number)=><View key={i} style={s.ledger}><View style={{flex:1}}><Text style={s.muted}>توسط @{a.username||"مدیر"}</Text><Text style={s.caption}>{a.changed_at?new Date(a.changed_at).toLocaleString("fa-IR"):""}</Text></View><Text style={s.delta}>{a.old_multiplier} ← {a.new_multiplier}</Text></View>):<Text style={s.muted}>سابقه‌ای ثبت نشده است.</Text>}</Panel><Panel title="اتاق‌های بازی">{(data.rooms||[]).map((room:Row)=><View key={room.id} style={s.request}><Text style={s.userName}>اتاق {room.code||String(room.id).slice(0,8)}</Text><Text style={s.muted}>سازنده: @{room.owner||"—"} • وضعیت: {room.status}</Text><Text style={s.muted}>شرط: {room.bet} سکه • ضریب اتاق: {room.multiplier} • ظرفیت: {room.capacity}</Text>{room.status==="waiting"&&<Btn label="لغو اتاق انتظار" secondary onPress={()=>void act("لغو اتاق","این اتاق انتظار بسته شود؟ شرط بازیکنانی که ورودشان ثبت شده به کیف پولشان برمی‌گردد.",async()=>{await rpc("game_admin_cancel_room",{p_room:room.id});await load();})}/>}</View>)}</Panel><Panel title="اتاق‌های بازی حکم">{(data.hokm_rooms||[]).map((room:Row)=><View key={room.id} style={s.request}><Text style={s.userName}>حکم • {room.code}</Text><Text style={s.muted}>سازنده: @{room.owner||"—"} • وضعیت: {room.status}</Text><Text style={s.muted}>ورودی: {room.entry_fee} سکه • خزانه: {room.pot} • دست هدف: {room.target_hands}</Text>{room.status==="waiting"&&<Btn label="لغو اتاق و بازپرداخت ورودی‌ها" secondary onPress={()=>void act("لغو اتاق حکم","اتاق بسته شود و ورودی بازیکنان انسانی به کیف پولشان برگردد؟",async()=>{await rpc("game_admin_cancel_hokm_room",{p_room:room.id});await load();})}/>}</View>)}</Panel><Text style={s.muted}>لغو اتاق‌های انتظار هر دو بازی، ورودی بازیکنان انسانی را به‌صورت خودکار بازمی‌گرداند. اتاق‌های در حال بازی برای جلوگیری از خراب‌شدن نتیجه، متوقف نمی‌شوند.</Text></>}
-   {tab==="chat"&&<><Text style={s.section}>مدیریت پیام‌ها</Text><View style={s.row}>{[["lobby","گفتگوی عمومی"],["private","خصوصی"],["group","گروهی"],["room","چت اتاق"]].map(([v,l])=><Choice key={v} label={l} active={chatScope===v} onPress={()=>setChatScope(v)}/>)}</View>{chatItems.length?chatItems.map(m=><View key={m.id} style={s.request}><Text style={s.userName}>{m.username||m.sender||"بازیکن"}{m.recipient?" ← "+m.recipient:""}{m.group_name?" • "+m.group_name:""}</Text><Text style={s.muted}>{m.body}</Text><Text style={s.caption}>{m.created_at?new Date(m.created_at).toLocaleString("fa-IR"):""}</Text><Btn label="حذف پیام" secondary onPress={()=>deleteMessage(chatScope,Number(m.id))}/></View>):<Text style={s.muted}>پیامی در این بخش پیدا نشد.</Text>}<Text style={s.muted}>برای حفظ حریم خصوصی، فقط آخرین ۴۰ پیام هر بخش نمایش داده می‌شود. حذف پیام برای همه قطعی است.</Text></>}
-   {tab==="social"&&<><Text style={s.section}>مدیریت گروه‌ها و اعضا</Text>{(data.groups||[]).map((g:Row)=><View key={g.id} style={s.request}><Text style={s.userName}>{g.name}</Text><Text style={s.muted}>سازنده: @{g.owner||"—"} • {g.visibility==="private"?"خصوصی":"عمومی"} • {g.members} عضو</Text><Text style={s.muted}>وضعیت: {g.is_active?"فعال":"غیرفعال"}</Text><Btn label={g.is_active?"غیرفعال‌کردن گروه":"فعال‌کردن گروه"} secondary onPress={()=>void act("تغییر وضعیت گروه","وضعیت گروه تغییر کند؟",async()=>{await rpc("game_admin_set_group_active",{p_group:g.id,p_active:!g.is_active});await load();})}/><Text style={s.label}>اعضای این گروه</Text>{(data.group_members||[]).filter((m:Row)=>m.group_id===g.id).map((m:Row)=><View key={m.user_id} style={s.member}><Text style={s.muted}>@{m.username} • {m.member_role}{m.muted_until?" • محدود":" "}</Text><Pressable onPress={()=>void act("محدودسازی عضو","ارسال پیام این عضو برای ۲۴ ساعت محدود شود؟",async()=>{await rpc("game_admin_mute_group_member",{p_group:g.id,p_user:m.user_id,p_muted_until:new Date(Date.now()+86400000).toISOString()});await load();})}><Text style={s.gold}>محدودیت ۲۴ ساعته</Text></Pressable><Pressable onPress={()=>void act("رفع محدودیت","محدودیت ارسال این عضو برداشته شود؟",async()=>{await rpc("game_admin_mute_group_member",{p_group:g.id,p_user:m.user_id,p_muted_until:null});await load();})}><Text style={s.gold}>رفع محدودیت</Text></Pressable><Pressable onPress={()=>void act("حذف عضو","این عضو از گروه حذف شود؟",async()=>{await rpc("game_admin_remove_group_member",{p_group:g.id,p_user:m.user_id});await load();})}><Text style={{color:"#ff9b91"}}>حذف عضو</Text></Pressable></View>)}</View>)}</>}
-   {tab==="moderation"&&<><Text style={s.section}>مرکز قوانین خودکار و رسیدگی به تخلفات</Text>
     <View style={s.grid}><Stat label="پرونده‌های باز" value={data.moderation?.stats?.open_cases??0}/><Stat label="گزارش‌های ۲۴ ساعت" value={data.moderation?.stats?.reports_24h??0}/><Stat label="محدودیت‌های خودکار" value={data.moderation?.stats?.limited_24h??0}/></View>
     <Panel title="قوانین تشخیص و واکنش"><Text style={s.muted}>قوانین فقط از سمت سرور اجرا می‌شوند. تغییر آستانه و فعال‌سازی فقط در اختیار مدیر اصلی است.</Text>
     {(data.moderation?.rules||[]).map((r:Row)=><View key={r.id} style={s.request}>
@@ -139,22 +122,8 @@ export default function AdminScreen(){
     <Panel title="صف بررسی ناظران">{(data.moderation?.cases||[]).length?(data.moderation.cases||[]).map((x:Row)=><View key={x.id} style={s.request}><Text style={s.userName}>@{x.username||String(x.user_id).slice(0,8)} • اولویت {x.priority}</Text><Text style={s.muted}>{x.reason}</Text><Text style={s.caption}>{new Date(x.created_at).toLocaleString("fa-IR")}</Text><Text style={s.caption}>شواهد: {JSON.stringify(x.evidence)}</Text>{(x.reports||[]).map((rp:Row,i:number)=><Text key={i} style={s.muted}>گزارش @{rp.reporter||"کاربر"}: {rp.reason} • {new Date(rp.created_at).toLocaleString("fa-IR")}</Text>)}<View style={s.row}><Btn label="تأیید تخلف" onPress={()=>void act("تأیید تخلف","پرونده به‌عنوان تخلف تأیید شود؟",async()=>{await rpc("game_admin_review_moderation_case",{p_case:x.id,p_decision:"confirmed"});await load();})}/><Btn label="رد و رفع محدودیت خودکار" secondary onPress={()=>void act("رد پرونده","این پرونده رد و محدودیت خودکار احتمالی برداشته شود؟",async()=>{await rpc("game_admin_review_moderation_case",{p_case:x.id,p_decision:"dismissed"});await load();})}/></View></View>):<Text style={s.muted}>پرونده بازی برای بررسی وجود ندارد.</Text>}</Panel>
     <Text style={s.muted}>گزارش‌های تکراری از یک حساب در بازه کوتاه فقط یک‌بار شمرده می‌شوند. محدودیت خودکار روی حساب‌های بازیکن اعمال می‌شود، نه مدیران.</Text>
    </>}
-   {tab==="settings"&&<><Text style={s.section}>تنظیمات عمومی برنامه</Text><Panel title="اطلاعیه سراسری"><Text style={s.muted}>متن اطلاعیه‌ای که بازیکنان در برنامه می‌بینند.</Text><TextInput value={announcement} onChangeText={setAnnouncement} multiline style={[s.input,{minHeight:110,textAlignVertical:"top"}]} placeholder="پیام برای همه بازیکنان…" placeholderTextColor="#839187"/><Btn label="انتشار اطلاعیه" onPress={()=>void act("انتشار اطلاعیه","این متن برای بازیکنان منتشر شود؟",saveAnnouncement)}/></Panel><Panel title="فروشگاه سکه و اطلاعات کارت"><Field label="قیمت هر ۱۰۰ سکه (تومان)" value={price} onChangeText={setPrice} keyboardType="numeric"/><Field label="شماره کارت" value={cardNumber} onChangeText={setCardNumber} keyboardType="numeric"/><Field label="نام صاحب کارت" value={cardHolder} onChangeText={setCardHolder}/><Btn label="ذخیره تنظیمات فروشگاه" onPress={()=>void act("ذخیره فروشگاه","قیمت و اطلاعات پرداخت به‌روزرسانی شود؟",saveShop)}/></Panel><Panel title="درباره کنترل دسترسی"><Text style={s.muted}>مدیر می‌تواند کاربران عادی، سکه‌ها، گروه‌ها، پیام‌ها، اتاق‌های انتظار و تنظیمات بازی را مدیریت کند. فقط مدیر اصلی می‌تواند نقش مدیر یا مدیر اصلی بدهد یا حساب مدیران را تغییر دهد.</Text></Panel></>}
   </ScrollView>
   </View>
- </View>;
-}
-function ActivityChart({data}:{data:Row[]}) {
- const max=Math.max(1,...data.flatMap(x=>[Number(x.messages)||0,Number(x.games)||0,Number(x.users)||0]));
- return <View style={{gap:10}}>
-  <View style={s.chartLegend}><Text style={s.legendText}>● پیام‌ها</Text><Text style={s.legendGames}>● بازی‌ها</Text><Text style={s.legendUsers}>● کاربران جدید</Text></View>
-  <View style={s.chartBars}>{data.map((x,i)=><View key={i} style={s.chartGroup}>
-   <View style={[s.chartBar,s.chartMessages,{height:Math.max(2,(Number(x.messages)||0)/max*104)}]}/>
-   <View style={[s.chartBar,s.chartGames,{height:Math.max(2,(Number(x.games)||0)/max*104)}]}/>
-   <View style={[s.chartBar,s.chartUsers,{height:Math.max(2,(Number(x.users)||0)/max*104)}]}/>
-   {i%3===0?<Text style={s.chartHour}>{x.hour}</Text>:<Text style={s.chartHour}> </Text>}
-  </View>)}</View>
-  <Text style={s.muted}>مقیاس نمودار بر اساس بیشترین مقدار در هر ساعت تنظیم می‌شود. داده‌ها از پیام‌ها، دست‌های بازی و ثبت‌نام‌های واقعی استخراج شده‌اند.</Text>
  </View>;
 }
 function Btn({label,onPress,secondary,disabled}:{label:string;onPress:()=>void;secondary?:boolean;disabled?:boolean}){return <Pressable disabled={disabled} onPress={onPress} style={[s.button,secondary&&s.buttonAlt,disabled&&{opacity:.5}]}><Text style={[s.buttonText,secondary&&{color:"#e5bd63"}]}>{label}</Text></Pressable>}
