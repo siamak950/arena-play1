@@ -30,7 +30,7 @@ export default function CupGame(){
  const reset=()=>{setChosen(null);setTarget(null);setWon(false);setPhase("ready");setMessage("لیوان بعدی را انتخاب کن.");};
  return <View style={s.screen}>
   <View style={s.top}><Pressable onPress={()=>router.back()} style={s.back}><Text style={s.backText}>‹ بازگشت</Text></Pressable><Text style={s.title}>ARENA PLAY  •  توپ و لیوان</Text><Text style={s.wallet}>موجودی: {coins.toLocaleString("fa-IR")} سکه</Text></View>
-  <View style={s.gameArea}><PhysicsDropBoard cupCount={5} targetCup={target} roundNo={target===null?0:1} selectedCup={chosen} selectable={phase==="ready"} onSelectCup={i=>{setChosen(i);setMessage("لیوان انتخاب شد. شروع بازی را بزن.");}} onDone={()=>{setPhase("result");setMessage(won?"آفرین! جایزه ۴ برابر به موجودی اضافه شد.":"توپ در لیوان دیگری افتاد. این دور را باختی.");}}/></View>
+  <View style={s.gameArea}><PhysicsDropBoard cupCount={5} targetCup={target} roundNo={target===null?0:1} selectedCup={chosen} selectable={phase==="ready"} onSelectCup={i=>{if(phase!=="ready"||busy)return;setChosen(i);setMessage("لیوان انتخاب شد. شروع بازی را بزن.");}} onDone={()=>{setPhase("result");setMessage(won?"آفرین! جایزه ۴ برابر به موجودی اضافه شد.":"توپ در لیوان دیگری افتاد. این دور را باختی.");}}/></View>
   <View style={s.controls}>
    <View style={s.controlHead}><Text style={s.section}>مبلغ شرط</Text><Text style={s.status}>{message}</Text></View>
    <View style={s.betRow}>{BETS.map(v=><Pressable key={v} disabled={phase==="dropping"} onPress={()=>setBet(v)} style={[s.betChip,bet===v&&s.betSelected]}><Text style={[s.betText,bet===v&&s.betTextOn]}>{v}</Text></Pressable>)}</View>
