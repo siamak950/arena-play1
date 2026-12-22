@@ -30,8 +30,8 @@ export default function Social(){
  useEffect(()=>{if(loading)return;refresh();const id=setInterval(()=>refresh(),5000);return()=>clearInterval(id);},[refresh,loading]);
  const send=async()=>{if(!draft.trim()||busy)return;setBusy(true);try{
   if(tab==="lobby")await rpc("game_chat_send_message",{p_game_key:"social",p_body:draft.trim()});
-  if(tab==="private"&&selectedPlayer)await rpc("game_private_send",{p_to_username:selectedPlayer,p_body:draft.trim(),p_channel:channel(selectedPlayer)});
-  if(tab==="groups"&&selectedGroup)await rpc("game_social_group_send",{p_group:selectedGroup.id,p_body:draft.trim()});
+  if(tab==="private"&&selectedPlayer)await rpc("game_private_send",{p_to_username:selectedPlayer,p_body:draft.trim(),p_channel:channel(selectedPlayer),p_attachment_url:null,p_attachment_type:null});
+  if(tab==="groups"&&selectedGroup)await rpc("game_social_group_send",{p_group:selectedGroup.id,p_body:draft.trim(),p_attachment_url:null,p_attachment_type:null});
   setDraft("");await refresh();
  }catch(e:any){Alert.alert("ارسال نشد",e.message);}finally{setBusy(false);}};
  const follow=async(u:string,on:boolean)=>{try{await rpc("game_social_follow",{p_username:u,p_follow:on});setFollowing(v=>on?[...v,u]:v.filter(x=>x!==u));}catch(e:any){Alert.alert("خطا",e.message);}};
