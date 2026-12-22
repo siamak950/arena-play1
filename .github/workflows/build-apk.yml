@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 20
       - name: Install dependencies
-        run: npm ci
+        run: npm install
       - name: Build signed Android APK with EAS
         run: |
           npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait
