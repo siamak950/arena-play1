@@ -24,8 +24,8 @@ export default function Conversation(){
    if(kind==="private"){
     const {data:{session}}=await supabase.auth.getSession();
     if(session){const {data:p}=await supabase.from("game_profiles").select("username,role").eq("id",session.user.id).maybeSingle();if(p){setMe(p.username||"");setPeer({role:p.role});}const players=await rpc("game_private_players");const target=Array.isArray(players)?players.find((v:any)=>v.username===username):null;const ch=p?.role==="owner"||target?.role==="owner"?"admin":"player";setChannelName(ch);const x=await rpc("game_private_snapshot",{p_other_username:username,p_channel:ch});setMessages(await withSignedAttachments(x?.messages||[]));return;}
-    const x=await rpc("game_private_snapshot",{p_other_username:username,p_channel:channelName});
-    setMessages(x?.messages||[]);
+    const x=await rpc("game_private_snapshot",{p_other_username:username,p_channel:channelName,p_attachment_url:null,p_attachment_type:null});
+    setMessages(await withSignedAttachments(x?.messages||[]));
    }else{
     const x=await rpc("game_social_group_snapshot",{p_group:groupId});
     setMessages(x?.messages||[]);
@@ -38,7 +38,7 @@ export default function Conversation(){
   const body=draft.trim();if(!body||busy)return;setBusy(true);
   try{
    if(kind==="private")await rpc("game_private_send",{p_to_username:username,p_body:body,p_channel:channelName});
-   else await rpc("game_social_group_send",{p_group:groupId,p_body:body});
+   else await rpc("game_social_group_send",{p_group:groupId,p_body:body,p_attachment_url:null,p_attachment_type:null});
    setDraft("");await refresh();
   }catch(e:any){Alert.alert("ارسال پیام ناموفق بود",e.message||"خطا");}
   finally{setBusy(false);}
@@ -47,10 +47,9 @@ export default function Conversation(){
   setUploading(true);try{const {data:{session}}=await supabase.auth.getSession();if(!session)throw new Error("ابتدا وارد حساب شو");
    const bytes=await fetch(uri).then(r=>r.arrayBuffer());if(bytes.byteLength>12*1024*1024)throw new Error("حداکثر حجم فایل ۱۲ مگابایت است");
    const ext=(name.split(".").pop()|| (type==="image"?"jpg":"bin")).replace(/[^a-zA-Z0-9]/g,"").slice(0,8)||"bin";
-   const path=session.user.id+"/"+Date.now()+"."+ext;const {error}=await supabase.storage.from("arena-chat-media").upload(path,bytes,{contentType:mime||"application/octet-stream",upsert:false});if(error)throw error;
-   const {data}=supabase.storage.from("arena-chat-media").getPublicUrl(path);
+   const path=session.user.id+"/"+Date.now()+"."+ext;const {data:uploaded,error}=await supabase.storage.from("arena-chat-media").upload(path,bytes,{contentType:mime||"application/octet-stream",upsert:false});if(error)throw error;
    if(kind==="private")await rpc("game_private_send",{p_to_username:username,p_body:type==="image"?"تصویر":"فایل: "+name,p_channel:channelName,p_attachment_url:uploaded.path,p_attachment_type:type});
-   else await rpc("game_social_group_send",{p_group:groupId,p_body:type==="image"?"تصویر":"فایل: "+name,p_attachment_url:data.publicUrl,p_attachment_type:type});
+   else await rpc("game_social_group_send",{p_group:groupId,p_body:type==="image"?"تصویر":"فایل: "+name,p_attachment_url:uploaded.path,p_attachment_type:type});
    await refresh();
   }catch(e:any){Alert.alert("ارسال فایل ناموفق بود",e.message||"خطا");}finally{setUploading(false);}};
  const chooseImage=async()=>{const perm=await ImagePicker.requestMediaLibraryPermissionsAsync();if(!perm.granted){Alert.alert("دسترسی لازم است","برای انتخاب عکس، اجازه گالری را فعال کن.");return;}const r=await ImagePicker.launchImageLibraryAsync({mediaTypes:ImagePicker.MediaTypeOptions.Images,quality:0.82});if(!r.canceled&&r.assets[0])await uploadAttachment(r.assets[0].uri,"image.jpg",r.assets[0].mimeType||"image/jpeg","image");};
