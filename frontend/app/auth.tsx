@@ -48,6 +48,7 @@ export default function AuthScreen(){
    const fragmentData=new URLSearchParams(fragment).get("tgWebAppData")||"";
    const data=(typeof web?.initData==="string"&&web.initData.length>0)?web.initData:fragmentData;
    if(typeof data==="string"&&data.length>0){
+    setStandalone(false);
     setInitData(data);
     setTelegramName(web?.initDataUnsafe?.user?.first_name||"");
     setReady(true);
