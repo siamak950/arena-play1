@@ -185,3 +185,19 @@ grant execute on function public.game_social_following_list() to authenticated;
 grant execute on function public.game_social_invite_to_group(uuid,text) to authenticated;
 grant execute on function public.game_social_group_donate(uuid,bigint) to authenticated;
 grant execute on function public.game_social_gift(text,bigint) to authenticated;
+
+-- Keep chat and wallet SECURITY DEFINER RPCs unavailable to anonymous callers.
+revoke all on function public.game_chat_send_message(text,text) from public,anon;
+revoke all on function public.game_chat_snapshot(text) from public,anon;
+revoke all on function public.game_chat_transfer_coin(text,text,bigint) from public,anon;
+revoke all on function public.game_private_players() from public,anon;
+revoke all on function public.game_private_send(text,text,text) from public,anon;
+revoke all on function public.game_private_snapshot(text,text) from public,anon;
+revoke all on function public.game_piggybank_donate(bigint) from public,anon;
+grant execute on function public.game_chat_send_message(text,text) to authenticated;
+grant execute on function public.game_chat_snapshot(text) to authenticated;
+grant execute on function public.game_chat_transfer_coin(text,text,bigint) to authenticated;
+grant execute on function public.game_private_players() to authenticated;
+grant execute on function public.game_private_send(text,text,text) to authenticated;
+grant execute on function public.game_private_snapshot(text,text) to authenticated;
+grant execute on function public.game_piggybank_donate(bigint) to authenticated;
