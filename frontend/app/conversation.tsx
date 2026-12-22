@@ -47,9 +47,9 @@ export default function Conversation(){
    <Pressable onPress={()=>router.back()} style={s.back}><Text style={s.backTxt}>‹</Text></Pressable>
    <View style={s.avatar}><Text style={s.avatarTxt}>{kind==="group"?"👥":title.replace("@","").slice(0,1).toUpperCase()}</Text></View>
    <View style={s.headText}><Text numberOfLines={1} style={s.title}>{title}</Text><Text style={s.presence}>{kind==="group"?"گروه · گفتگوی گروهی":"گفتگوی خصوصی"}</Text></View>
-   <Pressable style={s.headAction} onPress={()=>Alert.alert("اطلاعات گفتگو",kind==="group"?"گفتگوی گروهی Arena":"گفتگوی خصوصی Arena")}><Text style={s.actionTxt}>⋮</Text></Pressable>
+   <Pressable style={s.headAction} onPress={()=>Alert.alert("تماس صوتی","قابلیت تماس هنوز به سرور و زیرساخت تماس متصل نشده است.")}><Text style={s.actionTxt}>☎</Text></Pressable><Pressable style={s.headAction} onPress={()=>Alert.alert("گزینه‌های گفتگو",kind==="group"?"اطلاعات گروه و اعضا":"اطلاعات مخاطب")}><Text style={s.actionTxt}>⋮</Text></Pressable>
   </View>
-  <View style={s.notice}><Text style={s.noticeText}>🔒 پیام‌ها فقط برای اعضای این گفتگو نمایش داده می‌شوند.</Text></View>
+  <View style={s.notice}><Text style={s.noticeText}>🔒 گفتگو با اتصال امن حساب Arena</Text></View>
   {loading?<View style={s.loading}><ActivityIndicator color="#66cdaa"/><Text style={s.sub}>در حال دریافت پیام‌ها...</Text></View>:
    <ScrollView ref={scroll} style={s.messages} contentContainerStyle={s.messageContent} onContentSizeChange={()=>scroll.current?.scrollToEnd({animated:true})}>
     <View style={s.day}><Text style={s.dayText}>امروز</Text></View>
@@ -66,30 +66,30 @@ export default function Conversation(){
     })}
    </ScrollView>}
   <View style={s.composer}>
-   <Pressable style={s.attach} onPress={()=>Alert.alert("پیوست","ارسال فایل و تصویر در مرحله بعد اضافه می‌شود.")}><Text style={s.attachTxt}>＋</Text></Pressable>
+   <Pressable style={s.attach} onPress={()=>Alert.alert("پیوست","ارسال عکس، ویدئو و فایل هنوز به فضای ذخیره‌سازی متصل نشده است.")}><Text style={s.attachTxt}>📎</Text></Pressable>
    <TextInput value={draft} onChangeText={setDraft} placeholder="پیام..." placeholderTextColor="#8b9aa7" multiline maxLength={4000} style={s.input} onSubmitEditing={send}/>
-   <Pressable onPress={send} disabled={!draft.trim()||busy} style={[s.send,(!draft.trim()||busy)&&s.sendOff]}><Text style={s.sendTxt}>➤</Text></Pressable>
+   <Pressable onPress={draft.trim()?send:()=>Alert.alert("پیام صوتی","برای ضبط و ارسال ویس باید قابلیت ضبط صدا به برنامه اضافه شود.")} disabled={busy} style={[s.send,busy&&s.sendOff]}><Text style={s.sendTxt}>{draft.trim()?"➤":"🎙"}</Text></Pressable>
   </View>
  </KeyboardAvoidingView>;
 }
 const s=StyleSheet.create({
  root:{flex:1,backgroundColor:"#0e1821"},
- header:{height:64,backgroundColor:"#17212b",flexDirection:"row",alignItems:"center",paddingHorizontal:9,gap:10,borderBottomWidth:1,borderBottomColor:"#263746"},
+ header:{height:66,backgroundColor:"#17212b",flexDirection:"row",alignItems:"center",paddingHorizontal:9,gap:9,borderBottomWidth:1,borderBottomColor:"#263746",elevation:3},
  back:{width:34,height:44,alignItems:"center",justifyContent:"center"},backTxt:{color:"#d5e4ed",fontSize:34,lineHeight:38},
  avatar:{width:42,height:42,borderRadius:24,backgroundColor:"#527b91",alignItems:"center",justifyContent:"center"},avatarTxt:{color:"#fff",fontWeight:"900",fontSize:17},
  headText:{flex:1},title:{color:"#f5f7f8",fontSize:16,fontWeight:"800"},presence:{color:"#9eb1bf",fontSize:11,marginTop:3},
  headAction:{width:34,alignItems:"center"},actionTxt:{color:"#d5e4ed",fontSize:25},
  notice:{alignSelf:"center",backgroundColor:"#253746",paddingHorizontal:13,paddingVertical:7,borderRadius:14,marginTop:9},noticeText:{color:"#c4d2dc",fontSize:10},
- messages:{flex:1},messageContent:{paddingHorizontal:10,paddingTop:12,paddingBottom:16,gap:5},
+ messages:{flex:1,backgroundColor:"#0e1821"},messageContent:{paddingHorizontal:10,paddingTop:12,paddingBottom:18,gap:5},
  day:{alignSelf:"center",backgroundColor:"#263746",paddingHorizontal:12,paddingVertical:5,borderRadius:12,marginBottom:8},dayText:{color:"#d2dde4",fontSize:10},
  row:{width:"100%",flexDirection:"row"},rowMine:{justifyContent:"flex-end"},rowOther:{justifyContent:"flex-start"},
- bubble:{maxWidth:"86%",minWidth:80,paddingHorizontal:10,paddingTop:7,paddingBottom:5,borderRadius:13,marginVertical:2},
- mine:{backgroundColor:"#2b5270",borderBottomRightRadius:4},other:{backgroundColor:"#1d2c38",borderBottomLeftRadius:4},
+ bubble:{maxWidth:"86%",minWidth:80,paddingHorizontal:11,paddingTop:8,paddingBottom:6,borderRadius:14,marginVertical:2,elevation:1},
+ mine:{backgroundColor:"#2b5270",borderBottomRightRadius:4,borderWidth:1,borderColor:"#345f7b"},other:{backgroundColor:"#1d2c38",borderBottomLeftRadius:4,borderWidth:1,borderColor:"#273b4b"},
  sender:{color:"#79c9ba",fontSize:11,fontWeight:"900",marginBottom:4},body:{color:"#f1f5f7",fontSize:15,lineHeight:22},
  meta:{flexDirection:"row",justifyContent:"flex-end",alignItems:"center",gap:5,marginTop:3},time:{color:"#a9bac5",fontSize:9},ticks:{color:"#8ad5d0",fontSize:10},
  empty:{alignSelf:"center",alignItems:"center",marginTop:100,backgroundColor:"#1b2b37",padding:22,borderRadius:18},emptyEmoji:{fontSize:30},emptyTitle:{color:"#edf3f6",fontWeight:"800",marginTop:8},
  loading:{flex:1,alignItems:"center",justifyContent:"center",gap:10},sub:{color:"#9eb1bf",fontSize:12},
- composer:{minHeight:62,backgroundColor:"#17212b",flexDirection:"row",alignItems:"flex-end",paddingHorizontal:8,paddingVertical:8,gap:7,borderTopWidth:1,borderTopColor:"#263746"},
+ composer:{minHeight:64,backgroundColor:"#17212b",flexDirection:"row",alignItems:"flex-end",paddingHorizontal:8,paddingVertical:9,gap:7,borderTopWidth:1,borderTopColor:"#263746"},
  attach:{width:38,height:42,alignItems:"center",justifyContent:"center"},attachTxt:{color:"#b9c9d3",fontSize:28},
  input:{flex:1,maxHeight:120,minHeight:42,backgroundColor:"#263746",borderRadius:22,color:"#fff",paddingHorizontal:15,paddingTop:10,paddingBottom:9,fontSize:15,textAlign:"right"},
  send:{width:43,height:43,borderRadius:23,backgroundColor:"#4fae9b",alignItems:"center",justifyContent:"center"},sendOff:{opacity:.45},sendTxt:{color:"#fff",fontSize:21,fontWeight:"900"}
