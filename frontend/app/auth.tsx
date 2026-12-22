@@ -32,6 +32,16 @@ export default function AuthScreen(){
  const [error,setError]=useState("");
  const [ready,setReady]=useState(false);
  const [standalone,setStandalone]=useState(false);
+ const goToAccount=async(userId?:string)=>{
+  if(params.next==="admin"){router.replace("/admin" as never);return;}
+  const {data:{user}}=await supabase.auth.getUser();
+  const id=userId||user?.id;
+  if(id){
+   const {data:profile}=await supabase.from("game_profiles").select("role,status").eq("id",id).maybeSingle();
+   if(profile?.status==="active"&&(profile.role==="owner"||profile.role==="manager")){router.replace("/admin" as never);return;}
+  }
+  router.replace("/menu" as never);
+ };
 
  useEffect(()=>{
   let alive=true;
@@ -67,7 +77,7 @@ export default function AuthScreen(){
        const checked=await check.json();
        if(!alive)return;
        if(check.ok&&checked.valid&&checked.profile?.id===session.user.id){
-        router.replace(destination as never);
+        void goToAccount(session.user.id);
        }else{
         await supabase.auth.signOut();
         if(alive)setError("نشست قبلی متعلق به حساب تلگرام فعلی نبود و برای جلوگیری از ورود اشتباه بسته شد. حالا با حساب درست وارد شو.");
@@ -134,7 +144,7 @@ export default function AuthScreen(){
    if(result.profile?.status==="pending"){
     setError("حساب ساخته شد، اما هنوز در انتظار تأیید مدیر است. بعد از تأیید می‌توانی بازی کنی.");
    }
-   router.replace(destination as never);
+   void goToAccount(result.user?.id);
   }catch(e:any){
    const messages:Record<string,string>={
     account_not_registered:"حسابی با این تلگرام پیدا نشد. گزینه ثبت‌نام را انتخاب کن.",
