@@ -1,61 +1,11 @@
 import {useCallback,useEffect,useRef,useState} from "react";
-import {Alert,Animated,Easing,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
+import {Alert,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {useRouter} from "expo-router";
 import {supabase} from "../src/lib/supabase";
+import PhysicsDropBoard from "../src/components/PhysicsDropBoard";
 type Player={user_id:string;username:string;cup:number|null;ready:boolean};
 type Snap={room:{id:string;code:string;owner_id:string;capacity:number;bet:number;multiplier:number;status:string};players:Player[];round:{round_no:number;status:string;winning_cup:number|null;winners:string[]}|null};
-function BallDropBoard({targetCup,roundNo,onDone,animate=true}:{targetCup:number|null;roundNo:number;onDone:()=>void;animate?:boolean}){
- const pos=useRef(new Animated.ValueXY({x:0,y:-12})).current;
- const doneRef=useRef(onDone);doneRef.current=onDone;
- const [done,setDone]=useState(false);
- const [boardWidth,setBoardWidth]=useState(300);
- useEffect(()=>{
-  if(targetCup===null||targetCup<0||targetCup>9)return;
-  if(!animate){pos.setValue({x:((targetCup+.5)/10-.5)*boardWidth,y:278});setDone(true);return;}
-  let cancelled=false;setDone(false);pos.setValue({x:0,y:-12});
-  const wait=(animation:Animated.CompositeAnimation)=>new Promise<void>(resolve=>animation.start(()=>resolve()));
-  (async()=>{
-   const finalX=((targetCup+.5)/10-.5)*boardWidth;
-   for(let row=0;row<8;row++){
-    if(cancelled)return;
-    const progress=(row+1)/8;
-    const drift=Math.sin((row+1)*1.45)*19*(1-progress);
-    const collisionSide=(row%2===0?1:-1);
-    const impact=collisionSide*(row%3===0?11:6)*(1-progress);
-    const x=finalX*progress+drift+impact;
-    const y=22+(row+1)*31;
-    await wait(Animated.parallel([
-     Animated.timing(pos.x,{toValue:x,duration:430,easing:Easing.inOut(Easing.sin),useNativeDriver:false}),
-     Animated.timing(pos.y,{toValue:y,duration:430,easing:Easing.inOut(Easing.sin),useNativeDriver:false})
-    ]));
-    if([1,4,6].includes(row)){
-     await wait(Animated.sequence([
-      Animated.timing(pos.y,{toValue:y+7,duration:140,useNativeDriver:false}),
-      Animated.spring(pos.y,{toValue:y,speed:16,bounciness:7,useNativeDriver:false})
-     ]));
-    }
-   }
-   if(cancelled)return;
-   await wait(Animated.spring(pos,{toValue:{x:finalX,y:278},speed:12,bounciness:4,useNativeDriver:false}));
-   if(cancelled)return;setDone(true);doneRef.current();
-  })();
-  return()=>{cancelled=true;};
- },[targetCup,roundNo,animate,boardWidth]);
- return <View style={d.stage}>
-  <View style={d.topline}><Text style={d.stageTitle}>میدان سقوط سه‌بعدی</Text><Text style={d.stageTag}>۳D • فنرهای جهنده</Text></View>
-  <View style={d.board} onLayout={e=>setBoardWidth(e.nativeEvent.layout.width)}>
-   {Array.from({length:8},(_,row)=><View key={row} style={d.pegRow}>
-    {Array.from({length:row%2?9:10},(_,col)=>{
-     const spring=(row*3+col)%5===0;
-     return <View key={col} style={[d.peg,spring?d.springPeg:d.metalPeg]}>{spring?<View style={d.coil}><View style={d.coilBand}/><View style={d.coilBand}/><View style={d.coilBand}/></View>:<><View style={d.pegCore}/><View style={d.pegShine}/></>}</View>;
-    })}
-   </View>)}
-   <Animated.View style={[d.ball,{transform:[{translateX:pos.x},{translateY:pos.y}]}]}><View style={d.ballShade}/><View style={d.ballShine}/><View style={d.ballCore}/></Animated.View>
-  </View>
-  <View style={d.cupRow}>{Array.from({length:10},(_,i)=><View key={i} style={[d.dropCup,done&&i===targetCup&&d.winningCup]}><View style={d.cupRim}/><Text style={[d.cupNo,done&&i===targetCup&&d.winningNo]}>{i+1}</Text></View>)}</View>
-  <View style={d.legend}><Text style={d.legendText}>● میله فلزی</Text><Text style={d.springLegend}>◉ ضربه‌گیر فنری</Text><Text style={d.legendText}>{done?"توپ فرود آمد":"توپ بین میله‌ها در حرکته"}</Text></View>
- </View>;
-}
+function BallDropBoard({targetCup,roundNo,onDone,animate=true}:{targetCup:number|null;roundNo:number;onDone:()=>void;animate?:boolean}){return <PhysicsDropBoard cupCount={10} targetCup={targetCup} roundNo={roundNo} onDone={onDone} animate={animate}/>;}
 export default function OnlineCup(){
  const router=useRouter();const [uid,setUid]=useState("");const [name,setName]=useState("");const [coins,setCoins]=useState(0);
  const [roomId,setRoomId]=useState("");const [joinCode,setJoinCode]=useState("");const [capacity,setCapacity]=useState(2);const [roomBet,setRoomBet]=useState(10);
