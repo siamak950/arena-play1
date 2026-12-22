@@ -20,8 +20,8 @@ export default function Conversation(){
   try{
    if(kind==="private"){
     const {data:{session}}=await supabase.auth.getSession();
-    if(session){const {data:p}=await supabase.from("game_profiles").select("username,role").eq("id",session.user.id).maybeSingle();if(p){setMe(p.username||"");setPeer({role:p.role});}}
-    const x=await rpc("game_private_snapshot",{p_other_username:username,p_channel:"player"});
+    if(session){const {data:p}=await supabase.from("game_profiles").select("username,role").eq("id",session.user.id).maybeSingle();if(p){setMe(p.username||"");setPeer({role:p.role});}const players=await rpc("game_private_players");const target=Array.isArray(players)?players.find((v:any)=>v.username===username):null;const ch=p?.role==="owner"||target?.role==="owner"?"admin":"player";setChannelName(ch);const x=await rpc("game_private_snapshot",{p_other_username:username,p_channel:ch});setMessages(x?.messages||[]);return;}
+    const x=await rpc("game_private_snapshot",{p_other_username:username,p_channel:channelName});
     setMessages(x?.messages||[]);
    }else{
     const x=await rpc("game_social_group_snapshot",{p_group:groupId});
@@ -29,12 +29,12 @@ export default function Conversation(){
    }
   }catch(e:any){console.warn(e);if(loading)Alert.alert("گفتگو باز نشد",e.message||"دسترسی به گفتگو ممکن نیست");}
   finally{setLoading(false);}
- },[kind,username,groupId]);
+ },[kind,username,groupId,channelName]);
  useEffect(()=>{void refresh();const t=setInterval(()=>void refresh(),2500);return()=>clearInterval(t);},[refresh]);
  const send=async()=>{
   const body=draft.trim();if(!body||busy)return;setBusy(true);
   try{
-   if(kind==="private")await rpc("game_private_send",{p_to_username:username,p_body:body,p_channel:"player"});
+   if(kind==="private")await rpc("game_private_send",{p_to_username:username,p_body:body,p_channel:channelName});
    else await rpc("game_social_group_send",{p_group:groupId,p_body:body});
    setDraft("");await refresh();
   }catch(e:any){Alert.alert("ارسال پیام ناموفق بود",e.message||"خطا");}
