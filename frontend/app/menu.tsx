@@ -26,7 +26,12 @@ export default function Menu(){
    {!!profileError&&<Text style={s.gold}>خطا در خواندن پروفایل: {profileError}</Text>}
    {isAdmin&&<Pressable style={s.admin} onPress={()=>r.push("/admin" as never)}><Text style={s.adminText}>🛡️ پنل مدیریت</Text></Pressable>}
    <Text style={s.section}>بازی‌های Arena</Text>
-   {games.map(([i,t,p])=><Pressable key={t} style={s.card} onPress={()=>r.push(p as never)}><Text style={s.icon}>{i}</Text><Text style={s.title}>{t}</Text><Text style={s.gold}>‹</Text></Pressable>)}
+   {gameGroups.map(group=><View key={group.id} style={s.gameGroup}>
+    <Pressable style={[s.groupButton,expandedGroup===group.id&&s.groupButtonOn]} onPress={()=>setExpandedGroup(expandedGroup===group.id?"":group.id)}>
+     <Text style={s.groupIcon}>{group.icon}</Text><Text style={[s.groupTitle,expandedGroup===group.id&&s.groupTitleOn]}>{group.title}</Text><Text style={s.chevron}>{expandedGroup===group.id?"⌄":"‹"}</Text>
+    </Pressable>
+    {expandedGroup===group.id&&<View style={s.groupItems}>{group.items.map(([icon,title,path])=><Pressable key={title} style={s.card} onPress={()=>r.push(path as never)}><Text style={s.icon}>{icon}</Text><Text style={s.title}>{title}</Text><Text style={s.gold}>‹</Text></Pressable>)}</View>}
+   </View>)}
    {email&&<Pressable style={s.social} onPress={()=>r.push("/social" as never)}><Text style={s.socialText}>✦ میدان اجتماعی و گفتگو</Text></Pressable>}
    {email&&<><Pressable style={s.support} onPress={()=>r.push("/support" as never)}><Text style={s.supportText}>🎧 ارتباط با پشتیبانی</Text></Pressable><Pressable style={s.managerContact} onPress={()=>r.push("/support" as never)}><Text style={s.managerContactText}>👑 ارتباط مستقیم با مدیر</Text></Pressable></>}
   </ScrollView>
