@@ -283,3 +283,18 @@ grant execute on function public.game_chat_delete_message(bigint) to authenticat
 grant execute on function public.game_chat_request_coin(text,text,bigint) to authenticated;
 grant execute on function public.game_chat_respond_coin_request(uuid,boolean) to authenticated;
 grant execute on function public.game_private_unread_count() to authenticated;
+
+-- Close anonymous access to adjacent wallet and manager inbox helpers.
+revoke all on function public.game_private_admin_inbox() from public,anon;
+revoke all on function public.game_coin_request_purchase(bigint,text) from public,anon;
+revoke all on function public.game_coin_shop_config() from public,anon;
+revoke all on function public.game_coin_shop_update(bigint,text,text) from public,anon;
+revoke all on function public.game_is_active() from public,anon;
+revoke all on function public.game_is_manager() from public,anon;
+revoke all on function public.game_on_auth_user_created() from public,anon,authenticated;
+grant execute on function public.game_private_admin_inbox() to authenticated;
+grant execute on function public.game_coin_request_purchase(bigint,text) to authenticated;
+grant execute on function public.game_coin_shop_config() to authenticated;
+grant execute on function public.game_coin_shop_update(bigint,text,text) to authenticated;
+grant execute on function public.game_is_active() to authenticated;
+grant execute on function public.game_is_manager() to authenticated;
