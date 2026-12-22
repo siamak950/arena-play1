@@ -26,8 +26,13 @@ jobs:
         run: npm install
       - name: Build signed Android APK with EAS
         run: |
-          npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait
-          npx --yes eas-cli@latest build:download --latest --platform android --output ./arena-play.apk
+          BUILD_JSON=$(npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait --json)
+          BUILD_ID=$(printf '%s' "$BUILD_JSON" | jq -r 'if type == "array" then .[0].id else .id end')
+          test -n "$BUILD_ID" && test "$BUILD_ID" != "null"
+          npx --yes eas-cli@latest build:download --build-id "$BUILD_ID" --non-interactive
+          APK_FILE=$(find . -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test -n "$APK_FILE"
+          mv "$APK_FILE" ./arena-play.apk
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       - name: Upload APK
