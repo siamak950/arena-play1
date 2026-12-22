@@ -32,7 +32,7 @@ export default function AdminScreen(){
   const snap=await rpc("game_admin_snapshot");
   const managerRows=me.role==="owner"?await rpc("game_admin_managers"):[];
   const live=await rpc("game_admin_live_metrics");
-  setData({...snap,managers:managerRows||[],moderation:moderation||{},live:live||{},activity:activity||[]});setAllowed(true);
+  setData({...snap,managers:managerRows||[],live:live||{}});setAllowed(true);
   const gs=snap?.global_settings;const shop=snap?.shop_settings;
   setMultiplier(String(gs?.multiplier??4));setPrice(String(shop?.price_per_100??10000));
   setCardNumber(shop?.card_number??"");setCardHolder(shop?.card_holder??"");setAnnouncement(snap?.announcement?.message??"");
