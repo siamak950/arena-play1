@@ -38,11 +38,13 @@ jobs:
         working-directory: frontend
       - name: Add GitHub Pages deep-link fallback
         run: cp frontend/dist/index.html frontend/dist/404.html
-      - name: Publish standalone football game
+      - name: Publish standalone games
         run: |
           mkdir -p frontend/dist
           cp frontend/public/football.html frontend/dist/football.html
+          cp frontend/public/mines.html frontend/dist/mines.html
           test -s frontend/dist/football.html
+          test -s frontend/dist/mines.html
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
