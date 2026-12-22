@@ -1,4 +1,4 @@
--- Arena Play admin control center. Generated from the applied Supabase migration set.\nCREATE OR REPLACE FUNCTION public.game_admin_adjust_coins(p_user uuid, p_delta bigint, p_reason text)
+-- Arena Play admin control center. Includes the applied secure admin RPCs and refund safeguards.\nCREATE OR REPLACE FUNCTION public.game_admin_adjust_coins(p_user uuid, p_delta bigint, p_reason text)
  RETURNS bigint
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -18,17 +18,42 @@ begin
  insert into game_coin_ledger(user_id,delta,reason) values(p_user,p_delta,'admin:'||left(coalesce(p_reason,'adjustment'),120));
  return new_balance;
 end $function$
+;\nCREATE OR REPLACE FUNCTION public.game_admin_cancel_hokm_room(p_room uuid)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare room_fee bigint; player record;
+begin
+ if auth.uid() is null or not public.game_is_manager() then raise exception 'admin_required'; end if;
+ select entry_fee into room_fee from hokm_rooms where id=p_room and status='waiting' for update;
+ if not found then raise exception 'hokm_room_not_waiting'; end if;
+ for player in select user_id from hokm_players where room_id=p_room and not is_bot for update loop
+  update game_profiles set coins=coins+room_fee,updated_at=now() where id=player.user_id;
+  insert into game_coin_ledger(user_id,delta,reason,reference_id)
+   values(player.user_id,room_fee,'admin_hokm_cancel_refund',p_room);
+ end loop;
+ update hokm_rooms set status='cancelled',finished_at=now() where id=p_room;
+ return true;
+end $function$
 ;\nCREATE OR REPLACE FUNCTION public.game_admin_cancel_room(p_room uuid)
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
 AS $function$
+declare room_bet bigint; player record;
 begin
  if auth.uid() is null or not public.game_is_manager() then raise exception 'admin_required'; end if;
- update game_rooms set status='cancelled',finished_at=now()
-  where id=p_room and status='waiting';
+ select bet into room_bet from game_rooms where id=p_room and status='waiting' for update;
  if not found then raise exception 'room_not_waiting'; end if;
+ for player in select user_id from game_room_players where room_id=p_room and ready for update loop
+  update game_profiles set coins=coins+room_bet,updated_at=now() where id=player.user_id;
+  insert into game_coin_ledger(user_id,delta,reason,reference_id)
+   values(player.user_id,room_bet,'admin_room_cancel_refund',p_room);
+ end loop;
+ update game_rooms set status='cancelled',finished_at=now() where id=p_room;
  return true;
 end $function$
 ;\nCREATE OR REPLACE FUNCTION public.game_admin_delete_chat_message(p_scope text, p_message_id bigint)
@@ -147,9 +172,15 @@ begin
    (select l.id,l.user_id,p.username,l.delta,l.reason,l.created_at from game_coin_ledger l
     left join game_profiles p on p.id=l.user_id order by l.created_at desc limit 60) x),
   'banks',(select coalesce(jsonb_agg(to_jsonb(b)),'[]'::jsonb) from game_piggybanks b),
+  'bank_ledger',(select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at desc),'[]'::jsonb) from
+   (select l.id,l.bank_type,l.delta,l.reason,l.created_at,p.username from game_piggybank_ledger l
+    left join game_profiles p on p.id=l.player_id order by l.created_at desc limit 40) x),
   'rooms',(select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at desc),'[]'::jsonb) from
    (select r.id,r.code,r.status,r.bet,r.multiplier,r.capacity,r.created_at,p.username owner
     from game_rooms r left join game_profiles p on p.id=r.owner_id order by r.created_at desc limit 60) x),
+  'hokm_rooms',(select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at desc),'[]'::jsonb) from
+   (select r.id,r.code,r.status,r.entry_fee,r.pot,r.target_hands,r.created_at,p.username owner
+    from hokm_rooms r left join game_profiles p on p.id=r.owner_id order by r.created_at desc limit 60) x),
   'groups',(select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at desc),'[]'::jsonb) from
    (select g.id,g.name,g.visibility,g.is_active,g.created_at,p.username owner,
     (select count(*) from game_group_members m where m.group_id=g.id) members
@@ -158,6 +189,9 @@ begin
    (select m.group_id,m.user_id,p.username,m.member_role,m.muted_until from game_group_members m
     join game_profiles p on p.id=m.user_id) x),
   'global_settings',(select to_jsonb(s) from game_global_settings s where id=1),
+  'multiplier_audit',(select coalesce(jsonb_agg(to_jsonb(x) order by x.changed_at desc),'[]'::jsonb) from
+   (select a.old_multiplier,a.new_multiplier,a.changed_at,p.username from game_multiplier_audit a
+    left join game_profiles p on p.id=a.changed_by order by a.changed_at desc limit 20) x),
   'shop_settings',(select to_jsonb(s) from game_coin_shop_settings s where id=true),
   'announcement',(select to_jsonb(a) from game_announcements a where id=1),
   'lobby_messages',(select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at desc),'[]'::jsonb) from
@@ -212,26 +246,4 @@ begin
   avatar_url=nullif(trim(coalesce(p_avatar_url,'')),''),profile_updated_at=now(),updated_at=now() where id=p_user;
  return true;
 end $function$
-;\n
-revoke execute on function public.game_admin_snapshot() from public,anon;
-revoke execute on function public.game_admin_update_profile(uuid,text,text,text,text,timestamptz,text,text) from public,anon;
-revoke execute on function public.game_admin_adjust_coins(uuid,bigint,text) from public,anon;
-revoke execute on function public.game_admin_review_coin_request(uuid,boolean) from public,anon;
-revoke execute on function public.game_admin_set_multiplier(numeric) from public,anon;
-revoke execute on function public.game_admin_update_coin_shop(bigint,text,text) from public,anon;
-revoke execute on function public.game_admin_set_announcement(text) from public,anon;
-revoke execute on function public.game_admin_cancel_room(uuid) from public,anon;
-revoke execute on function public.game_admin_set_group_active(uuid,boolean) from public,anon;
-revoke execute on function public.game_admin_mute_group_member(uuid,uuid,timestamptz) from public,anon;
-revoke execute on function public.game_admin_delete_chat_message(text,bigint) from public,anon;
-grant execute on function public.game_admin_snapshot() to authenticated;
-grant execute on function public.game_admin_update_profile(uuid,text,text,text,text,timestamptz,text,text) to authenticated;
-grant execute on function public.game_admin_adjust_coins(uuid,bigint,text) to authenticated;
-grant execute on function public.game_admin_review_coin_request(uuid,boolean) to authenticated;
-grant execute on function public.game_admin_set_multiplier(numeric) to authenticated;
-grant execute on function public.game_admin_update_coin_shop(bigint,text,text) to authenticated;
-grant execute on function public.game_admin_set_announcement(text) to authenticated;
-grant execute on function public.game_admin_cancel_room(uuid) to authenticated;
-grant execute on function public.game_admin_set_group_active(uuid,boolean) to authenticated;
-grant execute on function public.game_admin_mute_group_member(uuid,uuid,timestamptz) to authenticated;
-grant execute on function public.game_admin_delete_chat_message(text,bigint) to authenticated;
+;\nrevoke execute on function public.game_admin_snapshot() from public,anon;\nrevoke execute on function public.game_admin_update_profile(uuid,text,text,text,text,timestamptz,text,text) from public,anon;\nrevoke execute on function public.game_admin_adjust_coins(uuid,bigint,text) from public,anon;\nrevoke execute on function public.game_admin_review_coin_request(uuid,boolean) from public,anon;\nrevoke execute on function public.game_admin_set_multiplier(numeric) from public,anon;\nrevoke execute on function public.game_admin_update_coin_shop(bigint,text,text) from public,anon;\nrevoke execute on function public.game_admin_set_announcement(text) from public,anon;\nrevoke execute on function public.game_admin_cancel_room(uuid) from public,anon;\nrevoke execute on function public.game_admin_cancel_hokm_room(uuid) from public,anon;\nrevoke execute on function public.game_admin_set_group_active(uuid,boolean) from public,anon;\nrevoke execute on function public.game_admin_mute_group_member(uuid,uuid,timestamptz) from public,anon;\nrevoke execute on function public.game_admin_delete_chat_message(text,bigint) from public,anon;\ngrant execute on function public.game_admin_snapshot() to authenticated;\ngrant execute on function public.game_admin_update_profile(uuid,text,text,text,text,timestamptz,text,text) to authenticated;\ngrant execute on function public.game_admin_adjust_coins(uuid,bigint,text) to authenticated;\ngrant execute on function public.game_admin_review_coin_request(uuid,boolean) to authenticated;\ngrant execute on function public.game_admin_set_multiplier(numeric) to authenticated;\ngrant execute on function public.game_admin_update_coin_shop(bigint,text,text) to authenticated;\ngrant execute on function public.game_admin_set_announcement(text) to authenticated;\ngrant execute on function public.game_admin_cancel_room(uuid) to authenticated;\ngrant execute on function public.game_admin_cancel_hokm_room(uuid) to authenticated;\ngrant execute on function public.game_admin_set_group_active(uuid,boolean) to authenticated;\ngrant execute on function public.game_admin_mute_group_member(uuid,uuid,timestamptz) to authenticated;\ngrant execute on function public.game_admin_delete_chat_message(text,bigint) to authenticated;\n
