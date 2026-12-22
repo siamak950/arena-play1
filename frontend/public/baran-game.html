@@ -20,7 +20,7 @@ button.main{background:#e4572e;color:white;font-size:14px}button:disabled{opacit
 <div id="status">در حال بررسی حساب کاربری...</div>
 <canvas id="board" width="500" height="700"></canvas>
 <div id="panel">
- <div class="row"><span class="small">انتخاب لیوان هدف</span><div class="cups" id="cups"></div></div>
+
  <div class="row"><span class="small">تعداد توپ</span><div class="qty" id="qty"></div></div>
  <div class="row"><span class="small">هر توپ ۱۰ سکه | لیوان وسط: جایزه ۲× و شانس کمتر</span></div>
  <div id="buyline"><button class="main" id="buy" disabled>خرید توپ و شروع</button><span class="small" id="cost">هزینه: ۱۰ سکه</span></div>
@@ -40,6 +40,7 @@ function lockCups(lock){[...$("cups").children].forEach(b=>{b.disabled=lock;b.st
 [1,5,10,20,50].forEach(n=>{let b=document.createElement("button");b.textContent=fa(n);b.onclick=()=>{if(!busy){quantity=n;qtyUI();}};$("qty").append(b);});
 function qtyUI(){[...$("qty").children].forEach((b,i)=>b.classList.toggle("selected",[1,5,10,20,50][i]===quantity));$("cost").textContent="هزینه: "+fa(quantity*price)+" سکه";}
 cupUI();qtyUI();
+canvas.addEventListener("pointerdown",e=>{if(busy)return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(y<615)return;const i=Math.max(0,Math.min(4,Math.floor(x/100)));if(i===2&&(x<216||x>284))return;selected=i;cupUI();$("status").textContent="لیوان "+fa(i+1)+" انتخاب شد. تعداد توپ را تعیین کن و بخر.";});
 async function loadAccount(){const {data:{session}}=await sb.auth.getSession();if(!session){$("status").textContent="برای خرید توپ ابتدا وارد حساب Arena Play شو.";return;}user=session.user;const {data,error}=await sb.from("game_profiles").select("coins,username").eq("id",user.id).maybeSingle();if(error||!data){$("status").textContent="دریافت موجودی ناموفق بود.";return;}coins=Number(data.coins)||0;$("balance").textContent="موجودی: "+fa(coins)+" سکه";$("status").textContent="لیوان هدف را انتخاب کن، سپس توپ بخر."; $("buy").disabled=false;}
 async function buyAndPlay(){if(busy||!user)return;busy=true;lockCups(true);$("buy").disabled=true;$("status").textContent="در حال ثبت خرید و آماده‌سازی توپ‌ها...";try{const {data,error}=await sb.rpc("game_baran_play",{p_cup:selected,p_ball_count:quantity,p_price:price});if(error)throw error;coins=Number(data.balance);$("balance").textContent="موجودی: "+fa(coins)+" سکه";totalWins=Number(data.wins)||0;$("status").textContent="خرید "+fa(quantity)+" توپ انجام شد. "+fa(totalWins)+" توپ برنده؛ جایزه "+fa(data.payout)+" سکه.";queue=(data.targets||[]).map((cup,i)=>({cup,color:colors[i%colors.length]}));launchNext();}catch(e){$("status").textContent=e.message==="insufficient_coins"?"سکه کافی نداری.":("خطا: "+e.message);busy=false;lockCups(false);$("buy").disabled=false;}}
 function launchNext(){if(!queue.length){busy=false;lockCups(false);$("buy").disabled=false;$("status").textContent+=" | پایان بازی. لیوان دیگری انتخاب کن.";return;}let item=queue.shift();balls.push({x:W/2+(Math.random()-.5)*35,y:35,vx:(Math.random()-.5)*.8,vy:0,color:item.color,target:item.cup});}
