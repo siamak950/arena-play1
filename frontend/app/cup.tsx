@@ -4,10 +4,6 @@ import {useRouter} from "expo-router";
 import {supabase} from "../src/lib/supabase";
 import PhysicsDropBoard from "../src/components/PhysicsDropBoard";
 const BETS=[5,10,25,50,100];
-const ROWS=8;
-function Ball(){return <View style={s.ball}><View style={s.ballDark}/><View style={s.ballStripe}/><View style={s.ballGlint}/><View style={s.ballCore}/></View>}
-function Peg({spring=false}:{spring?:boolean}){return <View style={[s.peg,spring&&s.springPeg]}><View style={s.pegFace}/><View style={s.pegGlint}/></View>}
-function Cup({selected,won}:{selected:boolean;won:boolean}){return <View style={[s.cup,selected&&s.cupSelected,won&&s.cupWon]}><View style={s.cupMouth}/><View style={s.cupInside}/><View style={s.cupBodyShine}/><View style={s.cupFoot}/></View>}
 export default function CupGame(){
  const router=useRouter();
  const [chosen,setChosen]=useState<number|null>(null),[target,setTarget]=useState<number|null>(null);
@@ -15,7 +11,6 @@ export default function CupGame(){
  const [phase,setPhase]=useState<"ready"|"dropping"|"result">("ready");
  const [message,setMessage]=useState("یک لیوان را انتخاب کن، مبلغ شرط را مشخص کن و شروع بزن.");
  const [busy,setBusy]=useState(false);
- const [boardWidth,setBoardWidth]=useState(300);
  useEffect(()=>{let live=true;(async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user)return;const {data}=await supabase.from("game_profiles").select("coins").eq("id",user.id).maybeSingle();if(live&&data)setCoins(Number(data.coins)||0);})();return()=>{live=false;};},[]);
  const start=async()=>{
   if(chosen===null){Alert.alert("انتخاب لیوان","اول یکی از پنج لیوان را انتخاب کن.");return;}
