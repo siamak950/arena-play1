@@ -31,6 +31,7 @@ export default function AuthScreen(){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
  const [ready,setReady]=useState(false);
+ const [standalone,setStandalone]=useState(false);
 
  useEffect(()=>{
   let alive=true;
@@ -100,8 +101,12 @@ export default function AuthScreen(){
     // the object while initData is still empty. Re-run the full reader once,
     // then always leave the infinite-spinner state with a useful diagnostic.
     if(alive&&!load()){
-     const sdk=!!window.Telegram?.WebApp;
-     setError("این آدرس به‌تنهایی ورود انجام نمی‌دهد؛ بازی باید از داخل تلگرام باز شود. به گفت‌وگوی ربات Arena Play برگرد و دکمه «ورود به بازی» یا «Open» را بزن. "+(sdk?"تلگرام باز شده، اما اطلاعات امن ورود به صفحه نرسیده است.":"مرورگر معمولی اطلاعات امن تلگرام را ندارد."));
+     // Normal browsers do not receive Telegram initData. Enable the secure
+     // username/password web flow instead of leaving the page on a spinner.
+     setStandalone(true);
+     setReady(true);
+     setError("");
+     if(timer)window.clearInterval(timer);
     }
    },15000);
   }
@@ -110,15 +115,20 @@ export default function AuthScreen(){
 
  const submit=async()=>{
   setError("");
-  if(!initData){setError("اطلاعات امن تلگرام دریافت نشد. بازی را از دکمه داخل ربات باز کن.");return;}
+  if(!initData&&!standalone){setError("اطلاعات ورود آماده نیست. دوباره تلاش کن.");return;}
+  if(standalone&&!/^[a-z][a-z0-9_]{4,31}$/i.test(loginUsername.trim().replace(/^@/,""))){setError("نام کاربری باید ۵ تا ۳۲ کاراکتر انگلیسی باشد.");return;}
   if(password.length<8){setError("رمز عبور باید حداقل ۸ کاراکتر باشد.");return;}
   
   setBusy(true);
   try{
-   const response=await fetch(SUPABASE_URL.replace(/\/$/,"")+"/functions/v1/telegram-auth",{
+   const endpoint=standalone?"username-auth":"telegram-auth";
+   const payload=standalone
+    ?{action:mode,username:loginUsername.trim().replace(/^@/,"").toLowerCase(),password}
+    :{action:mode,initData,password,loginUsername:loginUsername.trim().toLowerCase()};
+   const response=await fetch(SUPABASE_URL.replace(/\/$/,"")+"/functions/v1/"+endpoint,{
     method:"POST",
     headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
-    body:JSON.stringify({action:mode,initData,password,loginUsername:loginUsername.trim().toLowerCase()})
+    body:JSON.stringify(payload)
    });
    const result=await response.json();
    if(!response.ok)throw new Error(result.error||"ورود انجام نشد.");
@@ -149,20 +159,20 @@ export default function AuthScreen(){
  return <View style={s.page}>
   <Text style={s.brand}>ARENA PLAY</Text>
   <Text style={s.title}>ورود امن با تلگرام</Text>
-  <Text style={s.note}>{ready?("سلام "+(telegramName||"بازیکن")+"!"):error?"اتصال تلگرام برقرار نشد":"در حال اتصال به تلگرام..."}</Text>
+  <Text style={s.note}>{standalone?"نسخه وب مستقل • ورود با نام کاربری و رمز عبور":ready?("سلام "+(telegramName||"بازیکن")+"!"):"در حال دریافت اطلاعات تلگرام..."}</Text>
   {!ready&&!error&&<ActivityIndicator color="#e5bd63" />}
   {!ready&&!!error&&<Pressable onPress={()=>window.location.reload()} style={s.retry}><Text style={s.tabText}>تلاش دوباره</Text></Pressable>}
   <View style={s.tabs}>
    <Pressable onPress={()=>{setMode("register");setError("");}} style={[s.tab,mode==="register"&&s.active]}><Text style={s.tabText}>ثبت‌نام</Text></Pressable>
    <Pressable onPress={()=>{setMode("login");setError("");}} style={[s.tab,mode==="login"&&s.active]}><Text style={s.tabText}>ورود</Text></Pressable>
   </View>
-  {mode==="login"&&<TextInput value={loginUsername} onChangeText={setLoginUsername} autoCapitalize="none" placeholder="نام کاربری حساب (اختیاری)" placeholderTextColor="#849187" style={s.input}/>}
+  {(mode==="login"||standalone)&&<TextInput value={loginUsername} onChangeText={setLoginUsername} autoCapitalize="none" placeholder={standalone?"نام کاربری":"نام کاربری حساب (اختیاری)"} placeholderTextColor="#849187" style={s.input}/>}
   <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="رمز عبور (حداقل ۸ کاراکتر)" placeholderTextColor="#849187" style={s.input}/>
   <Pressable disabled={busy||!ready} onPress={submit} style={[s.button,(busy||!ready)&&s.disabled]}>
    <Text style={s.buttonText}>{busy?"در حال بررسی...":mode==="register"?"ساخت حساب و ورود":"ورود به بازی"}</Text>
   </Pressable>
   {!!error&&<Text style={s.error}>{error}</Text>}
-  <Text style={s.footer}>شناسه تلگرام فقط پس از اعتبارسنجی امضای رسمی تلگرام پذیرفته می‌شود.</Text>
+  <Text style={s.footer}>{standalone?"در نسخه وب، ورود با نام کاربری و رمز عبور انجام می‌شود. حساب‌های تلگرامی با همان نام کاربری قابل ورود هستند.":"شناسه تلگرام فقط پس از اعتبارسنجی امضای رسمی تلگرام پذیرفته می‌شود."}</Text>
  </View>;
 }
 const s=StyleSheet.create({
