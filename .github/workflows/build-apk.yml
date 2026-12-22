@@ -1,14 +1,10 @@
 name: Build Arena Play APK
-# Internal preview APK build for direct Android installation
-
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - ".github/workflows/build-apk.yml"
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,23 +18,26 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
       - name: Install dependencies
-        run: npm install
-      - name: Build signed Android APK with EAS
+        run: npm ci
+      - name: Generate native Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Build installable debug APK
         run: |
-          BUILD_JSON=$(npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait --json)
-          BUILD_ID=$(printf '%s' "$BUILD_JSON" | jq -r 'if type == "array" then .[0].id else .id end')
-          test -n "$BUILD_ID" && test "$BUILD_ID" != "null"
-          npx --yes eas-cli@latest build:download --build-id "$BUILD_ID" --non-interactive
-          APK_FILE=$(find . -maxdepth 1 -type f -name '*.apk' -print -quit)
-          test -n "$APK_FILE"
-          mv "$APK_FILE" ./arena-play.apk
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Arena-Play-APK
-          path: frontend/arena-play.apk
+          name: Arena-Play-Android-APK
+          path: frontend/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
