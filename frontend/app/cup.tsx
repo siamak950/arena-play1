@@ -1,84 +1,94 @@
-import {useRef,useState} from "react";
-import {Alert,Animated,Easing,Pressable,StyleSheet,Text,View} from "react-native";
+import {useEffect,useRef,useState} from "react";
+import {Alert,Animated,Easing,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {useRouter} from "expo-router";
-
+import {supabase} from "../src/lib/supabase";
+const bets=[5,10,25,50,100];
+function Ball(){return <View style={s.ball}><View style={s.ballShade}/><View style={s.ballShine}/><View style={s.ballCore}/></View>}
+function CupShape({active,win}:{active:boolean;win:boolean}){return <View style={[s.cupBody,active&&s.cupActive,win&&s.cupWin]}><View style={s.cupLip}/><View style={s.cupInside}/><View style={s.cupReflection}/><View style={s.cupBase}/></View>}
 export default function Cup(){
- const router=useRouter();
- const [chosen,setChosen]=useState<number|null>(null);
- const [target,setTarget]=useState<number|null>(null);
- const [phase,setPhase]=useState<"ready"|"dropping"|"result">("ready");
- const [message,setMessage]=useState("اول یکی از سه لیوان را انتخاب کن.");
- const pos=useRef(new Animated.ValueXY({x:0,y:-14})).current;
+ const router=useRouter();const [chosen,setChosen]=useState<number|null>(null);const [target,setTarget]=useState<number|null>(null);
+ const [bet,setBet]=useState(10);const [coins,setCoins]=useState(0);const [phase,setPhase]=useState<"ready"|"dropping"|"result">("ready");
+ const [message,setMessage]=useState("یک لیوان را انتخاب کن، مبلغ بازی را تعیین کن و شروع بزن.");
+ const pos=useRef(new Animated.ValueXY({x:0,y:-10})).current;
+ useEffect(()=>{supabase.auth.getUser().then(async({data})=>{if(data.user){const {data:p}=await supabase.from("game_profiles").select("coins").eq("id",data.user.id).maybeSingle();if(p)setCoins(Number(p.coins)||0);}});},[]);
  const run=async()=>{
-  if(chosen===null){Alert.alert("انتخاب لیوان","اول لیوان شانسی خودت را انتخاب کن.");return;}
-  const result=Math.floor(Math.random()*3);setTarget(result);setPhase("dropping");setMessage("توپ از بالای صفحه وارد مسیر شده...");
-  pos.setValue({x:0,y:-14});
+  if(chosen===null){Alert.alert("انتخاب لیوان","اول یکی از پنج لیوان را انتخاب کن.");return;}
+  if(phase==="dropping")return;
+  setPhase("dropping");setTarget(null);setMessage("توپ وارد مسیر شده...");
+  const {data,error}=await supabase.rpc("game_solo_cup_play",{p_bet:bet,p_cup:chosen});
+  if(error){setPhase("ready");setMessage("شرط ثبت نشد.");Alert.alert("خطا",error.message==="insufficient_coins"?"سکه کافی نداری.":error.message);return;}
+  const result=Number(data.target);setCoins(Number(data.balance)||0);
+  pos.setValue({x:0,y:-12});
   const wait=(a:Animated.CompositeAnimation)=>new Promise<void>(resolve=>a.start(()=>resolve()));
-  const finalX=(result-1)*88;
-  for(let row=0;row<7;row++){
-   const p=(row+1)/7;const drift=Math.sin((row+1)*1.6)*23*(1-p);
-   const x=finalX*p+drift;const y=20+(row+1)*34;
+  const finalX=(result-2)*62;
+  for(let row=0;row<8;row++){
+   const p=(row+1)/8;const drift=Math.sin((row+1)*1.5)*22*(1-p);
+   const x=finalX*p+drift;const y=12+(row+1)*29;
    await wait(Animated.parallel([
-    Animated.timing(pos.x,{toValue:x,duration:260,easing:Easing.out(Easing.cubic),useNativeDriver:false}),
-    Animated.timing(pos.y,{toValue:y,duration:260,easing:Easing.inOut(Easing.quad),useNativeDriver:false})
-   ]));
-   if([1,3,5].includes(row))await wait(Animated.sequence([
-    Animated.timing(pos.y,{toValue:y+8,duration:90,useNativeDriver:false}),
-    Animated.spring(pos.y,{toValue:y,speed:20,bounciness:14,useNativeDriver:false})
+    Animated.timing(pos.x,{toValue:x,duration:210,easing:Easing.out(Easing.cubic),useNativeDriver:false}),
+    Animated.timing(pos.y,{toValue:y,duration:210,easing:Easing.inOut(Easing.quad),useNativeDriver:false})
    ]));
   }
-  await wait(Animated.spring(pos,{toValue:{x:finalX,y:254},speed:14,bounciness:8,useNativeDriver:false}));
-  setPhase("result");setMessage(result===chosen?"توپ داخل لیوان انتخابی تو افتاد! برنده شدی 🏆":"توپ به لیوان دیگری افتاد. یک دور دیگر امتحان کن.");
+  await wait(Animated.spring(pos,{toValue:{x:finalX,y:242},speed:13,bounciness:7,useNativeDriver:false}));
+  setTarget(result);setPhase("result");setMessage(data.won?"درست حدس زدی! جایزه ۴ برابر شرط به حسابت واریز شد 🏆":"توپ زیر لیوان دیگری افتاد. این دور را باختی.");
  };
- return <View style={s.page}>
+ const reset=()=>{setChosen(null);setTarget(null);setPhase("ready");pos.setValue({x:0,y:-12});setMessage("لیوان بعدی را انتخاب کن.");};
+ return <ScrollView contentContainerStyle={s.page}>
   <Pressable onPress={()=>router.back()}><Text style={s.back}>‹ بازگشت</Text></Pressable>
-  <Text style={s.brand}>توپ و لیوان سه‌بعدی</Text>
-  <Text style={s.hint}>لیوانت را انتخاب کن و سقوط توپ را از میان میله‌های فلزی و فنری تماشا کن.</Text>
+  <Text style={s.brand}>ARENA • توپ و لیوان</Text>
+  <View style={s.wallet}><Text style={s.walletLabel}>موجودی سکه</Text><Text style={s.walletValue}>✦ {coins.toLocaleString("fa-IR")}</Text></View>
+  <View style={s.panel}>
+   <Text style={s.label}>مبلغ شرط</Text><View style={s.betRow}>{bets.map(v=><Pressable key={v} onPress={()=>setBet(v)} style={[s.betChip,bet===v&&s.betSelected]}><Text style={[s.betText,bet===v&&s.betTextOn]}>{v}</Text></Pressable>)}</View>
+   <Text style={s.multiplier}>در صورت برد: ۴ برابر مبلغ شرط</Text>
+  </View>
   <View style={s.stage}>
-   <View style={s.topline}><Text style={s.stageTitle}>ARENA DROP</Text><Text style={s.stageTag}>3D • SPRING BOARD</Text></View>
+   <View style={s.stageHeader}><Text style={s.stageTitle}>میز بازی</Text><Text style={s.stageCaption}>۵ جایگاه • یک توپ • یک انتخاب</Text></View>
    <View style={s.board}>
-    {Array.from({length:7},(_,row)=><View key={row} style={s.pegRow}>
-     {Array.from({length:row%2?5:6},(_,col)=>{
-      const spring=(row*2+col)%4===0;
-      return <View key={col} style={[s.peg,spring?s.springPeg:s.metalPeg]}>{spring?<View style={s.coil}><View style={s.coilBand}/><View style={s.coilBand}/><View style={s.coilBand}/></View>:<><View style={s.pegCore}/><View style={s.pegShine}/></>}</View>;
-     })}
-    </View>)}
-    <Animated.View style={[s.ball,{transform:[{translateX:pos.x},{translateY:pos.y}]}]}><Text style={s.football}>⚽</Text></Animated.View>
+    {Array.from({length:7},(_,row)=><View key={row} style={s.pegRow}>{Array.from({length:row%2?6:7},(_,col)=><View key={col} style={s.peg}><View style={s.pegGlint}/></View>)}</View>)}
+    <Animated.View style={[s.movingBall,{transform:[{translateX:pos.x},{translateY:pos.y}]}]}><Ball/></Animated.View>
    </View>
-   <View style={s.cups}>{[0,1,2].map(i=><Pressable key={i} disabled={phase==="dropping"} onPress={()=>{setChosen(i);setPhase("ready");setTarget(null);setMessage("لیوان انتخاب شد. آماده سقوط توپ هستی؟");pos.setValue({x:0,y:-14});}} style={[s.cup,chosen===i&&s.chosen,target===i&&phase==="result"&&s.winner]}><View style={s.rim}/><Text style={s.cupEmoji}>{target===i&&phase==="result"?"🔴":"🥤"}</Text><Text style={s.cupLabel}>لیوان {i+1}</Text></Pressable>)}</View>
-   <View style={s.legend}><Text style={s.metalLegend}>● میله فلزی</Text><Text style={s.springLegend}>◉ ضربه‌گیر فنری</Text></View>
+   <View style={s.cups}>{Array.from({length:5},(_,i)=><Pressable key={i} disabled={phase==="dropping"} onPress={()=>{setChosen(i);setTarget(null);setPhase("ready");pos.setValue({x:0,y:-12});setMessage("انتخابت ثبت شد. دکمه شروع را بزن.");}} style={s.cupSlot}>
+    <CupShape active={chosen===i} win={phase==="result"&&target===i}/>
+    <Text style={[s.cupNo,chosen===i&&s.cupNoActive]}>{i+1}</Text>
+   </Pressable>)}</View>
   </View>
   <Text style={s.status}>{message}</Text>
-  <Pressable disabled={phase==="dropping"} onPress={()=>void run()} style={[s.button,phase==="dropping"&&s.disabled]}><Text style={s.buttonText}>{phase==="dropping"?"توپ در حال سقوط...":phase==="result"?"دور بعدی":"شروع سقوط توپ"}</Text></Pressable>
-  <Text style={s.note}>حالت تمرینی محلی، بدون شرط و سکه واقعی. شرط‌بندی سکه‌ای در اتاق آنلاین انجام می‌شود.</Text>
- </View>;
+  {phase==="result"?<Pressable onPress={reset} style={s.start}><Text style={s.startText}>بازی دوباره</Text></Pressable>:<Pressable disabled={phase==="dropping"} onPress={()=>void run()} style={[s.start,phase==="dropping"&&s.disabled]}><Text style={s.startText}>{phase==="dropping"?"توپ در حال حرکت است...":"▶  شروع بازی"}</Text></Pressable>}
+  <Text style={s.note}>فقط سکه داخلی Arena Play استفاده می‌شود و ارزش نقدی ندارد.</Text>
+ </ScrollView>;
 }
 const s=StyleSheet.create({
- page:{flex:1,backgroundColor:"#080e1b",padding:18,paddingTop:52,gap:14},
- back:{color:"#f3cf7a",fontSize:15},brand:{color:"#f3cf7a",fontSize:26,fontWeight:"900",textAlign:"center",marginTop:8},
- hint:{color:"#b8c6dc",textAlign:"center",lineHeight:23,fontSize:13},
- stage:{backgroundColor:"#101a2b",borderRadius:22,borderWidth:1,borderColor:"#536b91",padding:12,overflow:"hidden",shadowColor:"#8fb7ec",shadowOpacity:.22,shadowRadius:14,elevation:9},
- topline:{flexDirection:"row",justifyContent:"space-between",alignItems:"center"},stageTitle:{color:"#f5d894",fontWeight:"900",fontSize:14},stageTag:{color:"#83b7e9",fontSize:10},
- board:{height:260,marginTop:8,justifyContent:"space-evenly",paddingHorizontal:10,transform:[{perspective:850},{rotateX:"3deg"}]},
- pegRow:{height:22,flexDirection:"row",justifyContent:"space-around",alignItems:"center"},
- peg:{width:14,height:19,borderRadius:7,alignItems:"center",justifyContent:"center",shadowColor:"#d8e9ff",shadowOpacity:.65,shadowRadius:5,elevation:8,overflow:"hidden"},
- metalPeg:{backgroundColor:"#718ba6",borderWidth:1,borderColor:"#e5f2ff",borderBottomWidth:3,borderBottomColor:"#35485d"},
- springPeg:{width:17,height:20,borderRadius:6,backgroundColor:"#a66b2b",borderWidth:1,borderColor:"#ffe0a0",borderBottomWidth:3,borderBottomColor:"#70451f"},
- pegCore:{width:5,height:5,borderRadius:4,backgroundColor:"#f8fbff",borderWidth:1,borderColor:"#8ca7c4"},
- pegShine:{position:"absolute",left:2,top:2,width:2,height:13,borderRadius:2,backgroundColor:"#eff8ff",opacity:.8},
- coil:{height:14,width:11,justifyContent:"space-around",alignItems:"center"},
- coilBand:{height:3,width:11,borderRadius:4,backgroundColor:"#fff0bd",borderWidth:1,borderColor:"#8b5929",transform:[{rotate:"-12deg"}]},
- ball:{position:"absolute",top:-4,left:"50%",marginLeft:-16,width:32,height:32,alignItems:"center",justifyContent:"center",shadowColor:"#fff",shadowOpacity:.85,shadowRadius:10,elevation:15},
- football:{fontSize:29,textShadowColor:"#000",textShadowRadius:5},
- cups:{flexDirection:"row",justifyContent:"space-around",gap:8,marginTop:4},
- cup:{flex:1,minHeight:98,backgroundColor:"#233a57",borderWidth:2,borderColor:"#6683a8",borderBottomWidth:6,borderBottomColor:"#101b2c",borderTopLeftRadius:14,borderTopRightRadius:14,alignItems:"center",justifyContent:"center",padding:8,shadowColor:"#000",shadowOpacity:.35,shadowRadius:6,elevation:6},
- rim:{position:"absolute",top:-3,left:-2,right:-2,height:9,borderRadius:7,backgroundColor:"#9cb9db",borderWidth:1,borderColor:"#e1edff"},
- chosen:{borderColor:"#f5cf7a",backgroundColor:"#39445c"},
- winner:{borderColor:"#ffe0a0",backgroundColor:"#9b6b25"},
- cupEmoji:{fontSize:30},cupLabel:{color:"#e5efff",fontSize:11,fontWeight:"800",marginTop:4},
- legend:{flexDirection:"row",justifyContent:"center",gap:18,marginTop:12},
- metalLegend:{color:"#a8bbd5",fontSize:10},springLegend:{color:"#f2c56e",fontSize:10},
- status:{color:"#f1d58f",fontSize:16,textAlign:"center",minHeight:48,marginTop:2},
- button:{backgroundColor:"#d4aa52",padding:16,borderRadius:14,marginTop:4},buttonText:{color:"#17150e",fontWeight:"900",textAlign:"center",fontSize:16},
- disabled:{opacity:.55},note:{color:"#78879e",fontSize:10,textAlign:"center",marginTop:4,lineHeight:17}
+ page:{flexGrow:1,backgroundColor:"#080e19",padding:16,paddingTop:48,gap:13},
+ back:{color:"#d9bd7a",fontSize:16},brand:{color:"#f3d48b",fontSize:25,fontWeight:"900",textAlign:"center"},
+ wallet:{backgroundColor:"#17243a",borderWidth:1,borderColor:"#536b91",borderRadius:15,padding:12,flexDirection:"row",justifyContent:"space-between",alignItems:"center"},
+ walletLabel:{color:"#b9c9df",fontSize:13},walletValue:{color:"#f8d77d",fontWeight:"900",fontSize:18},
+ panel:{backgroundColor:"#111d30",borderRadius:15,borderWidth:1,borderColor:"#304765",padding:13,gap:10},
+ label:{color:"#e5edf8",fontWeight:"800",textAlign:"center"},betRow:{flexDirection:"row",justifyContent:"space-between",gap:6},
+ betChip:{flex:1,paddingVertical:11,borderRadius:10,backgroundColor:"#243750",alignItems:"center",borderWidth:1,borderColor:"#3d5878"},
+ betSelected:{backgroundColor:"#d0a64f",borderColor:"#ffe4a0"},betText:{color:"#dce8f8",fontWeight:"800"},betTextOn:{color:"#171b23"},
+ multiplier:{color:"#f0cb75",textAlign:"center",fontSize:12},
+ stage:{backgroundColor:"#101b2c",borderRadius:22,borderWidth:1,borderColor:"#526987",padding:12,overflow:"hidden"},
+ stageHeader:{flexDirection:"row",justifyContent:"space-between",alignItems:"center"},stageTitle:{color:"#f4d58c",fontWeight:"900",fontSize:16},stageCaption:{color:"#9db2ce",fontSize:10},
+ board:{height:250,marginTop:8,justifyContent:"space-evenly",paddingHorizontal:6},
+ pegRow:{height:20,flexDirection:"row",justifyContent:"space-around",alignItems:"center"},
+ peg:{width:11,height:16,borderRadius:6,backgroundColor:"#91a9c5",borderWidth:1,borderColor:"#eaf4ff",borderBottomWidth:3,borderBottomColor:"#35485d",shadowColor:"#d8e9ff",shadowOpacity:.55,shadowRadius:4,elevation:5,alignItems:"center"},
+ pegGlint:{width:2,height:9,backgroundColor:"#fff",opacity:.8,marginTop:2,borderRadius:2},
+ movingBall:{position:"absolute",top:0,left:"50%",marginLeft:-12},
+ ball:{width:25,height:25,borderRadius:13,backgroundColor:"#e43d50",borderWidth:2,borderColor:"#ffb2b5",shadowColor:"#ff5365",shadowOpacity:.8,shadowRadius:9,elevation:12,alignItems:"center",justifyContent:"center",overflow:"hidden"},
+ ballShade:{position:"absolute",width:19,height:19,borderRadius:10,backgroundColor:"#a50f2a",right:1,bottom:1},
+ ballShine:{position:"absolute",width:8,height:5,borderRadius:5,backgroundColor:"#fff",top:3,left:4,opacity:.9},
+ ballCore:{width:8,height:8,borderRadius:5,backgroundColor:"#ff6876",opacity:.7},
+ cups:{flexDirection:"row",justifyContent:"space-between",gap:5,marginTop:2},
+ cupSlot:{flex:1,alignItems:"center",gap:7,paddingVertical:4},
+ cupBody:{width:"100%",height:66,backgroundColor:"#a9b8c8",borderBottomLeftRadius:15,borderBottomRightRadius:15,borderTopLeftRadius:7,borderTopRightRadius:7,borderWidth:1,borderColor:"#e8f0fa",alignItems:"center",justifyContent:"center",overflow:"hidden",transform:[{perspective:400},{rotateX:"-3deg"}]},
+ cupLip:{position:"absolute",top:0,left:-2,right:-2,height:10,borderRadius:8,backgroundColor:"#e8f2ff",borderWidth:1,borderColor:"#fff"},
+ cupInside:{position:"absolute",top:4,width:"78%",height:9,borderRadius:8,backgroundColor:"#253449"},
+ cupReflection:{position:"absolute",left:7,top:15,width:5,height:39,borderRadius:5,backgroundColor:"#fff",opacity:.45},
+ cupBase:{position:"absolute",bottom:0,left:3,right:3,height:6,backgroundColor:"#61758e",borderBottomLeftRadius:12,borderBottomRightRadius:12},
+ cupActive:{borderColor:"#ffdc82",borderWidth:2,backgroundColor:"#c5a15e"},
+ cupWin:{backgroundColor:"#4fae83",borderColor:"#b6ffda"},
+ cupNo:{color:"#aebed2",fontWeight:"900",fontSize:12},cupNoActive:{color:"#ffe19a"},
+ status:{color:"#f4d58c",fontSize:14,textAlign:"center",minHeight:42,lineHeight:22},
+ start:{backgroundColor:"#d7ad56",padding:17,borderRadius:14,alignItems:"center",borderWidth:1,borderColor:"#ffe2a0"},startText:{color:"#171923",fontSize:17,fontWeight:"900"},
+ disabled:{opacity:.55},note:{color:"#7e91aa",fontSize:10,textAlign:"center",lineHeight:16}
 });
