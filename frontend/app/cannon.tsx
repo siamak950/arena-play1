@@ -9,6 +9,10 @@ const BRIDGE=`
 (function(){
  if(window.__cannonBridgeStarted)return;window.__cannonBridgeStarted=true;
  const say=m=>{const e=document.getElementById("tip");if(e)e.textContent=m;};
+ const button=document.getElementById("go"),canvas=document.getElementById("c");
+ if(button)button.disabled=true;if(canvas)canvas.style.pointerEvents="none";
+ const keyBlock=e=>{if(!window.__cannonWalletReady){e.stopImmediatePropagation();e.preventDefault();}};
+ window.addEventListener("keydown",keyBlock,true);
  const load=()=>new Promise((resolve,reject)=>{
   if(window.supabase?.createClient)return resolve();
   const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
@@ -21,6 +25,8 @@ const BRIDGE=`
   const {data:profile,error}=await sb.from("game_profiles").select("coins,status").eq("id",session.user.id).single();
   if(error||!profile||profile.status!=="active"){say("دریافت کیف پول ناموفق بود؛ دوباره وارد حساب شو.");return;}
   window.__cannonBalance=Number(profile.coins||0);
+  window.__cannonWalletReady=true;if(button)button.disabled=false;if(canvas)canvas.style.pointerEvents="auto";
+  window.removeEventListener("keydown",keyBlock,true);
   eval("wallet=window.__cannonBalance");
   let observed=window.__cannonBalance,pending=0,busy=false;
   const originalReset=reset;
