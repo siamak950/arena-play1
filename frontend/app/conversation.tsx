@@ -12,7 +12,7 @@ export default function Conversation(){
  const title=String(params.title|| (username?"@"+username:"گفتگو"));
  const [me,setMe]=useState("");const [messages,setMessages]=useState<any[]>([]);
  const [draft,setDraft]=useState("");const [busy,setBusy]=useState(false);const [loading,setLoading]=useState(true);
- const [peer,setPeer]=useState<any>(null);const scroll=useRef<ScrollView>(null);
+ const [peer,setPeer]=useState<any>(null);const [channelName,setChannelName]=useState("player");const scroll=useRef<ScrollView>(null);
  const rpc=async(name:string,args:any={})=>{const {data,error}=await supabase.rpc(name,args);if(error)throw error;return data;};
  const refresh=useCallback(async()=>{
   if(kind==="private"&&!username)return;
