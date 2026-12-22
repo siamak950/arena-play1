@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from "react";
 import {Pressable,StyleSheet,Text,View} from "react-native";
 type Pt={x:number;y:number};
+type Peg=Pt&{kind:"normal"|"soft"|"strong";phase:number};
 type Props={cupCount:5|10;targetCup:number|null;roundNo:number;onDone:()=>void;animate?:boolean;selectedCup?:number|null;onSelectCup?:(n:number)=>void;selectable?:boolean};
 const W=500,H=700,R=11,PR=7,C=["#ff5268","#ffc247","#3dd6b0","#a78bfa","#4da8ff"];
 const fa=(n:number)=>n.toLocaleString("fa-IR");
@@ -18,8 +19,9 @@ function sound(kind:"metal"|"glass"){
  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.3);
  }catch{}
 }
-const pegs:Pt[]=[];
-for(let row=0;row<11;row++){const n=row+3,gap=42;for(let i=0;i<n;i++)pegs.push({x:W/2+(i-(n-1)/2)*gap,y:92+row*42});}
+const pegs:Peg[]=[];let pegIndex=0;
+for(let row=0;row<11;row++){const n=row+3,gap=42;for(let i=0;i<n;i++){const kind=pegIndex%17===0?"strong":pegIndex%6===0?"soft":"normal";pegs.push({x:W/2+(i-(n-1)/2)*gap,y:92+row*42,kind,phase:pegIndex*1.73});pegIndex++;}}
+function pegPosition(p:Peg,t:number):Pt{return{x:p.x+(p.kind==="normal"?0:Math.sin(t*.075+p.phase)*(p.kind==="strong"?17:10)),y:p.y+(p.kind==="normal"?0:Math.sin(t*.045+p.phase)*3)};}
 function makePath(target:number,count:number){
  const cw=W/count,aim=(target+.5)*cw;
  for(let attempt=0;attempt<220;attempt++){
@@ -30,9 +32,9 @@ function makePath(target:number,count:number){
    if(x<R){x=R;vx=Math.abs(vx)*.75;}
    if(x>W-R){x=W-R;vx=-Math.abs(vx)*.75;}
    for(const p of pegs){
-    const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy),m=R+PR;
-    if(d<m&&d>0){const nx=dx/d,ny=dy/d,v=vx*nx+vy*ny;x=p.x+nx*m;y=p.y+ny*m;
-     if(v<0){vx-=1.65*v*nx;vy-=1.65*v*ny;vx+=(Math.random()-.5)*.8;hits++;}
+    const q=pegPosition(p,t);const dx=x-q.x,dy=y-q.y,d=Math.hypot(dx,dy),m=R+PR;
+    if(d<m&&d>0){const nx=dx/d,ny=dy/d,v=vx*nx+vy*ny;x=q.x+nx*m;y=q.y+ny*m;
+     if(v<0){const power=p.kind==="strong"?2.45:p.kind==="soft"?1.95:1.65;vx-=power*v*nx;vy-=power*v*ny;if(p.kind!=="normal")vx+=(Math.random()-.5)*(p.kind==="strong"?2.2:1.1);hits++;}
     }
    }
    if(y>525){vx+=Math.max(-.13,Math.min(.13,(aim-x)*.0011));}
@@ -46,7 +48,7 @@ function makePath(target:number,count:number){
  for(let t=0;t<1500;t++){
   vy=Math.min(vy+.16,5.2);x+=vx/5;y+=vy/5;
   if(x<R){x=R;vx=Math.abs(vx)*.75;}if(x>W-R){x=W-R;vx=-Math.abs(vx)*.75;}
-  for(const p of pegs){const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy),m=R+PR;if(d<m&&d>0){const nx=dx/d,ny=dy/d,v=vx*nx+vy*ny;x=p.x+nx*m;y=p.y+ny*m;if(v<0){vx-=1.65*v*nx;vy-=1.65*v*ny;}}}
+  for(const p of pegs){const q=pegPosition(p,t),dx=x-q.x,dy=y-q.y,d=Math.hypot(dx,dy),m=R+PR;if(d<m&&d>0){const nx=dx/d,ny=dy/d,v=vx*nx+vy*ny;x=q.x+nx*m;y=q.y+ny*m;if(v<0){const power=p.kind==="strong"?2.45:p.kind==="soft"?1.95:1.65;vx-=power*v*nx;vy-=power*v*ny;}}}
   if(y>525)vx+=(Math.max(-.13,Math.min(.13,(aim-x)*.0011)));
   if(t%2===0)pts.push({x,y});
   if(y>610){pts.push({x:aim,y:612},{x:aim,y:620});break;}
@@ -54,7 +56,7 @@ function makePath(target:number,count:number){
  return pts;
 }
 export default function PhysicsDropBoard({cupCount,targetCup,roundNo,onDone,animate=true,selectedCup=null,onSelectCup,selectable=false}:Props){
- const [size,setSize]=useState({width:0,height:0}),[pos,setPos]=useState<Pt|null>(null),[color,setColor]=useState(C[0]),[done,setDone]=useState(false);
+ const [size,setSize]=useState({width:0,height:0}),[pos,setPos]=useState<Pt|null>(null),[color,setColor]=useState(C[0]),[done,setDone]=useState(false),[tick,setTick]=useState(0);
  const timer=useRef<any>(null),callback=useRef(onDone);callback.current=onDone;
  useEffect(()=>{
   const {width,height}=size;if(width<100||height<150||targetCup===null||targetCup<0||targetCup>=cupCount)return;
@@ -65,8 +67,8 @@ export default function PhysicsDropBoard({cupCount,targetCup,roundNo,onDone,anim
   if(!animate){const p=path[path.length-1];setPos({x:p.x*sx,y:p.y*sy});setDone(true);callback.current();return;}
   timer.current=setInterval(()=>{
    if(cancelled)return;
-   i=Math.min(i+1,path.length-1);const p=path[i];
-   const near=pegs.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<R+PR+2);
+   i=Math.min(i+1,path.length-1);const p=path[i];setTick(i);
+   const near=pegs.some(q=>{const z=pegPosition(q,i);return Math.hypot(p.x-z.x,p.y-z.y)<R+PR+2;});
    if(near&&i-lastSound>3){sound("metal");lastSound=i;}
    setPos({x:p.x*sx,y:p.y*sy});
    if(i>=path.length-1){clearInterval(timer.current);sound("glass");setDone(true);callback.current();}
@@ -78,10 +80,10 @@ export default function PhysicsDropBoard({cupCount,targetCup,roundNo,onDone,anim
   <View style={s.header}><Text style={s.heading}>⚽ فوتبال کهکشانی</Text><Text style={s.sub}>سقوط توپ میان میله‌های فلزی</Text></View>
   <View style={s.board} onLayout={e=>setSize({width:e.nativeEvent.layout.width,height:e.nativeEvent.layout.height})}>
    <View pointerEvents="none" style={s.glow}/>
-   {pegs.map((p,i)=><View key={i} style={[s.peg,{left:p.x*sx-PR*sx,top:p.y*sy-PR*sy,width:2*PR*sx,height:2*PR*sy,borderRadius:PR*sx}]}/>)}
+   {pegs.map((p,i)=>{const q=pegPosition(p,tick);return <View key={i} style={[s.peg,{left:q.x*sx-PR*sx,top:q.y*sy-PR*sy,width:2*PR*sx,height:2*PR*sy,borderRadius:PR*sx,backgroundColor:p.kind==="strong"?"#ef4444":p.kind==="soft"?"#22c55e":"#d8e6f5",borderColor:p.kind==="strong"?"#fecaca":p.kind==="soft"?"#bbf7d0":"#fff"}]}/>;})}
    {pos&&<View style={[s.ball,{left:pos.x-R*sx,top:pos.y-R*sy,width:2*R*sx,height:2*R*sy,borderRadius:R*sx,backgroundColor:color}]}><Text style={s.ballMark}>⚽</Text></View>}
-   {Array.from({length:cupCount},(_,i)=><Pressable key={i} disabled={!selectable} onPress={()=>onSelectCup?.(i)} style={[s.cup,{left:i*cw+3*sx,width:cw-6*sx,bottom:3*sy,height:82*sy},selectedCup===i&&s.selected,done&&targetCup===i&&s.winner]}>
-    <View style={s.rim}/><Text style={s.cupText}>{fa(i+1)}</Text>{done&&targetCup===i&&<Text style={s.goal}>★</Text>}
+   {Array.from({length:cupCount},(_,i)=><Pressable key={i} disabled={!selectable} onPress={()=>onSelectCup?.(i)} style={[s.cup,{left:i*cw+(i===Math.floor(cupCount/2)?cw*.16:3*sx),width:i===Math.floor(cupCount/2)?cw*.68:cw-6*sx,bottom:3*sy,height:82*sy},selectedCup===i&&s.selected,done&&targetCup===i&&s.winner]}>
+    <View style={s.rim}/><Text style={s.cupText}>{fa(i+1)}</Text>{i===Math.floor(cupCount/2)&&<Text style={s.double}>۲×</Text>}{done&&targetCup===i&&<Text style={s.goal}>★</Text>}
    </Pressable>)}
   </View>
   <Text style={s.footer}>{done?"توپ وارد لیوان شد":"توپ را تماشا کن؛ برخوردها واقعی‌نما و پیوسته‌اند"}</Text>
@@ -101,5 +103,6 @@ const s=StyleSheet.create({
  selected:{backgroundColor:"#e9bd5c88",borderColor:"#ffe38d",shadowColor:"#ffd447",shadowOpacity:.8},
  winner:{backgroundColor:"#29c98b99",borderColor:"#8affce",shadowColor:"#4dffba",shadowOpacity:1},
  goal:{position:"absolute",top:20,color:"#fff2a6",fontSize:22,fontWeight:"900"},
+ double:{position:"absolute",top:17,color:"#ffe38d",fontSize:10,fontWeight:"900"},
  footer:{color:"#a9bde9",fontSize:9,textAlign:"center",paddingTop:4}
 });
