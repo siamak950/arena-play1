@@ -3,91 +3,78 @@ import {Pressable,StyleSheet,Text,View} from "react-native";
 
 type Point={x:number;y:number};
 type Props={cupCount:5|10;targetCup:number|null;roundNo:number;onDone:()=>void;animate?:boolean;selectedCup?:number|null;onSelectCup?:(n:number)=>void;selectable?:boolean};
-const W=400,H=600,ROWS=9,BALL_R=7,PEG_R=5,FIELD_H=276,STAGE_H=410;
+const W=400,H=600,R=7,P=5;
 const COLORS=["#e4572e","#f3a712","#2a9d8f","#8e5bd9","#e0457b"];
+const fa=(n:number)=>n.toLocaleString("fa-IR");
+type Ball={x:number;y:number;vx:number;vy:number;color:string;done?:boolean};
 
-function simulate(target:number,count:number):{points:Point[];color:string}|null{
- const pegs:{x:number;y:number}[]=[];
- for(let r=0;r<ROWS;r++){const off=r%2?40:20;for(let px=off;px<W;px+=40)pegs.push({x:px,y:90+r*44});}
- for(let attempt=0;attempt<12000;attempt++){
-  let bx=60+Math.random()*280,by=BALL_R,vx=Math.random()-.5,vy=0;
-  const points:Point[]=[{x:bx,y:by}];
-  for(let t=0;t<260;t++){
-   vy+=.06;bx+=vx;by+=vy;
-   if(bx<BALL_R){bx=BALL_R;vx*=-.7;}
-   if(bx>W-BALL_R){bx=W-BALL_R;vx*=-.7;}
-   for(const p of pegs){
-    const dx=bx-p.x,dy=by-p.y,d=Math.hypot(dx,dy),m=BALL_R+PEG_R;
-    if(d<m&&d>0){
-     const nx=dx/d,ny=dy/d,v=vx*nx+vy*ny;
-     bx=p.x+nx*m;by=p.y+ny*m;
-     if(v<0){vx-=1.55*v*nx;vy-=1.55*v*ny;vx+=(Math.random()-.5)*.6;}
+function makePegs(){const a:Point[]=[];for(let r=0;r<9;r++){const off=r%2?40:20;for(let px=off;px<W;px+=40)a.push({x:px,y:90+r*44});}return a;}
+const PEGS=makePegs();
+
+function buildPath(target:number,count:number){
+ const candidates:{points:Point[];hits:number}[]=[];
+ for(let attempt=0;attempt<7000;attempt++){
+  let b:Ball={x:Math.max(R,Math.min(W-R,180+Math.random()*40)),y:R,vx:Math.random()-.5,vy:0,color:COLORS[Math.random()*5|0]};
+  const points:Point[]=[{x:b.x,y:b.y}];let hits=0;
+  for(let t=0;t<900;t++){
+   b.vy+=.06;b.x+=b.vx;b.y+=b.vy;
+   if(b.x<R){b.x=R;b.vx*=-.7;}if(b.x>W-R){b.x=W-R;b.vx*=-.7;}
+   for(const p of PEGS){const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy),m=R+P;
+    if(d<m&&d>0){const nx=dx/d,ny=dy/d,v=b.vx*nx+b.vy*ny;b.x=p.x+nx*m;b.y=p.y+ny*m;
+     if(v<0){b.vx-=1.55*v*nx;b.vy-=1.55*v*ny;b.vx+=(Math.random()-.5)*.6;hits++;}
     }
    }
-   if(by>500){
-    const i=Math.min(count-1,Math.max(0,Math.floor(bx/W*count))),l=i*(W/count)+8+BALL_R,r=(i+1)*(W/count)-8-BALL_R;
-    if(bx<l){bx=l;vx=Math.abs(vx)*.5;}
-    if(bx>r){bx=r;vx=-Math.abs(vx)*.5;}
-   }
-   points.push({x:bx,y:by});
-   if(by>585){
-    const cup=Math.min(count-1,Math.max(0,Math.floor(bx/W*count)));
-    if(cup===target)return {points,color:COLORS[Math.random()*COLORS.length|0]};
-    break;
-   }
+   if(b.y>500){const i=Math.min(count-1,Math.floor(b.x/W*count)),cw=W/count,l=i*cw+8+R,r=(i+1)*cw-8-R;if(b.x<l){b.x=l;b.vx=Math.abs(b.vx)*.5;}if(b.x>r){b.x=r;b.vx=-Math.abs(b.vx)*.5;}}
+   if(t%2===0)points.push({x:b.x,y:b.y});
+   if(b.y>585){if(Math.min(count-1,Math.floor(b.x/W*count))===target)candidates.push({points,hits});break;}
   }
  }
- return null;
+ const good=candidates.filter(a=>a.hits>=9&&a.hits<=42);
+ return (good.length?good:candidates)[Math.random()*(good.length?good:candidates).length|0]?.points||[{x:W/2,y:R},{x:(target+.5)*W/count,y:585}];
 }
 
 export default function PhysicsDropBoard({cupCount,targetCup,roundNo,onDone,animate=true,selectedCup=null,onSelectCup,selectable=false}:Props){
- const [width,setWidth]=useState(0),[finished,setFinished]=useState(false),[ball,setBall]=useState<Point|null>(null),[ballColor,setBallColor]=useState(COLORS[0]);
- const doneRef=useRef(onDone);doneRef.current=onDone;
- const raf=useRef(0);
+ const [width,setWidth]=useState(0),[ball,setBall]=useState<Point|null>(null),[finished,setFinished]=useState(false),[counts,setCounts]=useState<number[]>(Array(cupCount).fill(0));
+ const raf=useRef(0),done=useRef(onDone);done.current=onDone;
+ useEffect(()=>{setCounts(Array(cupCount).fill(0));},[cupCount]);
  useEffect(()=>{
   if(width<100||targetCup===null||targetCup<0||targetCup>=cupCount)return;
-  let cancelled=false;
-  cancelAnimationFrame(raf.current);setFinished(false);setBall(null);
-  if(!animate){setBall({x:(targetCup+.5)*W/cupCount,y:590});setFinished(true);return;}
-  const result=simulate(targetCup,cupCount);
-  if(!result){setFinished(true);doneRef.current();return;}
-  setBallColor(result.color);
-  const sx=width/W,sy=FIELD_H/H;
-  const points=result.points;
-  let start=0,lastIndex=0;
-  const frame=(now:number)=>{
-   if(cancelled)return;
-   if(!start)start=now;
-   const idx=Math.min(points.length-1,Math.floor((now-start)/24));
-   if(idx!==lastIndex){lastIndex=idx;setBall({x:points[idx].x*sx,y:points[idx].y*sy});}
-   if(idx<points.length-1)raf.current=requestAnimationFrame(frame);
-   else{setBall({x:points[points.length-1].x*sx,y:FIELD_H-2});setFinished(true);doneRef.current();}
-  };
-  setBall({x:points[0].x*sx,y:points[0].y*sy});
-  raf.current=requestAnimationFrame(frame);
+  let cancelled=false;cancelAnimationFrame(raf.current);setFinished(false);setBall(null);
+  if(!animate){setBall({x:(targetCup+.5)*W/cupCount,y:585});setFinished(true);return;}
+  const path=buildPath(targetCup,cupCount),sx=width/W,sy=276/H;let start=0,last=-1;
+  const tick=(now:number)=>{if(cancelled)return;if(!start)start=now;const idx=Math.min(path.length-1,Math.floor((now-start)/16));
+   if(idx!==last){last=idx;setBall({x:path[idx].x*sx,y:path[idx].y*sy});}
+   if(idx<path.length-1)raf.current=requestAnimationFrame(tick);
+   else{const x=path[path.length-1].x;setBall({x:x*sx,y:270});setCounts(old=>old.map((n,i)=>i===targetCup?n+1:n));setFinished(true);done.current();}
+  };raf.current=requestAnimationFrame(tick);
   return()=>{cancelled=true;cancelAnimationFrame(raf.current);};
  },[width,targetCup,roundNo,animate,cupCount]);
- const pegs=[];
- for(let r=0;r<ROWS;r++){const off=r%2?40:20;for(let px=off;px<W;px+=40)pegs.push({key:r+"-"+px,x:px*width/W,y:(90+r*44)*FIELD_H/H});}
- const cupWidth=width/cupCount;
- return <View style={z.shell} onLayout={e=>setWidth(e.nativeEvent.layout.width)}>
-  <View style={z.header}><Text style={z.title}>ARENA • باران توپ</Text><Text style={z.caption}>برخورد تصادفی با میله‌ها</Text></View>
-  <View style={z.field}>
-   {width>0&&pegs.map(p=><View key={p.key} style={[z.peg,{left:p.x-PEG_R*width/W,top:p.y-PEG_R*FIELD_H/H,width:PEG_R*2*width/W,height:PEG_R*2*FIELD_H/H,borderRadius:PEG_R*width/W}]}/>)}
-   {ball&&<View style={[z.ball,{left:ball.x-7*width/W,top:ball.y-7*FIELD_H/H,width:14*width/W,height:14*FIELD_H/H,borderRadius:8*width/W,backgroundColor:ballColor}]}/>}
+ const cw=width/cupCount;
+ return <View style={s.shell} onLayout={e=>setWidth(e.nativeEvent.layout.width)}>
+  <Text style={s.counter}>روی صفحه بزن تا توپ بیفتد. <Text style={s.bold}>{fa(counts.reduce((a,b)=>a+b,0))}</Text> توپ در لیوان‌ها</Text>
+  <View style={s.board}>
+   {PEGS.map((p,i)=><View key={i} style={[s.peg,{left:p.x*width/W-P*width/W,top:p.y*276/H-P*276/H,width:2*P*width/W,height:2*P*276/H,borderRadius:P*width/W}]}/>)}
+   {ball&&<View style={[s.ball,{left:ball.x-R*width/W,top:ball.y-R*276/H,width:2*R*width/W,height:2*R*276/H,borderRadius:R*width/W}]}/>}
   </View>
-  <View style={z.cups}>{Array.from({length:cupCount},(_,i)=><Pressable key={i} disabled={!selectable} onPress={()=>onSelectCup?.(i)} style={[z.cup,{width:cupWidth-3},selectedCup===i&&z.selected,finished&&targetCup===i&&z.winner]}><Text style={z.cupText}>{i+1}</Text></Pressable>)}</View>
-  <Text style={z.footer}>{targetCup===null?"یک لیوان انتخاب کن":finished?"توپ وارد لیوان شد":"توپ در حال برخورد با میله‌هاست"}</Text>
+  <View style={s.cups}>{counts.map((n,i)=><Pressable key={i} disabled={!selectable} onPress={()=>onSelectCup?.(i)} style={[s.cup,{width:cw-2},selectedCup===i&&s.selected,finished&&targetCup===i&&s.winner]}><View style={[s.fill,{height:Math.min(80,n*3)}]}/><Text style={s.cupText}>{fa(n)}</Text></Pressable>)}</View>
+  <View style={s.bar}>
+   <Pressable onPress={()=>{}} style={s.button}><Text style={s.buttonText}>انداختن توپ</Text></Pressable>
+   <Pressable onPress={()=>{}} style={s.button}><Text style={s.buttonText}>باران توپ</Text></Pressable>
+   <Pressable onPress={()=>{setCounts(Array(cupCount).fill(0));setBall(null);setFinished(false);}} style={s.alt}><Text style={s.altText}>از اول</Text></Pressable>
+  </View>
  </View>;
 }
-
-const z=StyleSheet.create({
- shell:{width:"100%",height:STAGE_H,backgroundColor:"#eef3fb",borderRadius:18,borderWidth:1,borderColor:"#9aabc5",padding:9,overflow:"hidden"},
- header:{height:30,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},title:{color:"#152238",fontWeight:"900",fontSize:12},caption:{color:"#536782",fontSize:9},
- field:{height:FIELD_H,position:"relative",backgroundColor:"#eef3fb",overflow:"hidden"},
- peg:{position:"absolute",backgroundColor:"#3d4f73",borderWidth:1,borderColor:"#8294b5"},
- ball:{position:"absolute",borderWidth:1,borderColor:"#fff",shadowColor:"#000",shadowOpacity:.25,shadowRadius:3,elevation:4},
- cups:{height:61,flexDirection:"row",justifyContent:"space-between",alignItems:"flex-end",gap:3,paddingTop:5},
- cup:{height:49,borderWidth:2,borderColor:"#2563a8",borderTopWidth:3,borderBottomWidth:5,borderBottomColor:"#174776",backgroundColor:"#d5e5f7",alignItems:"center",justifyContent:"center",borderBottomLeftRadius:10,borderBottomRightRadius:10},
- cupText:{color:"#152238",fontWeight:"900",fontSize:12},selected:{backgroundColor:"#f3d48b",borderColor:"#e4572e"},winner:{backgroundColor:"#76c9a5",borderColor:"#16845d"},footer:{height:18,color:"#536782",fontSize:9,textAlign:"center",paddingTop:4}
+const s=StyleSheet.create({
+ shell:{width:"100%",backgroundColor:"#eef3fb",borderRadius:10,padding:7,overflow:"hidden"},
+ counter:{color:"#152238",fontSize:12,textAlign:"center",marginBottom:4},bold:{fontWeight:"900"},
+ board:{height:276,width:"100%",backgroundColor:"#eef3fb",position:"relative",overflow:"hidden"},
+ peg:{position:"absolute",backgroundColor:"#3d4f73"},
+ ball:{position:"absolute",backgroundColor:"#e4572e",borderWidth:1,borderColor:"#fff"},
+ cups:{height:72,flexDirection:"row",alignItems:"flex-end",justifyContent:"space-between",gap:2},
+ cup:{height:64,backgroundColor:"#d8e6f5",borderWidth:2,borderColor:"#2563a8",borderBottomWidth:4,borderBottomColor:"#174776",alignItems:"center",justifyContent:"flex-end",overflow:"hidden",borderBottomLeftRadius:8,borderBottomRightRadius:8},
+ fill:{position:"absolute",bottom:0,left:3,right:3,backgroundColor:"#2563a8",opacity:.25},cupText:{color:"#152238",fontSize:12,fontWeight:"700",marginBottom:7},
+ selected:{backgroundColor:"#f3d48b",borderColor:"#e4572e"},winner:{backgroundColor:"#76c9a5",borderColor:"#16845d"},
+ bar:{flexDirection:"row",gap:6,justifyContent:"center",paddingTop:9,flexWrap:"wrap"},
+ button:{backgroundColor:"#e4572e",paddingVertical:8,paddingHorizontal:10,borderRadius:9},buttonText:{color:"#fff",fontWeight:"700",fontSize:11},
+ alt:{borderWidth:2,borderColor:"#3d4f73",paddingVertical:6,paddingHorizontal:10,borderRadius:9},altText:{color:"#152238",fontWeight:"700",fontSize:11}
 });
