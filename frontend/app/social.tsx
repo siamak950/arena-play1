@@ -24,7 +24,7 @@ export default function Social(){
    if(tab==="groups"){const g=await rpc("game_social_groups");setGroups(g||[]);if(selectedGroup){const x=await rpc("game_social_group_snapshot",{p_group:selectedGroup.id});setGroupData(x);setMessages(x?.messages||[]);}}
    if(tab==="friends"){const f=await rpc("game_social_following_list");setFollowing(f||[]);}
   }catch(e){console.warn(e);}
- },[tab,selectedPlayer,selectedGroup,role,players]);
+ },[tab,selectedPlayer,selectedGroup,role,players,myId]);
  useEffect(()=>{load().catch(e=>Alert.alert("خطا",e.message));},[load]);
  useEffect(()=>{if(loading)return;refresh();const id=setInterval(()=>refresh(),5000);return()=>clearInterval(id);},[refresh,loading]);
  const send=async()=>{if(!draft.trim()||busy)return;setBusy(true);try{
@@ -34,7 +34,7 @@ export default function Social(){
   setDraft("");await refresh();
  }catch(e:any){Alert.alert("ارسال نشد",e.message);}finally{setBusy(false);}};
  const follow=async(u:string,on:boolean)=>{try{await rpc("game_social_follow",{p_username:u,p_follow:on});setFollowing(v=>on?[...v,u]:v.filter(x=>x!==u));}catch(e:any){Alert.alert("خطا",e.message);}};
- const createGroup=async()=>{try{const id=await rpc("game_social_create_group",{p_name:groupName.trim(),p_visibility:visibility,p_description:groupDesc});setGroupName("");setGroupDesc("");const gs=await rpc("game_social_groups");setGroups(gs||[]);const g=(gs||[]).find((x:any)=>x.id===id);if(g){setSelectedGroup(g);setTab("groups");}}catch(e:any){Alert.alert("ساخت گروه ناموفق",e.message);}};
+ const createGroup=async()=>{if(busy)return;setBusy(true);try{const id=await rpc("game_social_create_group",{p_name:groupName.trim(),p_visibility:visibility,p_description:groupDesc});setGroupName("");setGroupDesc("");const gs=await rpc("game_social_groups");setGroups(gs||[]);const g=(gs||[]).find((x:any)=>x.id===id);if(g){setSelectedGroup(g);setTab("groups");}}catch(e:any){Alert.alert("ساخت گروه ناموفق",e.message);}finally{setBusy(false);}};
  const openGroup=async(g:any)=>{try{if(!g.joined&&g.visibility==="public")await rpc("game_social_join_group",{p_group:g.id});setSelectedGroup({...g,joined:true});const x=await rpc("game_social_group_snapshot",{p_group:g.id});setGroupData(x);setMessages(x?.messages||[]);}catch(e:any){Alert.alert("ورود به گروه",e.message);}};
  const gift=async()=>{try{const n=Number(amount);if(!target.trim()||!Number.isInteger(n)||n<1)throw new Error("نام کاربری و تعداد معتبر وارد کن");const left=await rpc("game_social_gift",{p_to_username:target.trim(),p_amount:n});setCoins(Number(left));Alert.alert("هدیه ارسال شد",n+" سکه ارسال شد.");setTarget("");}catch(e:any){Alert.alert("انتقال ناموفق",e.message);}};
  const donateAdmin=async()=>{try{const n=Number(amount);const x=await rpc("game_piggybank_donate",{p_amount:n});setCoins(Number(x?.[0]?.player_balance??coins-n));Alert.alert("سپاس از حمایتت","سکه‌ها به صندوق حمایت مدیر واریز شد.");}catch(e:any){Alert.alert("واریز ناموفق",e.message);}};
