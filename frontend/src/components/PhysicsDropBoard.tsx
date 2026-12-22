@@ -22,8 +22,8 @@ function sound(kind:"metal"|"glass"){
 const pegs:Peg[]=[];let pegIndex=0;
 for(let row=0;row<11;row++){const n=row+3,gap=42;for(let i=0;i<n;i++){const kind=pegIndex%17===0?"strong":pegIndex%6===0?"soft":"normal";pegs.push({x:W/2+(i-(n-1)/2)*gap,y:92+row*42,kind,phase:pegIndex*1.73});pegIndex++;}}
 function pegPosition(p:Peg,t:number):Pt{return{x:p.x+(p.kind==="normal"?0:Math.sin(t*.075+p.phase)*(p.kind==="strong"?17:10)),y:p.y+(p.kind==="normal"?0:Math.sin(t*.045+p.phase)*3)};}
-const trays=[{y:245,w:104,amp:142,speed:.026,phase:0},{y:365,w:96,amp:154,speed:.032,phase:2.1},{y:475,w:112,amp:132,speed:.038,phase:4.2}];
-function trayPosition(tr:{y:number;w:number;amp:number;speed:number;phase:number},t:number){return W/2+Math.sin(t*tr.speed+tr.phase)*tr.amp;}
+const tray={y:570,w:150,amp:168,speed:.012,phase:0};
+function trayPosition(t:number){return W/2+Math.sin(t*tray.speed+tray.phase)*tray.amp;}
 function makePath(target:number,count:number){
  const cw=W/count,aim=(target+.5)*cw;
  for(let attempt=0;attempt<220;attempt++){
@@ -39,7 +39,7 @@ function makePath(target:number,count:number){
      if(v<0){const power=p.kind==="strong"?2.45:p.kind==="soft"?1.95:1.65;vx-=power*v*nx;vy-=power*v*ny;if(p.kind!=="normal")vx+=(Math.random()-.5)*(p.kind==="strong"?2.2:1.1);hits++;}
     }
    }
-   for(const tr of trays){const tx=trayPosition(tr,t);if(vy>0&&Math.abs(y-tr.y)<9&&Math.abs(x-tx)<tr.w/2+R){y=tr.y-R-1;vy=-8.8;vx+=Math.cos(t*tr.speed+tr.phase)*tr.amp*tr.speed*.075;hits++;}}
+   {const tx=trayPosition(t);if(vy>0&&y<=tray.y&&y+vy/5>=tray.y-R&&Math.abs(x-tx)<tray.w/2+R){y=tray.y-R-1;vy=-13.5;vx+=Math.cos(t*tray.speed+tray.phase)*tray.amp*tray.speed*.18;hits++;}}
    if(y>525){vx+=Math.max(-.13,Math.min(.13,(aim-x)*.0011));}
    if(t%2===0)pts.push({x,y});
    if(y>610){const landed=Math.max(0,Math.min(count-1,Math.floor(x/cw)));if(landed===target&&hits>=7)return pts;break;}
@@ -84,7 +84,7 @@ export default function PhysicsDropBoard({cupCount,targetCup,roundNo,onDone,anim
   <View style={s.board} onLayout={e=>setSize({width:e.nativeEvent.layout.width,height:e.nativeEvent.layout.height})}>
    <View pointerEvents="none" style={s.glow}/>
    {pegs.map((p,i)=>{const q=pegPosition(p,tick*2);return <View key={i} style={[s.peg,{left:q.x*sx-PR*sx,top:q.y*sy-PR*sy,width:2*PR*sx,height:2*PR*sy,borderRadius:PR*sx,backgroundColor:p.kind==="strong"?"#ef4444":p.kind==="soft"?"#22c55e":"#d8e6f5",borderColor:p.kind==="strong"?"#fecaca":p.kind==="soft"?"#bbf7d0":"#fff"}]}/>;})}
-   {trays.map((tr,i)=>{const tx=trayPosition(tr,tick*2);return <View key={"tray"+i} pointerEvents="none" style={[s.tray,{left:(tx-tr.w/2)*sx,top:(tr.y-5)*sy,width:tr.w*sx,height:10*sy}]}/>;})}
+   {(()=>{const tx=trayPosition(tick*2);return <View pointerEvents="none" style={[s.tray,{left:(tx-tray.w/2)*sx,top:(tray.y-5)*sy,width:tray.w*sx,height:10*sy}]}/>;})()}
    {pos&&<View style={[s.ball,{left:pos.x-R*sx,top:pos.y-R*sy,width:2*R*sx,height:2*R*sy,borderRadius:R*sx,backgroundColor:color}]}><Text style={s.ballMark}>⚽</Text></View>}
    {Array.from({length:cupCount},(_,i)=><Pressable key={i} disabled={!selectable} onPress={()=>onSelectCup?.(i)} style={[s.cup,{left:i*cw+(i===Math.floor((cupCount-1)/2)?cw*.16:3*sx),width:i===Math.floor(cupCount/2)?cw*.68:cw-6*sx,bottom:3*sy,height:82*sy},selectedCup===i&&s.selected,done&&targetCup===i&&s.winner]}>
     <View style={s.rim}/><Text style={s.cupText}>{fa(i+1)}</Text>{i===Math.floor((cupCount-1)/2)&&<Text style={s.double}>۲×</Text>}{done&&targetCup===i&&<Text style={s.goal}>★</Text>}
