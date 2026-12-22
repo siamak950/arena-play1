@@ -40,10 +40,10 @@ export default function Cup(){
     {Array.from({length:7},(_,row)=><View key={row} style={s.pegRow}>
      {Array.from({length:row%2?5:6},(_,col)=>{
       const spring=(row*2+col)%4===0;
-      return <View key={col} style={[s.peg,spring?s.springPeg:s.metalPeg]}><View style={s.pegCore}/>{spring&&<View style={s.springCore}/>}</View>;
+      return <View key={col} style={[s.peg,spring?s.springPeg:s.metalPeg]}>{spring?<View style={s.coil}><View style={s.coilBand}/><View style={s.coilBand}/><View style={s.coilBand}/></View>:<><View style={s.pegCore}/><View style={s.pegShine}/></>}</View>;
      })}
     </View>)}
-    <Animated.View style={[s.ball,{transform:[{translateX:pos.x},{translateY:pos.y}]}]}/>
+    <Animated.View style={[s.ball,{transform:[{translateX:pos.x},{translateY:pos.y}]}]}><Text style={s.football}>⚽</Text></Animated.View>
    </View>
    <View style={s.cups}>{[0,1,2].map(i=><Pressable key={i} disabled={phase==="dropping"} onPress={()=>{setChosen(i);setPhase("ready");setTarget(null);setMessage("لیوان انتخاب شد. آماده سقوط توپ هستی؟");pos.setValue({x:0,y:-14});}} style={[s.cup,chosen===i&&s.chosen,target===i&&phase==="result"&&s.winner]}><View style={s.rim}/><Text style={s.cupEmoji}>{target===i&&phase==="result"?"🔴":"🥤"}</Text><Text style={s.cupLabel}>لیوان {i+1}</Text></Pressable>)}</View>
    <View style={s.legend}><Text style={s.metalLegend}>● میله فلزی</Text><Text style={s.springLegend}>◉ ضربه‌گیر فنری</Text></View>
