@@ -1,4 +1,5 @@
 name: Build Arena Play APK
+# Internal preview APK build for direct Android installation
 
 on:
   workflow_dispatch:
