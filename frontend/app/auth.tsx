@@ -1,6 +1,6 @@
 import {useEffect,useState} from "react";
 import {Pressable,StyleSheet,Text,TextInput,View,ActivityIndicator} from "react-native";
-import {useRouter} from "expo-router";
+import {useLocalSearchParams,useRouter} from "expo-router";
 import {supabase} from "../src/lib/supabase";
 
 declare global {
@@ -21,6 +21,8 @@ const SUPABASE_KEY = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process
 
 export default function AuthScreen(){
  const router=useRouter();
+ const params=useLocalSearchParams<{next?:string}>();
+ const destination=params.next==="admin"?"/admin":"/menu";
  const [mode,setMode]=useState<"register"|"login">("register");
  const [initData,setInitData]=useState("");
  const [telegramName,setTelegramName]=useState("");
@@ -64,7 +66,7 @@ export default function AuthScreen(){
        const checked=await check.json();
        if(!alive)return;
        if(check.ok&&checked.valid&&checked.profile?.id===session.user.id){
-        router.replace("/menu");
+        router.replace(destination as never);
        }else{
         await supabase.auth.signOut();
         if(alive)setError("نشست قبلی متعلق به حساب تلگرام فعلی نبود و برای جلوگیری از ورود اشتباه بسته شد. حالا با حساب درست وارد شو.");
@@ -105,7 +107,7 @@ export default function AuthScreen(){
    },15000);
   }
   return()=>{alive=false;if(timer)window.clearInterval(timer);if(timeout)window.clearTimeout(timeout);};
- },[router]);
+ },[router,destination]);
 
  const submit=async()=>{
   setError("");
