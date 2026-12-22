@@ -18,6 +18,14 @@ h1{font:32px Lalezar,Tahoma,sans-serif;color:#ffd447;margin:0}
 canvas{width:100%;display:block}
 button{font:700 16px Vazirmatn,Tahoma,sans-serif;border:0;border-radius:12px;padding:10px 16px;background:#3441a8;color:#fff;cursor:pointer}
 button:focus-visible{outline:3px solid #fff}
+.inventory{align-items:stretch}
+.ball-stock{flex:0 0 112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ball-icon{font-size:30px;line-height:1.2}
+.ball-stock small{font-size:11px;color:#dce2ff}
+.ball-stock b{font-size:22px}
+.launch-area{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:5;padding:10px 0 12px;background:linear-gradient(transparent,#090d35 22%)}
+#go{width:100%;min-height:62px;background:linear-gradient(#7dff9e,#149c48);box-shadow:inset 0 3px 0 #fff7,0 6px 0 #0b5c2a;text-shadow:0 2px 3px #0007;font:30px Lalezar,Tahoma,sans-serif}
+#go:disabled{opacity:.45;filter:grayscale(.6)}
 #go{flex:1;background:#2fbf62;font:24px Lalezar,Tahoma,sans-serif}
 #hist span{background:#1c2366;border-radius:8px;padding:2px 8px;font-size:13px}
 body{background:radial-gradient(circle at 50% 20%,#3a1d7a,#10164a 55%,#060822) fixed #060822}
@@ -37,10 +45,12 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 #171d5c}
 <canvas id="c" width="520" height="620" aria-label="زمین بازی"></canvas>
 <div class="row"><b>دو لیوان را با لمس انتخاب کن</b></div>
 <div class="row"><button id="pack10">۱۰ توپ | ۱۰ سکه</button><button id="pack20">۲۰ توپ | ۲۰ سکه</button><button id="pack50">۵۰ توپ | ۳۵ سکه</button></div>
-<div class="row"><div class="box">توپ آماده<b id="stock">۰</b></div><div class="box">امتیاز لیوان انتخابی<b>طبق ضریب لیوان</b></div></div>
-<div class="row"><button id="go">شوت یک توپ</button><button id="auto">خودکار</button><button id="reset">پاک‌کردن آمار</button></div>
+<div class="row inventory"><div class="box ball-stock"><span class="ball-icon">⚽</span><small>توپ‌های آماده</small><b id="stock">۰</b></div><div class="box">امتیاز لیوان انتخابی<b>طبق ضریب لیوان</b></div></div>
 <div id="status">ابتدا دو لیوان را انتخاب کن.</div>
-<div class="row" id="hist"></div><small>فقط سرگرمی است؛ سکه‌ها ارزش پولی ندارند.</small>
+<div class="row"><button id="auto">پرتاب خودکار</button><button id="reset">پاک‌کردن آمار</button></div>
+<div class="row" id="hist"></div>
+<div class="launch-area"><button id="go">⚽ پرتاب توپ</button></div>
+<small>فقط سرگرمی است؛ سکه‌ها ارزش پولی ندارند.</small>
 </main>
 <script>
 const $=id=>document.getElementById(id),x=$('c').getContext('2d'),fa=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:1});
