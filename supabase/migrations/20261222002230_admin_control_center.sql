@@ -1,4 +1,5 @@
--- Arena Play admin control center. Includes the applied secure admin RPCs and refund safeguards.\nCREATE OR REPLACE FUNCTION public.game_admin_adjust_coins(p_user uuid, p_delta bigint, p_reason text)
+-- Arena Play admin control center. Includes the applied secure admin RPCs and refund safeguards.
+CREATE OR REPLACE FUNCTION public.game_admin_adjust_coins(p_user uuid, p_delta bigint, p_reason text)
  RETURNS bigint
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -18,7 +19,8 @@ begin
  insert into game_coin_ledger(user_id,delta,reason) values(p_user,p_delta,'admin:'||left(coalesce(p_reason,'adjustment'),120));
  return new_balance;
 end $function$
-;\nCREATE OR REPLACE FUNCTION public.game_admin_cancel_hokm_room(p_room uuid)
+;
+CREATE OR REPLACE FUNCTION public.game_admin_cancel_hokm_room(p_room uuid)
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -37,7 +39,8 @@ begin
  update hokm_rooms set status='cancelled',finished_at=now() where id=p_room;
  return true;
 end $function$
-;\nCREATE OR REPLACE FUNCTION public.game_admin_cancel_room(p_room uuid)
+;
+CREATE OR REPLACE FUNCTION public.game_admin_cancel_room(p_room uuid)
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -56,7 +59,8 @@ begin
  update game_rooms set status='cancelled',finished_at=now() where id=p_room;
  return true;
 end $function$
-;\nCREATE OR REPLACE FUNCTION public.game_admin_delete_chat_message(p_scope text, p_message_id bigint)
+;
+CREATE OR REPLACE FUNCTION public.game_admin_delete_chat_message(p_scope text, p_message_id bigint)
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -73,7 +77,8 @@ begin
  end case;
  return true;
 end $function$
-;\nCREATE OR REPLACE FUNCTION public.game_admin_mute_group_member(p_group uuid, p_user uuid, p_muted_until timestamp with time zone)
+;
+CREATE OR REPLACE FUNCTION public.game_admin_mute_group_member(p_group uuid, p_user uuid, p_muted_until timestamp with time zone)
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -85,7 +90,8 @@ begin
  if not found then raise exception 'group_member_not_found'; end if;
  return true;
 end $function$
-;\nCREATE OR REPLACE FUNCTION public.game_admin_review_coin_request(p_request uuid, p_approve boolean)
+;
+CREATE OR REPLACE FUNCTION public.game_admin_review_coin_request(p_request uuid, p_approve boolean)
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -105,7 +111,8 @@ begin
   reviewed_by=auth.uid(),reviewed_at=now() where id=req.id;
  return true;
 end $function$
-;\nCREATE OR REPLACE FUNCTION public.game_admin_set_announcement(p_message text)
+;
+CREATE OR REPLACE FUNCTION public.game_admin_set_announcement(p_message text)
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -117,7 +124,8 @@ begin
  on conflict(id) do update set message=excluded.message,updated_at=now();
  return true;
 end $function$
-;\nCREATE OR REPLACE FUNCTION public.game_admin_set_group_active(p_group uuid, p_active boolean)
+;
+CREATE OR REPLACE FUNCTION public.game_admin_set_group_active(p_group uuid, p_active boolean)
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -129,7 +137,8 @@ begin
  if not found then raise exception 'group_not_found'; end if;
  return true;
 end $function$
-;\nCREATE OR REPLACE FUNCTION public.game_admin_set_multiplier(p_multiplier numeric)
+;
+CREATE OR REPLACE FUNCTION public.game_admin_set_multiplier(p_multiplier numeric)
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -145,7 +154,8 @@ begin
  insert into game_multiplier_audit(old_multiplier,new_multiplier,changed_by) values(old_value,p_multiplier,auth.uid());
  return true;
 end $function$
-;\nCREATE OR REPLACE FUNCTION public.game_admin_snapshot()
+;
+CREATE OR REPLACE FUNCTION public.game_admin_snapshot()
  RETURNS jsonb
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
@@ -211,7 +221,8 @@ begin
  ) into v;
  return v;
 end $function$
-;\nCREATE OR REPLACE FUNCTION public.game_admin_update_coin_shop(p_price_per_100 bigint, p_card_number text, p_card_holder text)
+;
+CREATE OR REPLACE FUNCTION public.game_admin_update_coin_shop(p_price_per_100 bigint, p_card_number text, p_card_holder text)
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -225,7 +236,8 @@ begin
   card_holder=left(trim(coalesce(p_card_holder,'')),100),updated_at=now() where id=true;
  return true;
 end $function$
-;\nCREATE OR REPLACE FUNCTION public.game_admin_update_profile(p_user uuid, p_username text, p_display_name text, p_role text, p_status text, p_suspended_until timestamp with time zone, p_bio text, p_avatar_url text)
+;
+CREATE OR REPLACE FUNCTION public.game_admin_update_profile(p_user uuid, p_username text, p_display_name text, p_role text, p_status text, p_suspended_until timestamp with time zone, p_bio text, p_avatar_url text)
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -246,4 +258,28 @@ begin
   avatar_url=nullif(trim(coalesce(p_avatar_url,'')),''),profile_updated_at=now(),updated_at=now() where id=p_user;
  return true;
 end $function$
-;\nrevoke execute on function public.game_admin_snapshot() from public,anon;\nrevoke execute on function public.game_admin_update_profile(uuid,text,text,text,text,timestamptz,text,text) from public,anon;\nrevoke execute on function public.game_admin_adjust_coins(uuid,bigint,text) from public,anon;\nrevoke execute on function public.game_admin_review_coin_request(uuid,boolean) from public,anon;\nrevoke execute on function public.game_admin_set_multiplier(numeric) from public,anon;\nrevoke execute on function public.game_admin_update_coin_shop(bigint,text,text) from public,anon;\nrevoke execute on function public.game_admin_set_announcement(text) from public,anon;\nrevoke execute on function public.game_admin_cancel_room(uuid) from public,anon;\nrevoke execute on function public.game_admin_cancel_hokm_room(uuid) from public,anon;\nrevoke execute on function public.game_admin_set_group_active(uuid,boolean) from public,anon;\nrevoke execute on function public.game_admin_mute_group_member(uuid,uuid,timestamptz) from public,anon;\nrevoke execute on function public.game_admin_delete_chat_message(text,bigint) from public,anon;\ngrant execute on function public.game_admin_snapshot() to authenticated;\ngrant execute on function public.game_admin_update_profile(uuid,text,text,text,text,timestamptz,text,text) to authenticated;\ngrant execute on function public.game_admin_adjust_coins(uuid,bigint,text) to authenticated;\ngrant execute on function public.game_admin_review_coin_request(uuid,boolean) to authenticated;\ngrant execute on function public.game_admin_set_multiplier(numeric) to authenticated;\ngrant execute on function public.game_admin_update_coin_shop(bigint,text,text) to authenticated;\ngrant execute on function public.game_admin_set_announcement(text) to authenticated;\ngrant execute on function public.game_admin_cancel_room(uuid) to authenticated;\ngrant execute on function public.game_admin_cancel_hokm_room(uuid) to authenticated;\ngrant execute on function public.game_admin_set_group_active(uuid,boolean) to authenticated;\ngrant execute on function public.game_admin_mute_group_member(uuid,uuid,timestamptz) to authenticated;\ngrant execute on function public.game_admin_delete_chat_message(text,bigint) to authenticated;\n
+;
+revoke execute on function public.game_admin_snapshot() from public,anon;
+revoke execute on function public.game_admin_update_profile(uuid,text,text,text,text,timestamptz,text,text) from public,anon;
+revoke execute on function public.game_admin_adjust_coins(uuid,bigint,text) from public,anon;
+revoke execute on function public.game_admin_review_coin_request(uuid,boolean) from public,anon;
+revoke execute on function public.game_admin_set_multiplier(numeric) from public,anon;
+revoke execute on function public.game_admin_update_coin_shop(bigint,text,text) from public,anon;
+revoke execute on function public.game_admin_set_announcement(text) from public,anon;
+revoke execute on function public.game_admin_cancel_room(uuid) from public,anon;
+revoke execute on function public.game_admin_cancel_hokm_room(uuid) from public,anon;
+revoke execute on function public.game_admin_set_group_active(uuid,boolean) from public,anon;
+revoke execute on function public.game_admin_mute_group_member(uuid,uuid,timestamptz) from public,anon;
+revoke execute on function public.game_admin_delete_chat_message(text,bigint) from public,anon;
+grant execute on function public.game_admin_snapshot() to authenticated;
+grant execute on function public.game_admin_update_profile(uuid,text,text,text,text,timestamptz,text,text) to authenticated;
+grant execute on function public.game_admin_adjust_coins(uuid,bigint,text) to authenticated;
+grant execute on function public.game_admin_review_coin_request(uuid,boolean) to authenticated;
+grant execute on function public.game_admin_set_multiplier(numeric) to authenticated;
+grant execute on function public.game_admin_update_coin_shop(bigint,text,text) to authenticated;
+grant execute on function public.game_admin_set_announcement(text) to authenticated;
+grant execute on function public.game_admin_cancel_room(uuid) to authenticated;
+grant execute on function public.game_admin_cancel_hokm_room(uuid) to authenticated;
+grant execute on function public.game_admin_set_group_active(uuid,boolean) to authenticated;
+grant execute on function public.game_admin_mute_group_member(uuid,uuid,timestamptz) to authenticated;
+grant execute on function public.game_admin_delete_chat_message(text,bigint) to authenticated;
