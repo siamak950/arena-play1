@@ -38,7 +38,7 @@ export default function CupGame(){
    <View style={s.betColumn}>{BETS.map(v=><Pressable key={v} disabled={phase==="dropping"} onPress={()=>setBet(v)} style={[s.betChip,bet===v&&s.betSelected]}><Text style={[s.betText,bet===v&&s.betTextOn]}>{v}</Text></Pressable>)}</View>
    <Text style={s.hint}>برد: ۴ برابر</Text><View style={s.sideSpacer}/>
    <Text style={s.status}>{message}</Text>
-   {phase==="result"?<Pressable onPress={reset} style={s.start}><Text style={s.startText}>دور بعدی</Text></Pressable>:<Pressable disabled={busy} onPress={()=>void start()} style={[s.start,busy&&s.disabled]}><Text style={s.startText}>{busy?"در حال سقوط":"شروع بازی"}</Text></Pressable>}
+   {phase==="result"?<Pressable onPress={reset} style={s.start}><Text style={s.startText}>دور بعدی</Text></Pressable>:<Pressable disabled={busy||phase==="dropping"} onPress={()=>void start()} style={[s.start,(busy||phase==="dropping")&&s.disabled]}><Text style={s.startText}>{busy||phase==="dropping"?"در حال سقوط":"شروع بازی"}</Text></Pressable>}
   </View>
   <View style={s.gameArea}>
    <Text style={s.gameTitle}>ARENA PLAY</Text><Text style={s.gameSubtitle}>مسیر سقوط توپ • ۸ ردیف برخورد • ۵ خروجی</Text>
