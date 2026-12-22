@@ -36,6 +36,8 @@ jobs:
       - name: Build Telegram Mini App
         run: npx expo export --platform web
         working-directory: frontend
+      - name: Add GitHub Pages deep-link fallback
+        run: cp frontend/dist/index.html frontend/dist/404.html
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
