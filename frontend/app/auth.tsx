@@ -132,7 +132,7 @@ export default function AuthScreen(){
    if(result.profile?.status==="pending"){
     setError("حساب ساخته شد، اما هنوز در انتظار تأیید مدیر است. بعد از تأیید می‌توانی بازی کنی.");
    }
-   router.replace("/menu");
+   router.replace(destination as never);
   }catch(e:any){
    const messages:Record<string,string>={
     account_not_registered:"حسابی با این تلگرام پیدا نشد. گزینه ثبت‌نام را انتخاب کن.",
