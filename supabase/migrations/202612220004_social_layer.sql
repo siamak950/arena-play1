@@ -219,3 +219,45 @@ begin
 end $$;
 revoke all on function public.game_room_reveal_target(uuid) from public,anon;
 grant execute on function public.game_room_reveal_target(uuid) to authenticated;
+
+-- User-selected favorite groups and their shared treasury shortcut.
+create table if not exists public.game_group_favorites(
+ user_id uuid not null references public.game_profiles(id) on delete cascade,
+ group_id uuid not null references public.game_groups(id) on delete cascade,
+ created_at timestamptz not null default now(),
+ primary key(user_id,group_id)
+);
+alter table public.game_group_favorites enable row level security;
+revoke all on table public.game_group_favorites from anon,authenticated;
+create or replace function public.game_social_favorite_group(p_group uuid,p_favorite boolean)
+returns boolean language plpgsql security definer set search_path=public as $$
+begin
+ if not public.game_is_active() then raise exception 'not_active'; end if;
+ if not exists(select 1 from public.game_groups g where g.id=p_group and g.is_active
+  and (g.visibility='public' or exists(select 1 from public.game_group_members m where m.group_id=g.id and m.user_id=auth.uid()))) then
+  raise exception 'group_not_available';
+ end if;
+ if p_favorite then
+  insert into public.game_group_favorites(user_id,group_id) values(auth.uid(),p_group) on conflict do nothing;
+ else
+  delete from public.game_group_favorites where user_id=auth.uid() and group_id=p_group;
+ end if;
+ return true;
+end $$;
+create or replace function public.game_social_groups()
+returns jsonb language plpgsql stable security definer set search_path=public as $$
+declare v jsonb;
+begin
+ if not public.game_is_active() then raise exception 'not_active'; end if;
+ select coalesce(jsonb_agg(x order by x.created_at desc),'[]'::jsonb) into v from (
+  select g.id,g.name,g.visibility,g.description,g.avatar_url,g.owner_id,g.created_at,
+   (select count(*) from public.game_group_members m where m.group_id=g.id) members,
+   exists(select 1 from public.game_group_members m where m.group_id=g.id and m.user_id=auth.uid()) joined,
+   exists(select 1 from public.game_group_favorites f where f.group_id=g.id and f.user_id=auth.uid()) favorite
+  from public.game_groups g where g.is_active and (g.visibility='public' or exists(
+   select 1 from public.game_group_members m where m.group_id=g.id and m.user_id=auth.uid()))
+ ) x;
+ return v;
+end $$;
+revoke all on function public.game_social_favorite_group(uuid,boolean) from public,anon;
+grant execute on function public.game_social_favorite_group(uuid,boolean) to authenticated;
