@@ -67,7 +67,7 @@ export default function Conversation(){
    </ScrollView>}
   <View style={s.composer}>
    <Pressable style={s.attach} onPress={()=>Alert.alert("پیوست","ارسال عکس، ویدئو و فایل هنوز به فضای ذخیره‌سازی متصل نشده است.")}><Text style={s.attachTxt}>📎</Text></Pressable>
-   <TextInput value={draft} onChangeText={setDraft} placeholder="پیام..." placeholderTextColor="#8b9aa7" multiline maxLength={4000} style={s.input} onSubmitEditing={send}/>
+   <TextInput value={draft} onChangeText={setDraft} placeholder="پیام..." placeholderTextColor="#8b9aa7" multiline maxLength={500} style={s.input} onSubmitEditing={send}/>
    <Pressable onPress={draft.trim()?send:()=>Alert.alert("پیام صوتی","برای ضبط و ارسال ویس باید قابلیت ضبط صدا به برنامه اضافه شود.")} disabled={busy} style={[s.send,busy&&s.sendOff]}><Text style={s.sendTxt}>{draft.trim()?"➤":"🎙"}</Text></Pressable>
   </View>
  </KeyboardAvoidingView>;
