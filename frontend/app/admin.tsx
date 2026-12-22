@@ -36,6 +36,7 @@ export default function AdminScreen(){
   setCardNumber(shop?.card_number??"");setCardHolder(shop?.card_holder??"");setAnnouncement(snap?.announcement?.message??"");
  },[router]);
  useEffect(()=>{let alive=true;void load().catch(e=>setError(e.message||"خطا در دریافت اطلاعات")).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[load]);
+ useEffect(()=>{if(!allowed)return;const timer=setInterval(()=>{void rpc("game_admin_live_metrics").then(live=>setData(d=>({...d,live}))).catch(()=>{});},30000);return()=>clearInterval(timer);},[allowed]);
  const refresh=async()=>{setRefreshing(true);try{await load()}catch(e:any){setError(e.message)}finally{setRefreshing(false)}};
  const users:Row[]=data.users||[],requests:Row[]=data.requests||[],ledger:Row[]=data.ledger||[],banks:Row[]=data.banks||[];
  const managers:Row[]=data.managers||[];
