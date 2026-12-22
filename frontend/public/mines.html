@@ -63,11 +63,15 @@ h1{font-size:32px;text-shadow:0 3px 0 var(--gold)}
 <button id="flag" aria-pressed="false">🚩 پرچم</button>
 </div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const sb=window.supabase.createClient('https://picnglvztaremrbbcxii.supabase.co','sb_publishable_xTLgwpJZOryRqmVCSslyvA_Tu2xdNrb',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'sb-picnglvztaremrbbcxii-auth-token'}});
 const N=9,BOMBS=12,COST=20,$=id=>document.getElementById(id),fa=n=>n.toLocaleString('fa-IR');
-let coins=100,best=0,score=0,playing=false,flagMode=false,placed=false,cells=[],opened=0,shield=0;
-try{const s=JSON.parse(localStorage.getItem('mines'));if(s){coins=s.coins;best=s.best}}catch(e){}
-const save=()=>{try{localStorage.setItem('mines',JSON.stringify({coins,best}))}catch(e){}};
+let coins=0,best=0,score=0,playing=false,flagMode=false,placed=false,cells=[],opened=0,shield=0,walletReady=false,activeRound=null;
+try{const s=JSON.parse(localStorage.getItem('mines'));if(s){best=s.best||0}}catch(e){}
+const save=()=>{try{localStorage.setItem('mines',JSON.stringify({best}))}catch(e){}};
+async function loadWallet(){walletReady=false;ui();const {data:{user}}=await sb.auth.getUser();if(!user){coins=0;say('برای بازی وارد حساب Arena Play شو.');ui();return;}const {data,error}=await sb.from('game_profiles').select('coins,status').eq('id',user.id).maybeSingle();if(error||!data){coins=0;say('دریافت کیف پول ناموفق بود.');ui();return;}coins=Number(data.coins)||0;walletReady=data.status==='active';say(walletReady?'موجودی کیف پول Arena Play متصل شد.':'حساب هنوز فعال نشده است.');ui();}
+async function finishWallet(bomb,points){if(!activeRound)throw new Error('round_not_found');const {data,error}=await sb.rpc('game_mines_finish',{p_round:activeRound,p_score:points,p_bomb:bomb});if(error)throw error;coins=Number(data.balance)||0;activeRound=null;ui();}
 const say=t=>$('msg').textContent=t;
 const near=i=>{const r=i/N|0,c=i%N,a=[];for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if(y>=0&&y<N&&x>=0&&x<N&&(y!=r||x!=c))a.push(y*N+x);return a};
 let ac,muted=false;
@@ -75,15 +79,15 @@ function tone(f,t=0,d=.15,type='triangle',end=f){if(muted)return;try{ac=ac||new(
 const tune=(a,gap=.08)=>a.forEach((f,i)=>tone(f,i*gap,.18));
 function boom(){tone(160,0,.7,'sawtooth',30);tone(90,.05,.8,'square',25);$('grid').classList.remove('shake');void $('grid').offsetWidth;$('grid').classList.add('shake')}
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊'};
-function ui(){$('coins').textContent=fa(coins);$('score').textContent=fa(score);$('best').textContent=fa(best);$('start').disabled=playing||coins<COST;if(!playing&&coins<COST){$('start').disabled=false;$('start').textContent='دریافت ۱۰۰ سکه'}else $('start').textContent='شروع (۲۰ سکه)';$('cash').disabled=!playing||!score;}
+function ui(){$('coins').textContent=fa(coins);$('score').textContent=fa(score);$('best').textContent=fa(best);$('start').disabled=playing||!walletReady;$('start').textContent=coins<COST?'سکه کافی نیست':'شروع (۲۰ سکه)';$('cash').disabled=!playing||!score;}
 function build(){$('grid').innerHTML='';cells=[...Array(N*N)].map((_,i)=>{const el=document.createElement('button');el.className='c';el.setAttribute('aria-label','خانه '+fa(i+1));el.onclick=()=>tap(i);el.oncontextmenu=e=>{e.preventDefault();mark(i)};$('grid').append(el);return{el,bomb:false,open:false,flag:false};});}
-function start(){if(coins<COST){coins=100;save();say('۱۰۰ سکه گرفتی. دوباره شروع کن.');ui();return}coins-=COST;tune([330,440,660]);score=0;opened=0;shield=0;playing=true;placed=false;build();save();say('روی یک خانه بزن. اولین لمس همیشه امن است.');ui();}
+async function start(){if(!walletReady){say('برای بازی وارد حساب فعال Arena Play شو.');return}if(coins<COST){say('سکهٔ کیف پول کافی نیست.');return}try{const {data,error}=await sb.rpc('game_mines_start');if(error)throw error;coins=Number(data.balance)||0;activeRound=data.round_id;}catch(e){say(e.message==='insufficient_coins'?'سکهٔ کیف پول کافی نیست.':'شروع بازی انجام نشد: '+e.message);return}tune([330,440,660]);score=0;opened=0;shield=0;playing=true;placed=false;build();save();say('روی یک خانه بزن. اولین لمس همیشه امن است.');ui();}
 function mark(i){const c=cells[i];if(!playing||c.open)return;c.flag=!c.flag;tone(c.flag?900:500,0,.08,'square');c.el.textContent=c.flag?'🚩':'';}
-function tap(i){if(!playing){say('اول دکمهٔ شروع را بزن.');return}if(flagMode){mark(i);return}const c=cells[i];if(c.open||c.flag)return;if(!placed){const safe=[i,...near(i)];let k=0;while(k<BOMBS){const j=Math.random()*N*N|0;if(!cells[j].bomb&&!safe.includes(j)){cells[j].bomb=true;k++}}placed=true}const safePick=shield>0;if(safePick)shield--;c.open=true;if(c.bomb){c.el.classList.add('x');c.el.textContent='💣';if(safePick)tune([200,400,800]);else boom();if(safePick)say('انتخاب امن تو را از بمب نجات داد! انتخاب امن باقی‌مانده: '+fa(shield));else{end();coins=0;score=0;save();say('💥 بمب! همهٔ سکه‌هایت را از دست دادی.')}ui();return}opened++;const p=Math.random(),type=p<.05?'w':p<.25?'r':p<.5?'y':'g',pts={w:0,r:3,y:2,g:1}[type];score+=pts;if(type=='w')shield+=1;tune({g:[520],y:[660,880],r:[660,880,1175],w:[880,1175,1568,2093]}[type]);const n=near(i).filter(k=>cells[k].bomb).length;c.el.classList.add('o',type);c.el.textContent=n?fa(n):'';if(opened==N*N-BOMBS){const s=score;cash();say('🏆 همهٔ خانه‌ها را پیدا کردی! '+fa(s)+' سکه گرفتی.');return}say((type=='w'?'خانهٔ سفید!':'+'+fa(pts)+' امتیاز.')+(shield?' انتخاب امن: '+fa(shield):''));ui();}
+function tap(i){if(!playing){say('اول دکمهٔ شروع را بزن.');return}if(flagMode){mark(i);return}const c=cells[i];if(c.open||c.flag)return;if(!placed){const safe=[i,...near(i)];let k=0;while(k<BOMBS){const j=Math.random()*N*N|0;if(!cells[j].bomb&&!safe.includes(j)){cells[j].bomb=true;k++}}placed=true}const safePick=shield>0;if(safePick)shield--;c.open=true;if(c.bomb){c.el.classList.add('x');c.el.textContent='💣';if(safePick)tune([200,400,800]);else boom();if(safePick)say('انتخاب امن تو را از بمب نجات داد! انتخاب امن باقی‌مانده: '+fa(shield));else{end();score=0;save();say('💥 بمب! همهٔ سکه‌هایت را از دست دادی.');finishWallet(true,0).catch(e=>say('ثبت نتیجه در کیف پول ناموفق بود: '+e.message))}ui();return}opened++;const p=Math.random(),type=p<.05?'w':p<.25?'r':p<.5?'y':'g',pts={w:0,r:3,y:2,g:1}[type];score+=pts;if(type=='w')shield+=1;tune({g:[520],y:[660,880],r:[660,880,1175],w:[880,1175,1568,2093]}[type]);const n=near(i).filter(k=>cells[k].bomb).length;c.el.classList.add('o',type);c.el.textContent=n?fa(n):'';if(opened==N*N-BOMBS){const s=score;cash();say('🏆 همهٔ خانه‌ها را پیدا کردی! '+fa(s)+' سکه گرفتی.');return}say((type=='w'?'خانهٔ سفید!':'+'+fa(pts)+' امتیاز.')+(shield?' انتخاب امن: '+fa(shield):''));ui();}
 function end(){playing=false;cells.forEach(c=>{if(c.bomb)c.el.textContent='💣'});}
-function cash(){tune([523,659,784,1047,1319],.1);coins+=score;best=Math.max(best,score);end();save();say(fa(score)+' سکه به کیفت اضافه شد.');score=0;ui();}
+async function cash(){if(!activeRound){say('دور فعالی برای ثبت در کیف پول وجود ندارد.');return}try{await finishWallet(false,score);tune([523,659,784,1047,1319],.1);best=Math.max(best,score);end();save();say(fa(score)+' سکه به کیف پولت اضافه شد.');score=0;ui();}catch(e){say('ثبت امتیاز در کیف پول ناموفق بود: '+e.message)}}
 $('start').onclick=start;$('cash').onclick=cash;$('flag').onclick=()=>{flagMode=!flagMode;$('flag').setAttribute('aria-pressed',flagMode)};
-build();ui();say('برای شروع ۲۰ سکه بده. رنگ هر خانه امتیازش را تعیین می‌کند.');
+build();ui();say('برای شروع ۲۰ سکه بده. رنگ هر خانه امتیازش را تعیین می‌کند.');loadWallet();sb.auth.onAuthStateChange(()=>loadWallet());
 </script>
 </body>
 </html>
