@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "ARENA PLAY",
+    "name": "Arena Play",
     "slug": "arena-play",
     "scheme": "arenaplay",
-    "version": "0.2.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "plugins": [
@@ -14,7 +14,7 @@
       "output": "static"
     },
     "android": {
-      "package": "com.siamak950.arenaplay"
+      "package": "com.siamak.arena.play"
     },
     "extra": {
       "router": {
