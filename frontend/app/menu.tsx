@@ -21,8 +21,10 @@ export default function Menu(){
  const isAdmin=isManager||role==="owner"||(role==="manager"&&(!status||status==="active"));
  const roleLabel=role==="owner"?"مدیر اصلی":role==="manager"?"مدیر":"بازیکن";
  const item=(icon:string,label:string,path:string)=> <Pressable key={label} style={s.drawerItem} onPress={()=>{setDrawer(false);r.push(path as never);}}><Text style={s.drawerIcon}>{icon}</Text><Text style={s.drawerLabel}>{label}</Text></Pressable>;
- return <View style={s.page}>
-  <View style={s.top}><Pressable onPress={()=>setDrawer(true)} style={s.hamb}><Text style={s.hambText}>☰</Text></Pressable><View style={{flex:1}}><Text style={s.brand}>ARENA PLAY</Text><Text style={s.sub}>میدان بازی، رقابت و سرگرمی</Text></View><Text style={s.topCoin}>✦ {coins??"—"}</Text></View>
+ return <View nativeID="arena-menu-page" style={s.page}>
+  <Animated.View pointerEvents="none" style={[s.orbA,{opacity:.28,transform:[{translateX:drift.interpolate({inputRange:[0,1],outputRange:[0,28]})},{translateY:drift.interpolate({inputRange:[0,1],outputRange:[0,-38]})},{scale:drift.interpolate({inputRange:[0,1],outputRange:[1,1.18]})}]}]}/>
+  <Animated.View pointerEvents="none" style={[s.orbB,{opacity:.24,transform:[{translateX:drift.interpolate({inputRange:[0,1],outputRange:[0,-30]})},{translateY:drift.interpolate({inputRange:[0,1],outputRange:[0,32]})},{scale:drift.interpolate({inputRange:[0,1],outputRange:[1.12,1]})}]}]}/>
+  <View nativeID="arena-menu-top" style={s.top}><Pressable onPress={()=>setDrawer(true)} style={s.hamb}><Text style={s.hambText}>☰</Text></Pressable><View style={{flex:1}}><Text style={s.brand}>ARENA PLAY</Text><Text style={s.sub}>میدان بازی، رقابت و سرگرمی</Text></View><Text style={s.topCoin}>✦ {coins??"—"}</Text></View>
   <ScrollView contentContainerStyle={s.content}>
    <View nativeID="arena-menu-wallet" style={s.wallet}>{loading?<Text style={s.gold}>در حال بررسی حساب...</Text>:email?<><Text style={s.gold}>@{username||"نام کاربری تنظیم نشده"}</Text><Text style={s.gold}>نقش حساب: {roleLabel}</Text><Text style={s.gold}>موجودی: {coins??0} سکه</Text></>:<Text style={s.gold}>برای استفاده از امکانات وارد حساب شو</Text>}</View>
    {!email&&!loading&&<Pressable style={s.auth} onPress={()=>r.push("/auth")}><Text style={s.authText}>ورود / ثبت‌نام</Text></Pressable>}
