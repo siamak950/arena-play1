@@ -122,3 +122,66 @@ grant execute on function public.game_social_follow(text,boolean) to authenticat
 grant execute on function public.game_social_following_list() to authenticated;
 grant execute on function public.game_social_invite_to_group(uuid,text) to authenticated;
 grant execute on function public.game_social_group_donate(uuid,bigint) to authenticated;
+-- Hardening: protect RPC execution and make social coin operations atomic.
+create or replace function public.game_social_gift(p_to_username text,p_amount bigint)
+returns bigint language plpgsql security definer set search_path=public as $$
+declare target uuid; balance_now bigint;
+begin
+ if not public.game_is_active() then raise exception 'not_active'; end if;
+ if p_amount is null or p_amount not between 1 and 100000 then raise exception 'invalid_amount'; end if;
+ select id into target from public.game_profiles where username=lower(trim(coalesce(p_to_username,''))) and status='active';
+ if target is null or target=auth.uid() then raise exception 'invalid_recipient'; end if;
+ perform p.id from public.game_profiles p where p.id in (auth.uid(),target) order by p.id for update;
+ update public.game_profiles set coins=coins-p_amount,updated_at=now()
+  where id=auth.uid() and coins>=p_amount returning coins into balance_now;
+ if not found then raise exception 'insufficient_coins'; end if;
+ update public.game_profiles set coins=coins+p_amount,updated_at=now() where id=target;
+ insert into public.game_coin_ledger(user_id,delta,reason)
+ values(auth.uid(),-p_amount,'social_gift_sent'),(target,p_amount,'social_gift_received');
+ return balance_now;
+end $$;
+create or replace function public.game_social_group_donate(p_group uuid,p_amount bigint)
+returns bigint language plpgsql security definer set search_path=public as $$
+declare new_balance bigint;
+begin
+ if not public.game_is_active() then raise exception 'not_active'; end if;
+ if p_amount is null or p_amount<1 or p_amount>1000000 then raise exception 'invalid_amount'; end if;
+ if not exists(select 1 from public.game_group_members where group_id=p_group and user_id=auth.uid()) then raise exception 'not_group_member'; end if;
+ update public.game_profiles set coins=coins-p_amount,updated_at=now() where id=auth.uid() and coins>=p_amount;
+ if not found then raise exception 'insufficient_coins'; end if;
+ update public.game_group_treasuries set balance=balance+p_amount,updated_at=now() where group_id=p_group returning balance into new_balance;
+ if not found then raise exception 'group_treasury_missing'; end if;
+ insert into public.game_group_coin_ledger(group_id,actor_id,delta,entry_type,note)
+ values(p_group,auth.uid(),p_amount,'donation','member_donation');
+ insert into public.game_coin_ledger(user_id,delta,reason) values(auth.uid(),-p_amount,'group_treasury_donation');
+ return new_balance;
+end $$;
+create or replace function public.game_social_following_list()
+returns jsonb language sql stable security definer set search_path=public as $$
+ select case when public.game_is_active() then
+  coalesce(jsonb_agg(p.username order by p.username),'[]'::jsonb) else '[]'::jsonb end
+ from public.game_follows f join public.game_profiles p on p.id=f.followed_id
+ where f.follower_id=auth.uid() and p.status='active';
+$$;
+revoke all on function public.game_social_groups() from public,anon;
+revoke all on function public.game_social_create_group(text,text,text) from public,anon;
+revoke all on function public.game_social_join_group(uuid) from public,anon;
+revoke all on function public.game_social_leave_group(uuid) from public,anon;
+revoke all on function public.game_social_group_snapshot(uuid) from public,anon;
+revoke all on function public.game_social_group_send(uuid,text) from public,anon;
+revoke all on function public.game_social_follow(text,boolean) from public,anon;
+revoke all on function public.game_social_following_list() from public,anon;
+revoke all on function public.game_social_invite_to_group(uuid,text) from public,anon;
+revoke all on function public.game_social_group_donate(uuid,bigint) from public,anon;
+revoke all on function public.game_social_gift(text,bigint) from public,anon;
+grant execute on function public.game_social_groups() to authenticated;
+grant execute on function public.game_social_create_group(text,text,text) to authenticated;
+grant execute on function public.game_social_join_group(uuid) to authenticated;
+grant execute on function public.game_social_leave_group(uuid) to authenticated;
+grant execute on function public.game_social_group_snapshot(uuid) to authenticated;
+grant execute on function public.game_social_group_send(uuid,text) to authenticated;
+grant execute on function public.game_social_follow(text,boolean) to authenticated;
+grant execute on function public.game_social_following_list() to authenticated;
+grant execute on function public.game_social_invite_to_group(uuid,text) to authenticated;
+grant execute on function public.game_social_group_donate(uuid,bigint) to authenticated;
+grant execute on function public.game_social_gift(text,bigint) to authenticated;
