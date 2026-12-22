@@ -6,7 +6,7 @@ type Tab="home"|"users"|"managers"|"coins"|"games"|"chat"|"social"|"moderation"|
 type Row=Record<string,any>;
 const tabs:{id:Tab;label:string;icon:string}[]=[
  {id:"home",label:"داشبورد",icon:"⌂"},{id:"chat",label:"اتاق‌های چت",icon:"◌"},
- {id:"moderation",label:"نظارت بر گفتگوها",icon:"⬡"},{id:"games",label:"بازی‌ها و تورنمنت‌ها",icon:"🎮"},
+ {id:"moderation",label:"نظارت بر گفتگوها",icon:"⬡"},
  {id:"users",label:"بازیکنان و کاربران",icon:"♙"},{id:"social",label:"گروه‌ها",icon:"◎"},
  {id:"coins",label:"تراکنش‌ها و جوایز",icon:"▤"},{id:"settings",label:"تنظیمات دسترسی",icon:"⚙"},
  {id:"managers",label:"مدیران",icon:"♜"}
@@ -78,10 +78,10 @@ export default function AdminScreen(){
   <ScrollView horizontal={false} showsVerticalScrollIndicator={false} style={wide?{width:205,borderLeftWidth:1,borderColor:"#303548"}:s.mobileNav} contentContainerStyle={[s.tabs,wide&&{flexDirection:"column",alignItems:"stretch",padding:14},!wide&&s.mobileTabs]}>{tabs.filter(t=>t.id!=="managers"||owner).map(t=><Pressable key={t.id} onPress={()=>setTab(t.id)} style={[s.tab,wide&&s.sideTab,!wide&&s.mobileTab,tab===t.id&&s.tabOn]}><Text style={[s.tabText,tab===t.id&&s.tabTextOn,!wide&&s.mobileTabText]}>{t.icon}  {t.label}</Text></Pressable>)}</ScrollView>
   <ScrollView style={{flex:1}} contentContainerStyle={[s.body,wide&&{padding:24}]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#8c7cff"/>}>
    {!!error&&<Text style={s.error}>{error}</Text>}
-   {tab==="home"&&<><View style={s.dashTitle}><Text style={s.section}>داشبورد مدیریت کل</Text><Text style={s.muted}>نمای زنده تعاملات و بازی‌ها</Text></View>
+   {tab==="home"&&<><View style={s.dashTitle}><Text style={s.section}>داشبورد مدیریت کل</Text><Text style={s.muted}>نمای کلی سامانه و فعالیت‌های مدیریتی</Text></View>
     <View style={s.grid}>
      <Stat label="کاربران آنلاین همین اکنون" value={data.live?.online_users??0}/>
-     <Stat label="بازی‌های در حال اجرا" value={(data.rooms||[]).filter((x:Row)=>x.status==="playing"||x.status==="active").length}/>
+     <Stat label="اتاق‌های فعال" value={(data.rooms||[]).filter((x:Row)=>x.status==="playing"||x.status==="active").length}/>
      <Stat label="پیام‌های ارسالی (۲۴ ساعت)" value={stats.chat_messages_24h??0}/>
      <Stat label="گزارش‌های تخلف بررسی‌نشده" value={data.moderation?.stats?.open_cases??stats.pending_reports??0}/>
     </View>
