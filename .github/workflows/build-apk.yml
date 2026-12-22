@@ -3,11 +3,6 @@ name: Build Arena Play APK
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "frontend/**"
-      - ".github/workflows/build-apk.yml"
-    branches: [main]
 
 jobs:
   build:
