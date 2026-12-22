@@ -1,11 +1,11 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import {ActivityIndicator,Alert,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
-import {useRouter} from "expo-router";
+import {useRouter,useLocalSearchParams} from "expo-router";
 import {supabase} from "../src/lib/supabase";
 type Tab="lobby"|"friends"|"private"|"groups"|"wallet";
 const gold="#f3cf7a",muted="#9eacc2",panel="#172238",line="#344562";
 export default function Social(){
- const router=useRouter();const [tab,setTab]=useState<Tab>("lobby"),[me,setMe]=useState(""),[myId,setMyId]=useState(""),[role,setRole]=useState("player"),[coins,setCoins]=useState(0),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
+ const router=useRouter();const params=useLocalSearchParams<{tab?:string;user?:string}>();const [tab,setTab]=useState<Tab>("lobby"),[me,setMe]=useState(""),[myId,setMyId]=useState(""),[role,setRole]=useState("player"),[coins,setCoins]=useState(0),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
  const [players,setPlayers]=useState<any[]>([]),[following,setFollowing]=useState<string[]>([]),[groups,setGroups]=useState<any[]>([]),[selectedPlayer,setSelectedPlayer]=useState(""),[selectedGroup,setSelectedGroup]=useState<any>(null),[groupData,setGroupData]=useState<any>(null),[messages,setMessages]=useState<any[]>([]),[draft,setDraft]=useState("");
  const [groupName,setGroupName]=useState(""),[groupDesc,setGroupDesc]=useState(""),[visibility,setVisibility]=useState<"public"|"private">("public"),[target,setTarget]=useState(""),[amount,setAmount]=useState("10"),[inviteName,setInviteName]=useState("");
  const rpc=async(name:string,args:any={})=>{const {data,error}=await supabase.rpc(name,args);if(error)throw error;return data;};
@@ -25,7 +25,7 @@ export default function Social(){
    if(tab==="friends"){const f=await rpc("game_social_following_list");setFollowing(f||[]);}
   }catch(e){console.warn(e);}
  },[tab,selectedPlayer,selectedGroup,role,players,myId]);
- useEffect(()=>{load().catch(e=>Alert.alert("خطا",e.message));},[load]);
+ useEffect(()=>{load().catch(e=>Alert.alert("خطا",e.message));},[load]);\n useEffect(()=>{if(!loading&&params.tab==="private"&&params.user){setTab("private");setSelectedPlayer(String(params.user));}},[loading,params.tab,params.user]);
  useEffect(()=>{if(loading)return;refresh();const id=setInterval(()=>refresh(),5000);return()=>clearInterval(id);},[refresh,loading]);
  const send=async()=>{if(!draft.trim()||busy)return;setBusy(true);try{
   if(tab==="lobby")await rpc("game_chat_send_message",{p_game_key:"social",p_body:draft.trim()});
