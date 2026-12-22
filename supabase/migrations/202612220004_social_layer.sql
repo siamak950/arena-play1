@@ -273,3 +273,13 @@ create index if not exists game_private_messages_reverse_pair_idx
  on public.game_private_messages(channel,recipient_id,sender_id,id desc);
 create index if not exists game_group_coin_ledger_group_id_idx
  on public.game_group_coin_ledger(group_id,id desc);
+
+-- Restrict remaining SECURITY DEFINER chat helpers to authenticated users.
+revoke all on function public.game_chat_delete_message(bigint) from public,anon;
+revoke all on function public.game_chat_request_coin(text,text,bigint) from public,anon;
+revoke all on function public.game_chat_respond_coin_request(uuid,boolean) from public,anon;
+revoke all on function public.game_private_unread_count() from public,anon;
+grant execute on function public.game_chat_delete_message(bigint) to authenticated;
+grant execute on function public.game_chat_request_coin(text,text,bigint) to authenticated;
+grant execute on function public.game_chat_respond_coin_request(uuid,boolean) to authenticated;
+grant execute on function public.game_private_unread_count() to authenticated;
