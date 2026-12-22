@@ -55,7 +55,7 @@ function BallDropBoard({targetCup,roundNo,onDone,animate=true}:{targetCup:number
 }
 export default function OnlineCup(){
  const router=useRouter();const [uid,setUid]=useState("");const [name,setName]=useState("");const [coins,setCoins]=useState(0);
- const [roomId,setRoomId]=useState("");const [joinCode,setJoinCode]=useState("");const [capacity,setCapacity]=useState(2);
+ const [roomId,setRoomId]=useState("");const [joinCode,setJoinCode]=useState("");const [capacity,setCapacity]=useState(2);const [roomBet,setRoomBet]=useState(10);
  const [snap,setSnap]=useState<Snap|null>(null);const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [revealedCup,setRevealedCup]=useState<number|null>(null);const [revealedRound,setRevealedRound]=useState(0);const [dropDone,setDropDone]=useState(false);
  const refresh=useCallback(async()=>{
   const {data:{session}}=await supabase.auth.getSession();if(!session){router.replace("/auth");return;}
@@ -67,7 +67,7 @@ export default function OnlineCup(){
  useEffect(()=>{if(!roomId)return;const t=setInterval(()=>void refresh(),2500);return()=>clearInterval(t);},[roomId,refresh]);
  useEffect(()=>{if(snap?.room.status==="waiting"){setRevealedCup(null);setDropDone(false);return;}if(!roomId||snap?.room.status!=="playing"||!snap.round?.round_no||revealedRound===snap.round.round_no)return;let live=true;supabase.rpc("game_room_reveal_target",{p_room:roomId}).then(({data,error:e})=>{if(!live)return;if(e){setError(e.message);return;}setRevealedCup(Number(data));setRevealedRound(snap.round!.round_no);});return()=>{live=false;};},[roomId,snap?.room.status,snap?.round?.round_no,revealedRound]);
  const act=async(fn:()=>Promise<any>)=>{if(busy)return;setBusy(true);setError("");try{const {data:{user},error:e}=await supabase.auth.getUser();if(e||!user)throw e||new Error("ابتدا وارد حساب شو");const r=await fn();if(r.error)throw r.error;await supabase.rpc("game_track_action",{p_action:"game_submit"});await refresh();}catch(e:any){setError(e?.message||"خطا در اجرای عملیات");Alert.alert("خطا",e?.message||"عملیات انجام نشد");}finally{setBusy(false);}};
- const create=()=>act(async()=>{const c=Math.random().toString(36).slice(2,8).toUpperCase();const r=await supabase.rpc("game_create_room",{p_code:c,p_capacity:capacity,p_bet:10,p_multiplier:2});if(!r.error){setRoomId(r.data);setJoinCode(c);}return r;});
+ const create=()=>act(async()=>{const c=Math.random().toString(36).slice(2,8).toUpperCase();const r=await supabase.rpc("game_create_room",{p_code:c,p_capacity:capacity,p_bet:roomBet,p_multiplier:2});if(!r.error){setRoomId(r.data);setJoinCode(c);}return r;});
  const join=()=>act(async()=>{const r=await supabase.rpc("game_join_room",{p_code:joinCode.trim().toUpperCase()});if(!r.error)setRoomId(r.data);return r;});
  const choose=(cup:number)=>act(async()=>await supabase.rpc("game_submit_bet",{p_room:roomId,p_cup:cup}));
  const start=()=>act(async()=>await supabase.rpc("game_start_round",{p_room:roomId}));
@@ -80,7 +80,7 @@ export default function OnlineCup(){
  return <ScrollView contentContainerStyle={s.page}>
  <Pressable onPress={()=>router.back()}><Text style={s.back}>‹ بازگشت</Text></Pressable>
  <Text style={s.brand}>اتاق آنلاین توپ و لیوان</Text><Text style={s.sub}>{name||"بازیکن"} • موجودی: {coins} سکه</Text>
- {!room&&<><View style={s.panel}><Text style={s.heading}>ساخت اتاق</Text><View style={s.row}>{[2,5,10].map(n=><Pressable key={n} onPress={()=>setCapacity(n)} style={[s.small,n===capacity&&s.active]}><Text style={s.txt}>{n} نفر</Text></Pressable>)}</View><Pressable disabled={busy} onPress={create} style={s.button}><Text style={s.btnTxt}>ساخت اتاق جدید</Text></Pressable></View>
+ {!room&&<><View style={s.panel}><Text style={s.heading}>ساخت اتاق</Text><View style={s.row}>{[2,5,10].map(n=><Pressable key={n} onPress={()=>setCapacity(n)} style={[s.small,n===capacity&&s.active]}><Text style={s.txt}>{n} نفر</Text></Pressable>)}</View><Text style={s.txt}>مبلغ ورودی هر بازیکن</Text><View style={s.row}>{[5,10,25,50,100].map(n=><Pressable key={n} onPress={()=>setRoomBet(n)} style={[s.small,n===roomBet&&s.active]}><Text style={s.txt}>{n}</Text></Pressable>)}</View><Pressable disabled={busy||coins<roomBet} onPress={create} style={[s.button,coins<roomBet&&s.disabled]}><Text style={s.btnTxt}>ساخت اتاق • شرط {roomBet} سکه</Text></Pressable></View>
  <View style={s.panel}><Text style={s.heading}>ورود با کد</Text><TextInput value={joinCode} onChangeText={setJoinCode} autoCapitalize="characters" placeholder="کد دعوت" placeholderTextColor="#849187" style={s.input}/><Pressable disabled={busy||joinCode.trim().length<5} onPress={join} style={s.button}><Text style={s.btnTxt}>پیوستن</Text></Pressable></View></>}
  {room&&<><View style={s.panel}><Text style={s.heading}>کد دعوت: {room.code}</Text><Text style={s.txt}>وضعیت: {room.status==="waiting"?"در انتظار":room.status==="playing"?"در حال بازی":"پایان دور"}</Text><Text style={s.txt}>بازیکنان {snap?.players.length}/{room.capacity} • ورودی {room.bet} سکه</Text>
  {snap?.players.map(p=><Text key={p.user_id} style={s.player}>{p.username} {p.user_id===room.owner_id?"👑":""} {p.ready?"✓ آماده":"در انتظار انتخاب"}</Text>)}</View>
