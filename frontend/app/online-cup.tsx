@@ -39,7 +39,7 @@ function BallDropBoard({targetCup,roundNo,onDone,animate=true}:{targetCup:number
    if(cancelled)return;setDone(true);doneRef.current();
   })();
   return()=>{cancelled=true;};
- },[targetCup,roundNo,animate]);
+ },[targetCup,roundNo,animate,boardWidth]);
  return <View style={d.stage}>
   <View style={d.topline}><Text style={d.stageTitle}>میدان سقوط سه‌بعدی</Text><Text style={d.stageTag}>۳D • فنرهای جهنده</Text></View>
   <View style={d.board} onLayout={e=>setBoardWidth(e.nativeEvent.layout.width)}>
