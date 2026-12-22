@@ -19,7 +19,9 @@ function BallDropBoard({targetCup,roundNo,onDone,animate=true}:{targetCup:number
     if(cancelled)return;
     const progress=(row+1)/8;
     const drift=Math.sin((row+1)*1.45)*19*(1-progress);
-    const x=finalX*progress+drift;
+    const collisionSide=(row%2===0?1:-1);
+    const impact=collisionSide*(row%3===0?11:6)*(1-progress);
+    const x=finalX*progress+drift+impact;
     const y=22+(row+1)*31;
     await wait(Animated.parallel([
      Animated.timing(pos.x,{toValue:x,duration:245,easing:Easing.out(Easing.cubic),useNativeDriver:false}),
