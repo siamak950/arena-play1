@@ -7,14 +7,14 @@ type Snap={room:{id:string;code:string;owner_id:string;capacity:number;bet:numbe
 function BallDropBoard({targetCup,roundNo,onDone,animate=true}:{targetCup:number|null;roundNo:number;onDone:()=>void;animate?:boolean}){
  const pos=useRef(new Animated.ValueXY({x:0,y:-12})).current;
  const doneRef=useRef(onDone);doneRef.current=onDone;
- const [done,setDone]=useState(false);
+ const [done,setDone]=useState(false);\n const [boardWidth,setBoardWidth]=useState(300);
  useEffect(()=>{
   if(targetCup===null||targetCup<0||targetCup>9)return;
-  if(!animate){pos.setValue({x:(targetCup-4.5)*29,y:278});setDone(true);return;}
+  if(!animate){pos.setValue({x:((targetCup+.5)/10-.5)*boardWidth,y:278});setDone(true);return;}
   let cancelled=false;setDone(false);pos.setValue({x:0,y:-12});
   const wait=(animation:Animated.CompositeAnimation)=>new Promise<void>(resolve=>animation.start(()=>resolve()));
   (async()=>{
-   const finalX=(targetCup-4.5)*29;
+   const finalX=((targetCup+.5)/10-.5)*boardWidth;
    for(let row=0;row<8;row++){
     if(cancelled)return;
     const progress=(row+1)/8;
@@ -24,25 +24,25 @@ function BallDropBoard({targetCup,roundNo,onDone,animate=true}:{targetCup:number
     const x=finalX*progress+drift+impact;
     const y=22+(row+1)*31;
     await wait(Animated.parallel([
-     Animated.timing(pos.x,{toValue:x,duration:245,easing:Easing.out(Easing.cubic),useNativeDriver:false}),
-     Animated.timing(pos.y,{toValue:y,duration:245,easing:Easing.inOut(Easing.quad),useNativeDriver:false})
+     Animated.timing(pos.x,{toValue:x,duration:430,easing:Easing.inOut(Easing.sin),useNativeDriver:false}),
+     Animated.timing(pos.y,{toValue:y,duration:430,easing:Easing.inOut(Easing.sin),useNativeDriver:false})
     ]));
     if([1,4,6].includes(row)){
      await wait(Animated.sequence([
-      Animated.timing(pos.y,{toValue:y+7,duration:85,useNativeDriver:false}),
-      Animated.spring(pos.y,{toValue:y,speed:22,bounciness:13,useNativeDriver:false})
+      Animated.timing(pos.y,{toValue:y+7,duration:140,useNativeDriver:false}),
+      Animated.spring(pos.y,{toValue:y,speed:16,bounciness:7,useNativeDriver:false})
      ]));
     }
    }
    if(cancelled)return;
-   await wait(Animated.spring(pos,{toValue:{x:finalX,y:278},speed:15,bounciness:7,useNativeDriver:false}));
+   await wait(Animated.spring(pos,{toValue:{x:finalX,y:278},speed:12,bounciness:4,useNativeDriver:false}));
    if(cancelled)return;setDone(true);doneRef.current();
   })();
   return()=>{cancelled=true;};
  },[targetCup,roundNo,animate]);
  return <View style={d.stage}>
   <View style={d.topline}><Text style={d.stageTitle}>میدان سقوط سه‌بعدی</Text><Text style={d.stageTag}>۳D • فنرهای جهنده</Text></View>
-  <View style={d.board}>
+  <View style={d.board} onLayout={e=>setBoardWidth(e.nativeEvent.layout.width)}>
    {Array.from({length:8},(_,row)=><View key={row} style={d.pegRow}>
     {Array.from({length:row%2?9:10},(_,col)=>{
      const spring=(row*3+col)%5===0;
