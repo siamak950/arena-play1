@@ -60,7 +60,7 @@ export default function Conversation(){
       <View style={[s.bubble,mine?s.mine:s.other]}>
        {!mine&&kind==="group"&&<Text style={s.sender}>{m.username||m.sender||"عضو گروه"}</Text>}
        <Text style={s.body}>{m.body||m.message||""}</Text>
-       <View style={s.meta}><Text style={s.time}>{fmt(m.created_at||m.sent_at)}</Text>{mine&&<Text style={s.ticks}>✓✓</Text>}</View>
+       <View style={s.meta}><Text style={s.time}>{fmt(m.created_at||m.sent_at)}</Text>{mine&&<Text style={[s.ticks,m.read_at?s.ticksRead:null]}>{m.read_at?"✓✓":"✓"}</Text>}</View>
       </View>
      </View>;
     })}
@@ -86,7 +86,7 @@ const s=StyleSheet.create({
  bubble:{maxWidth:"86%",minWidth:80,paddingHorizontal:11,paddingTop:8,paddingBottom:6,borderRadius:14,marginVertical:2,elevation:1},
  mine:{backgroundColor:"#2b5270",borderBottomRightRadius:4,borderWidth:1,borderColor:"#345f7b"},other:{backgroundColor:"#1d2c38",borderBottomLeftRadius:4,borderWidth:1,borderColor:"#273b4b"},
  sender:{color:"#79c9ba",fontSize:11,fontWeight:"900",marginBottom:4},body:{color:"#f1f5f7",fontSize:15,lineHeight:22},
- meta:{flexDirection:"row",justifyContent:"flex-end",alignItems:"center",gap:5,marginTop:3},time:{color:"#a9bac5",fontSize:9},ticks:{color:"#8ad5d0",fontSize:10},
+ meta:{flexDirection:"row",justifyContent:"flex-end",alignItems:"center",gap:5,marginTop:3},time:{color:"#a9bac5",fontSize:9},ticks:{color:"#9aabb7",fontSize:10},ticksRead:{color:"#55c9e8"},
  empty:{alignSelf:"center",alignItems:"center",marginTop:100,backgroundColor:"#1b2b37",padding:22,borderRadius:18},emptyEmoji:{fontSize:30},emptyTitle:{color:"#edf3f6",fontWeight:"800",marginTop:8},
  loading:{flex:1,alignItems:"center",justifyContent:"center",gap:10},sub:{color:"#9eb1bf",fontSize:12},
  composer:{minHeight:64,backgroundColor:"#17212b",flexDirection:"row",alignItems:"flex-end",paddingHorizontal:8,paddingVertical:9,gap:7,borderTopWidth:1,borderTopColor:"#263746"},
