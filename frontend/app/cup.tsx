@@ -1,7 +1,8 @@
-import {useEffect,useRef,useState} from "react";
-import {Alert,Animated,Easing,Pressable,StyleSheet,Text,View} from "react-native";
+import {useEffect,useState} from "react";
+import {Alert,Pressable,StyleSheet,Text,View} from "react-native";
 import {useRouter} from "expo-router";
 import {supabase} from "../src/lib/supabase";
+import PhysicsDropBoard from "../src/components/PhysicsDropBoard";
 const BETS=[5,10,25,50,100];
 const ROWS=8;
 function Ball(){return <View style={s.ball}><View style={s.ballDark}/><View style={s.ballStripe}/><View style={s.ballGlint}/><View style={s.ballCore}/></View>}
@@ -10,39 +11,12 @@ function Cup({selected,won}:{selected:boolean;won:boolean}){return <View style={
 export default function CupGame(){
  const router=useRouter();
  const [chosen,setChosen]=useState<number|null>(null),[target,setTarget]=useState<number|null>(null);
- const [bet,setBet]=useState(10),[coins,setCoins]=useState(0);
+ const [bet,setBet]=useState(10),[coins,setCoins]=useState(0),[won,setWon]=useState(false);
  const [phase,setPhase]=useState<"ready"|"dropping"|"result">("ready");
  const [message,setMessage]=useState("یک لیوان را انتخاب کن، مبلغ شرط را مشخص کن و شروع بزن.");
  const [busy,setBusy]=useState(false);
  const [boardWidth,setBoardWidth]=useState(300);
- const pos=useRef(new Animated.ValueXY({x:0,y:-18})).current;
- const scale=useRef(new Animated.Value(1)).current;
  useEffect(()=>{let live=true;(async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user)return;const {data}=await supabase.from("game_profiles").select("coins").eq("id",user.id).maybeSingle();if(live&&data)setCoins(Number(data.coins)||0);})();return()=>{live=false;};},[]);
- const wait=(a:Animated.CompositeAnimation)=>new Promise<void>(resolve=>a.start(()=>resolve()));
- const animateBall=async(index:number)=>{
-  pos.setValue({x:0,y:-18});scale.setValue(1);
-  const end=((index+.5)/5-.5)*boardWidth;
-  for(let row=0;row<ROWS;row++){
-   const p=(row+1)/ROWS;
-   const base=end*p;
-   const side=(row%2===0?1:-1);
-   const rebound=row===ROWS-1?0:side*(17+Math.sin(row*1.7)*3)*(1-p*.45);
-   const x=Math.max(-boardWidth*.46,Math.min(boardWidth*.46,base+rebound));
-   const y=18+(row+1)*27;
-   await wait(Animated.parallel([
-    Animated.timing(pos,{toValue:{x,y},duration:430,easing:Easing.inOut(Easing.sin),useNativeDriver:false}),
-    Animated.sequence([
-     Animated.timing(scale,{toValue:.91,duration:210,useNativeDriver:false}),
-     Animated.timing(scale,{toValue:1.04,duration:110,useNativeDriver:false}),
-     Animated.timing(scale,{toValue:1,duration:110,useNativeDriver:false})
-    ])
-   ]));
-  }
-  await wait(Animated.parallel([
-   Animated.timing(pos,{toValue:{x:end,y:238},duration:520,easing:Easing.out(Easing.cubic),useNativeDriver:false}),
-   Animated.sequence([Animated.timing(scale,{toValue:1.12,duration:180,useNativeDriver:false}),Animated.timing(scale,{toValue:.94,duration:180,useNativeDriver:false}),Animated.timing(scale,{toValue:1,duration:160,useNativeDriver:false})])
-  ]));
- };
  const start=async()=>{
   if(chosen===null){Alert.alert("انتخاب لیوان","اول یکی از پنج لیوان را انتخاب کن.");return;}
   if(busy||phase==="dropping")return;
@@ -51,16 +25,15 @@ export default function CupGame(){
    const {data,error}=await supabase.rpc("game_solo_cup_play",{p_bet:bet,p_cup:chosen});
    if(error)throw error;
    if(!data||!Number.isInteger(Number(data.target))||Number(data.target)<0||Number(data.target)>4)throw new Error("پاسخ سرور برای نتیجه بازی معتبر نیست.");
-   await animateBall(Number(data.target));
-   setTarget(Number(data.target));setCoins(Number(data.balance)||0);setPhase("result");
-   setMessage(data.won?"آفرین! توپ زیر انتخاب تو فرود آمد. جایزه ۴ برابر به موجودی اضافه شد.":"توپ به لیوان دیگری افتاد. این دور را باختی.");
+   setWon(Boolean(data.won));setTarget(Number(data.target));setCoins(Number(data.balance)||0);
+   setMessage("توپ در مسیر برخورد با میله‌هاست...");
   }catch(e:any){
    setPhase("ready");setMessage("شرط ثبت نشد. دوباره تلاش کن.");
    Alert.alert("خطا",e?.message==="insufficient_coins"?"سکه کافی نداری.":e?.message||"ارتباط با سرور برقرار نشد.");
    const {data:{user}}=await supabase.auth.getUser();if(user){const {data}=await supabase.from("game_profiles").select("coins").eq("id",user.id).maybeSingle();if(data)setCoins(Number(data.coins)||0);}
   }finally{setBusy(false);}
  };
- const reset=()=>{setChosen(null);setTarget(null);setPhase("ready");pos.setValue({x:0,y:-18});scale.setValue(1);setMessage("لیوان بعدی را انتخاب کن.");};
+ const reset=()=>{setChosen(null);setTarget(null);setWon(false);setPhase("ready");setMessage("لیوان بعدی را انتخاب کن.");};
  return <View style={s.screen}>
   <View style={s.sidebar}>
    <Pressable onPress={()=>router.back()} style={s.menuBtn}><Text style={s.menuText}>‹ بازگشت</Text></Pressable>
@@ -74,11 +47,7 @@ export default function CupGame(){
   </View>
   <View style={s.gameArea}>
    <Text style={s.gameTitle}>ARENA PLAY</Text><Text style={s.gameSubtitle}>مسیر سقوط توپ • ۸ ردیف برخورد • ۵ خروجی</Text>
-   <View style={s.machine}><View style={s.board} onLayout={e=>setBoardWidth(e.nativeEvent.layout.width)}>
-    {Array.from({length:ROWS},(_,row)=><View key={row} style={s.pegRow}>{Array.from({length:row%2?6:7},(_,col)=><Peg key={col} spring={(row*3+col)%7===0}/>)}</View>)}
-    <Animated.View style={[s.movingBall,{transform:[{translateX:pos.x},{translateY:pos.y},{scale}]}]}><Ball/></Animated.View>
-   </View>
-   <View style={s.cups}>{Array.from({length:5},(_,i)=><Pressable key={i} disabled={phase!=="ready"} onPress={()=>{setChosen(i);setMessage("جایگاه انتخاب شد. شروع بازی را بزن.");}} style={[s.cupSlot,chosen===i&&s.slotSelected]}><Cup selected={chosen===i} won={phase==="result"&&target===i}/><Text style={[s.cupNo,chosen===i&&s.cupNoSelected]}>{i+1}</Text></Pressable>)}</View></View>
+   <PhysicsDropBoard cupCount={5} targetCup={target} roundNo={target===null?0:1} selectedCup={chosen} selectable={phase==="ready"} onSelectCup={i=>{setChosen(i);setMessage("جایگاه انتخاب شد. شروع بازی را بزن.");}} onDone={()=>{setPhase("result");setMessage(won?"آفرین! توپ زیر انتخاب تو فرود آمد. جایزه ۴ برابر به موجودی اضافه شد.":"توپ به لیوان دیگری افتاد. این دور را باختی.");}}/>
    <Text style={s.note}>فقط سکه داخلی، بدون پول واقعی</Text>
   </View>
  </View>;
