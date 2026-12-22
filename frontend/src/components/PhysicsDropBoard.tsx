@@ -50,7 +50,7 @@ function makePath(width:number,count:number,target:number):Point[]{
  }
  const points=best?.points||[{x:width/2,y:8},{x:(target+.5)*width/count,y:FIELD_H}];
  const endX=(target+.5)*width/count;
- points.push({x:endX,y:FIELD_H+30});
+ points.push({x:points[points.length-1].x,y:FIELD_H+28});
  return points;
 }
 
@@ -99,13 +99,13 @@ export default function PhysicsDropBoard({cupCount,targetCup,roundNo,onDone,anim
 const z=StyleSheet.create({
  shell:{width:"100%",height:STAGE_H,backgroundColor:"#0b1424",borderRadius:22,borderWidth:1,borderColor:"#536b8e",padding:10,overflow:"hidden",shadowColor:"#8cbcff",shadowOpacity:.2,shadowRadius:16,elevation:10},
  header:{height:34,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},title:{color:"#f6d995",fontWeight:"900",fontSize:12},caption:{color:"#9db3d1",fontSize:9},
- field:{height:FIELD_H,position:"relative",backgroundColor:"#0e1c30",borderRadius:15,borderWidth:1,borderColor:"#2c4667",overflow:"hidden"},
+ field:{height:FIELD_H,position:"relative",backgroundColor:"#0e1c30",borderRadius:15,borderWidth:1,borderColor:"#2c4667",overflow:"visible",zIndex:3},
  peg:{position:"absolute",width:12,height:14,borderRadius:8,backgroundColor:"#9fb4ca",borderWidth:1,borderColor:"#f0f7ff",borderBottomWidth:3,borderBottomColor:"#41556f",alignItems:"center",justifyContent:"center",shadowColor:"#d8eaff",shadowOpacity:.65,shadowRadius:5,elevation:5},
  spring:{width:16,height:16,borderRadius:7,backgroundColor:"#bd8137",borderColor:"#ffe0a2",borderBottomColor:"#70451f"},
  pegLight:{width:4,height:4,borderRadius:3,backgroundColor:"#fff"},
- ball:{position:"absolute",top:0,left:"50%",marginLeft:-11,width:22,height:22,borderRadius:12,backgroundColor:"#ed354e",borderWidth:2,borderColor:"#ffc2c9",shadowColor:"#ff3658",shadowOpacity:1,shadowRadius:12,elevation:16,overflow:"hidden"},
+ ball:{position:"absolute",top:0,left:"50%",marginLeft:-11,width:22,height:22,borderRadius:12,backgroundColor:"#ed354e",borderWidth:2,borderColor:"#ffc2c9",shadowColor:"#ff3658",shadowOpacity:1,shadowRadius:12,elevation:16,overflow:"hidden",zIndex:20},
  ballShadow:{position:"absolute",right:0,bottom:0,width:16,height:16,borderRadius:9,backgroundColor:"#8c0c2a"},ballShine:{position:"absolute",left:4,top:3,width:7,height:5,borderRadius:5,backgroundColor:"#fff"},
- cups:{height:61,flexDirection:"row",gap:3,alignItems:"flex-end",paddingTop:5},
+ cups:{height:61,flexDirection:"row",gap:3,alignItems:"flex-end",paddingTop:5,zIndex:1},
  cup:{flex:1,height:49,borderRadius:6,borderBottomLeftRadius:14,borderBottomRightRadius:14,backgroundColor:"#8098b4",borderWidth:1,borderColor:"#e4f1ff",borderBottomWidth:5,borderBottomColor:"#344b68",alignItems:"center",justifyContent:"center",overflow:"hidden"},
  rim:{position:"absolute",top:0,left:-2,right:-2,height:9,borderRadius:7,backgroundColor:"#eaf5ff",borderWidth:1,borderColor:"#fff"},
  cupText:{color:"#f3f7ff",fontSize:11,fontWeight:"900",marginTop:8},selected:{backgroundColor:"#b18b43",borderColor:"#ffe2a1"},selectedText:{color:"#191b22"},winner:{backgroundColor:"#268f69",borderColor:"#b4ffda",borderBottomColor:"#15573f"},winText:{color:"#fff"},
