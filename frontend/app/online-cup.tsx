@@ -7,7 +7,8 @@ type Snap={room:{id:string;code:string;owner_id:string;capacity:number;bet:numbe
 function BallDropBoard({targetCup,roundNo,onDone,animate=true}:{targetCup:number|null;roundNo:number;onDone:()=>void;animate?:boolean}){
  const pos=useRef(new Animated.ValueXY({x:0,y:-12})).current;
  const doneRef=useRef(onDone);doneRef.current=onDone;
- const [done,setDone]=useState(false);\n const [boardWidth,setBoardWidth]=useState(300);
+ const [done,setDone]=useState(false);
+ const [boardWidth,setBoardWidth]=useState(300);
  useEffect(()=>{
   if(targetCup===null||targetCup<0||targetCup>9)return;
   if(!animate){pos.setValue({x:((targetCup+.5)/10-.5)*boardWidth,y:278});setDone(true);return;}
