@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useState} from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 import {ActivityIndicator,Alert,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {useRouter} from "expo-router";
 import {supabase} from "../src/lib/supabase";
@@ -43,7 +43,8 @@ export default function Social(){
  const invite=async()=>{try{await rpc("game_social_invite_to_group",{p_group:selectedGroup.id,p_username:inviteName.trim()});setInviteName("");const x=await rpc("game_social_group_snapshot",{p_group:selectedGroup.id});setGroupData(x);Alert.alert("عضو اضافه شد","بازیکن به گروه اضافه شد.");}catch(e:any){Alert.alert("دعوت ناموفق",e.message);}};
  const favoriteGroup=async()=>{try{const next=!selectedGroup.favorite;await rpc("game_social_favorite_group",{p_group:selectedGroup.id,p_favorite:next});setSelectedGroup((v:any)=>({...v,favorite:next}));setGroups((v:any[])=>v.map(g=>g.id===selectedGroup.id?{...g,favorite:next}:g));}catch(e:any){Alert.alert("خطا",e.message);}};
  const tabs:[Tab,string][]=[["lobby","عمومی"],["friends","دوستان"],["private","خصوصی"],["groups","گروه‌ها"],["wallet","سکه"]];
- const chat=<ScrollView style={s.chat} contentContainerStyle={{gap:9,padding:10}}>{messages.length===0&&<Text style={s.empty}>هنوز پیامی نیست. تو شروع کن ✨</Text>}{messages.map((m,i)=><View key={String(m.id||i)} style={[s.bubble,(m.mine||m.username===me)?s.mine:s.other]}><Text style={s.gold}>{m.mine||m.username===me?"تو":m.username||m.sender||"بازیکن"}</Text><Text style={s.msg}>{m.body}</Text><Text style={s.time}>{m.created_at?new Date(m.created_at).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"}):""}</Text></View>)}</ScrollView>;
+ const chatRef=useRef<ScrollView>(null);
+ const chat=<ScrollView ref={chatRef} onContentSizeChange={()=>chatRef.current?.scrollToEnd({animated:true})} style={s.chat} contentContainerStyle={{gap:9,padding:10}}>{messages.length===0&&<Text style={s.empty}>هنوز پیامی نیست. تو شروع کن ✨</Text>}{messages.map((m,i)=><View key={String(m.id||i)} style={[s.bubble,(m.mine||m.username===me)?s.mine:s.other]}><Text style={s.gold}>{m.mine||m.username===me?"تو":m.username||m.sender||"بازیکن"}</Text><Text style={s.msg}>{m.body}</Text><Text style={s.time}>{m.created_at?new Date(m.created_at).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"}):""}</Text></View>)}</ScrollView>;
  const composer=<View style={s.compose}><TextInput value={draft} onChangeText={setDraft} placeholder="پیامت رو بنویس..." placeholderTextColor="#71809a" style={s.input}/><Pressable onPress={send} disabled={busy} style={s.send}><Text style={{color:"#161b27",fontSize:20,fontWeight:"900"}}>➤</Text></Pressable></View>;
  if(loading)return <View style={s.center}><ActivityIndicator color={gold}/><Text style={s.caption}>در حال آماده‌سازی فضای اجتماعی...</Text></View>;
  return <KeyboardAvoidingView style={s.page} behavior={Platform.OS==="ios"?"padding":undefined}>
