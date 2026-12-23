@@ -46,7 +46,13 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 #people div{padding:8px;border-bottom:1px solid #ffffff1c}#people div:before{content:'●';color:#4dff7c;margin-left:8px}
 #end{position:absolute;inset:0;z-index:5;background:#10201cee;display:none;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;line-height:2}
 #roomstatus{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 108px);left:50%;transform:translateX(-50%);background:#10201cdd;border:1px solid #c99c52;border-radius:20px;padding:5px 12px;font-size:11px;white-space:nowrap;color:#f7e9c6}
-#modeBtn{display:block;width:100%;margin-bottom:8px;background:#17604b;color:#fff;font-size:13px;font-weight:bold;white-space:nowrap}
+#modeBtn{display:block;width:100%;margin-bottom:8px;background:#17604b;color:#fff;font-size:13px;font-weight:bold;white-space:nowrap}#playersMenuBtn{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 108px);right:8px;background:#174b3a;border:1px solid #c99c52;color:#ffe4a0;font-size:12px;padding:7px 10px}
+#playersDrawer{position:absolute;z-index:12;top:0;bottom:0;right:0;width:min(330px,88vw);background:#102820f7;border-left:2px solid #c99c52;box-shadow:-12px 0 35px #0009;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 14px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);overflow:auto}
+#playersDrawer.open{display:flex}#playersShade{position:absolute;inset:0;z-index:11;background:#0009;display:none}#playersShade.open{display:block}
+#playersDrawer h3{color:#f5d88d;text-align:center;margin:8px 0 12px}#playersClose{align-self:flex-start}
+#playersList{display:grid;gap:6px;margin:8px 0}#playersList button{display:flex;justify-content:space-between;align-items:center;text-align:right;padding:10px}
+#playersList button.sel{background:#9a702c;color:#fff4d4}#playerGiftAmount,#playerGiftNote{width:100%;margin:5px 0}
+#playerGiftStatus{font-size:11px;color:#f2d58f;line-height:1.8;text-align:center;margin:7px 0}
 #weatherBtn{background:#28533b;color:#f7e9c6;border:1px solid #c99c52;font-size:13px;white-space:nowrap}
 #weatherMenu{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 118px);left:50%;right:auto;transform:translateX(-50%);width:min(280px,calc(100% - 24px));display:none;grid-template-columns:repeat(2,1fr);gap:6px;padding:9px;background:#102820f2;border:1px solid #c99c52;border-radius:14px}
 #weatherMenu.open{display:grid}
@@ -71,7 +77,7 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 <div class="stats"><div>موجودی اصلی<b id="sc">در حال دریافت...</b></div><div>برده‌اید<b id="sw"></b></div><div>باخته‌اید<b id="sl"></b></div><button id="out">پایان</button></div>
 <div class="o" id="wind"></div><div class="o" id="pot"></div><div class="o" id="time"></div><button type="button" class="o" id="tehranClock" style="pointer-events:auto;top:calc(env(safe-area-inset-top,0px) + 86px);left:50%;transform:translateX(-50%);background:#10201cdd;border:1px solid #c99c52;border-radius:12px;padding:4px 10px;font-size:12px;white-space:nowrap">تهران · در حال دریافت...</button><div id="roomstatus">در حال اتصال به میدان زنده...</div>
 <div class="o" id="pop"></div><div class="o" id="msg"></div><div id="pw"><i></i></div>
-<div id="feed"></div><div id="weatherMenu"><button data-weather="auto" class="active">🌐 خودکار تهران</button><button data-weather="clear">☀️ بدون بارش</button><button data-weather="rain">🌧️ باران</button><button data-weather="snow">❄️ برف</button></div>
+<button id="playersMenuBtn">👥 پلیرها</button><div id="playersShade"></div><aside id="playersDrawer"><button id="playersClose">✕ بستن</button><h3>👥 پلیرهای میدان</h3><div id="playersList">برای دریافت فهرست، کمی صبر کن...</div><input id="playerGiftAmount" type="number" min="1" max="100000" step="1" placeholder="تعداد سکه هدیه"><input id="playerGiftNote" maxlength="160" placeholder="پیام اختیاری برای مدیر"><button id="playerGiftSend">🎁 ارسال هدیه</button><div id="playerGiftStatus">بازیکن را انتخاب کن.</div></aside><div id="feed"></div><div id="weatherMenu"><button data-weather="auto" class="active">🌐 خودکار تهران</button><button data-weather="clear">☀️ بدون بارش</button><button data-weather="rain">🌧️ باران</button><button data-weather="snow">❄️ برف</button></div>
 <div id="dock"><button id="chatBtn" aria-label="چت">💬<span id="badge"></span></button><button id="fire" disabled>🏹 نگه دار و رها کن</button><button id="snd" aria-label="صدا">🔊</button><button id="watchGame" aria-label="تماشای بازی بازیکنان">🎥 تماشای بازی</button></div>
 <section id="sheet">
 <nav><button data-t="chatTab" class="on">چت</button><button data-t="scoreTab">امتیازها</button><button data-t="onTab">آنلاین <span id="onl"></span></button><button id="close">✕</button></nav>
@@ -456,6 +462,36 @@ R.render(S,cam)}
 requestAnimationFrame(frame);
 $('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'🔇':'🔊'};
 
+let chosenGiftPlayer=null;
+async function loadPlayersDrawer(){
+ const box=$('playersList');if(!walletReady){box.textContent='برای دیدن پلیرها و هدیه سکه ابتدا وارد حساب شو.';return;}
+ box.textContent='در حال دریافت فهرست پلیرها...';const {data,error}=await arenaClient.rpc('game_private_players');
+ if(error){box.textContent='دریافت فهرست ناموفق بود: '+error.message;return;}
+ const list=Array.isArray(data)?data:[];box.replaceChildren();chosenGiftPlayer=null;
+ if(!list.length){box.textContent='فعلاً پلیر فعالی برای نمایش نیست.';return;}
+ list.forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent=(p.role==='owner'?'👑 مدیر اصلی':p.role==='manager'?'🛡️ مدیر':'🏹 بازیکن')+' · @'+p.username;b.onclick=()=>{chosenGiftPlayer=p;box.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('playerGiftStatus').textContent='گیرنده انتخاب شد: @'+p.username;};box.append(b);});
+}
+async function sendPlayerGift(){
+ if(!walletReady||!chosenGiftPlayer){$('playerGiftStatus').textContent='ابتدا وارد حساب شو و یک پلیر انتخاب کن.';return;}
+ const amount=Number($('playerGiftAmount').value),note=$('playerGiftNote').value.trim();
+ if(!Number.isSafeInteger(amount)||amount<1||amount>100000){$('playerGiftStatus').textContent='تعداد سکه باید عدد صحیح بین ۱ تا ۱۰۰٬۰۰۰ باشد.';return;}
+ const btn=$('playerGiftSend');btn.disabled=true;btn.textContent='در حال ارسال...';
+ try{
+  if(chosenGiftPlayer.role==='manager'||chosenGiftPlayer.role==='owner'){
+   const {error}=await arenaClient.rpc('game_submit_manager_gift',{p_manager:chosenGiftPlayer.id,p_amount:amount,p_note:note});if(error)throw error;
+   $('playerGiftStatus').textContent='درخواست هدیه ثبت شد؛ پس از تأیید مدیر واریز می‌شود و در صورت رد، سکه برمی‌گردد.';
+  }else{
+   const {error}=await arenaClient.rpc('game_social_gift',{p_to_username:chosenGiftPlayer.username,p_amount:amount});if(error)throw error;
+   $('playerGiftStatus').textContent='هدیه با موفقیت به @'+chosenGiftPlayer.username+' منتقل شد.';
+  }
+  $('playerGiftAmount').value='';$('playerGiftNote').value='';await refreshMainWallet();
+ }catch(e){const m=e?.message||'خطای نامشخص';$('playerGiftStatus').textContent=m.includes('insufficient_coins')?'موجودی سکه کافی نیست.':m.includes('players_only')?'ارسال درخواست هدیه به مدیر فقط برای حساب بازیکن مجاز است.':'ارسال هدیه ناموفق بود: '+m;}
+ finally{btn.disabled=false;btn.textContent='🎁 ارسال هدیه';}
+}
+$('playersMenuBtn').onclick=()=>{$('playersDrawer').classList.add('open');$('playersShade').classList.add('open');void loadPlayersDrawer()};
+$('playersClose').onclick=()=>{$('playersDrawer').classList.remove('open');$('playersShade').classList.remove('open')};
+$('playersShade').onclick=$('playersClose').onclick;
+$('playerGiftSend').onclick=sendPlayerGift;
 $('modeBtn').onclick=()=>{if(spectator){$('msg').textContent=!walletReady?'برای ورود به بازی ابتدا وارد حساب اصلی شو؛ تماشا رایگان است':Number(coins)>0?'برای شروع، از وسط صفحه انگشتت را به سمت پایین بکش':'برای شرکت در مسابقه حداقل ۱ سکه در کیف پول اصلی لازم داری؛ تماشا رایگان است';return;}spectator=true;if(state==='draw')state='aim';updateModeUI();if(arenaReady)updatePresence()};
 $('out').onclick=()=>{if(spectator||state!='aim')return;state='end';$('sum').innerHTML='<h2>بازی تمام شد</h2>سکه‌ی نهایی: '+fa(coins)+'<br>امتیاز: '+fa(pts)+'<br>برده: '+fa(won)+'<br>باخته: '+fa(lost)+'<br>تعداد تیر: '+fa(shots);$('end').style.display='flex'};
 $('again').onclick=()=>{$('end').style.display='none';newWind();state='aim'};
