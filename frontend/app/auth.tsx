@@ -19,54 +19,67 @@ export default function AuthScreen(){
  setStandalone(true);setReady(true);if(!load()){const scriptId="telegram-web-app-sdk";if(!document.getElementById(scriptId)){const script=document.createElement("script");script.id=scriptId;script.src="https://telegram.org/js/telegram-web-app.js";script.async=true;document.head.appendChild(script);}timer=window.setInterval(()=>load(),150);timeout=window.setTimeout(()=>{if(alive&&!load()&&timer)window.clearInterval(timer);},10000);}return()=>{alive=false;if(timer)window.clearInterval(timer);if(timeout)window.clearTimeout(timeout);};},[]);
  const submit=async()=>{setError("");if(!initData&&!standalone){setError("اطلاعات ورود آماده نیست.");return;}const username=loginUsername.trim().replace(/^@/,"").toLowerCase();if(standalone&&!/^[a-z][a-z0-9_]{4,31}$/i.test(username)){setError("نام کاربری باید ۵ تا ۳۲ کاراکتر انگلیسی باشد.");return;}if(password.length<8){setError("رمز عبور باید حداقل ۸ کاراکتر باشد.");return;}if(mode==="register"&&password!==password2){setError("رمزهای عبور یکسان نیستند.");return;}setBusy(true);try{const endpoint=standalone?"username-auth":"telegram-auth";const payload=standalone?{action:mode,username,password}:{action:mode,initData,password,loginUsername:username};const response=await fetch(SUPABASE_URL.replace(/\/$/,"")+"/functions/v1/"+endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw new Error(result.error||"ورود انجام نشد.");if(!result.session?.access_token||!result.session?.refresh_token)throw new Error("پاسخ ورود ناقص است.");const {error:sessionError}=await supabase.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});if(sessionError)throw sessionError;if(result.profile?.status==="pending")setError("حساب در انتظار تأیید مدیر است.");void goToAccount(result.user?.id||result.profile?.id);}catch(e:any){const messages:Record<string,string>={account_not_registered:"حسابی با این تلگرام پیدا نشد. ثبت‌نام کن.",telegram_username_required:"برای ثبت‌نام باید نام کاربری تلگرام داشته باشی.",telegram_signature_invalid:"امضای تلگرام تأیید نشد. بازی را از ربات باز کن.",telegram_auth_data_expired:"اطلاعات تلگرام منقضی شده است.",invalid_password:"رمز عبور درست نیست.",invalid_login_identifier:"نام کاربری درست نیست."};setError(messages[e?.message]||e?.message||"خطا در ورود.");}finally{setBusy(false);}};
  const strength=[password.length>=8,/\d/.test(password),/[A-Z]/.test(password),/[^A-Za-z0-9]/.test(password)].filter(Boolean).length;
- useEffect(()=>{if(Platform.OS!=="web")return;const id="arena-achae-auth";if(document.getElementById(id))return;const style=document.createElement("style");style.id=id;style.textContent=`
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;900&display=swap');
-html,body,#root{min-height:100%;background:#10170f!important}
-#arena-auth-page{background:linear-gradient(180deg,rgba(13,22,14,.18),rgba(10,16,10,.94)),radial-gradient(ellipse at 50% 12%,#b58a4630,transparent 58%),#121a12!important;border:1px solid #b38a4a;box-shadow:0 20px 70px #000c;font-family:Vazirmatn,Tahoma,sans-serif}
-#arena-auth-header{background:linear-gradient(180deg,#263a29,#17251a 78%,#121b14)!important;clip-path:none!important;border-bottom:2px solid #b38a4a;position:relative}
-#arena-auth-header:before,#arena-auth-header:after{content:"";position:absolute;left:0;right:0;height:10px;border-top:1px solid #d5b66e;border-bottom:1px solid #8e6a32;opacity:.8}
-#arena-auth-header:before{top:8px}#arena-auth-header:after{bottom:8px}
-#arena-auth-go{background:linear-gradient(110deg,#8a642c,#e5c477,#a57a38)!important;border:1px solid #f1d89b;color:#172016}
+
+ const [targetPulse]=useState(new Animated.Value(0));
+ useEffect(()=>{const animation=Animated.loop(Animated.sequence([Animated.timing(targetPulse,{toValue:1,duration:450,useNativeDriver:true}),Animated.timing(targetPulse,{toValue:0,duration:450,useNativeDriver:true})]));animation.start();return()=>animation.stop();},[]);
+ useEffect(()=>{if(Platform.OS!=="web")return;const id="aurora-login-style";if(document.getElementById(id))return;const style=document.createElement("style");style.id=id;style.textContent=`
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;800&display=swap');
+html,body,#root{background:#10202b!important;font-family:Vazirmatn,Tahoma,sans-serif}
+#aurora-login-card{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.035));backdrop-filter:blur(12px);border:1px solid #ffffff38;box-shadow:0 24px 60px #0009,inset 0 1px #ffffff40}
+#aurora-login-title{text-shadow:0 0 24px #5ff0b8;letter-spacing:.35em}
+#aurora-login-input{background:#ffffff1f;border:1px solid #ffffff26;color:white}
+#aurora-login-input:focus{background:#ffffff33;box-shadow:0 0 18px #5ff0b866}
+#aurora-login-button{background:#fff;color:#173039;box-shadow:0 6px 24px #7ff0c055}
 `;document.head.appendChild(style);return()=>style.remove();},[]);
- const cyrusSvgUri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#f8dfa0"/><stop offset="1" stop-color="#9b7131"/></linearGradient></defs><path d="M24 276V96Q24 28 92 28H328Q396 28 396 96V276" fill="none" stroke="#b88d48" stroke-width="3"/><circle cx="210" cy="105" r="95" fill="#d5aa59" opacity=".1"/><path d="M165 101q-17-24-9-43l14 11 8-24 13 22 17-28 10 28 17-22 8 25 15-10q6 24-12 42z" fill="url(#g)" stroke="#704e25" stroke-width="3"/><path d="M170 94q-12 23-5 50 9 23 37 24 31-4 39-34 5-24-10-42z" fill="#c99560" stroke="#704e25" stroke-width="3"/><path d="M170 111q18 8 34 1m12 0q13 6 22-1M193 132q13 7 26-1" fill="none" stroke="#53351f" stroke-width="4" stroke-linecap="round"/><path d="M174 143q-4 29 14 42l18 9 18-12q17-19 12-43-13 18-31 16-17 1-31-12" fill="#4a2d1d" stroke="#c49a5b" stroke-width="2"/><path d="M169 165q-30 20-40 59l-9 52h166l-13-57q-9-34-40-54l-22 25z" fill="#263e2b" stroke="#b88d48" stroke-width="4"/><path d="M162 176l48 46 48-47m-48 47v53" fill="none" stroke="#d4ae63" stroke-width="4"/><g transform="translate(294 177) rotate(18)"><rect width="38" height="66" rx="8" fill="#b77d42" stroke="#f0d18a" stroke-width="3"/><path d="M5 10h28M5 20h28M5 30h28M5 40h28M5 50h28" stroke="#654326" stroke-width="2"/></g><path d="M79 278h262" stroke="#d7b66b" stroke-width="2"/></svg>`);
+
  return <KeyboardAvoidingView style={s.screen} behavior={Platform.OS==="ios"?"padding":undefined}>
+ <View pointerEvents="none" style={s.sky}><View style={s.auroraOne}/><View style={s.auroraTwo}/><View style={s.moon}/><View style={s.farForest}>{Array.from({length:12},(_,i)=><View key={i} style={[s.tree,{height:70+(i%4)*22}]}/>)}</View><View style={s.nearForest}>{Array.from({length:9},(_,i)=><View key={i} style={[s.tree,s.darkTree,{height:100+(i%3)*28}]}/>)}</View></View>
  <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
- <View nativeID="arena-auth-page" style={s.card}>
-  <View nativeID="arena-auth-header" style={s.hero}>
-   <Text style={s.eyebrow}>ARENA PLAY  •  میراث ایران</Text>
-   <Image source={{uri:cyrusSvgUri}} resizeMode="contain" style={[s.cyrusArt,{width:"100%",height:190}]}/>
-   <Text style={s.heroTitle}>{mode==="register"?"ساخت حساب کاربری":"به میدان خوش آمدی"}</Text>
-   <Text style={s.heroSub}>کوروش بزرگ  •  منشور کهن</Text>
+ <View nativeID="aurora-login-card" style={s.card}>
+  <View style={s.targetArea}>
+   <Animated.View style={[s.target,{transform:[{scale:targetPulse.interpolate({inputRange:[0,1],outputRange:[1,1.035]})}]}]}>
+    {["#f5f5f5","#111","#1e6bff","#e8242f","#ffd23f"].map((color,i)=><View key={i} style={[s.ring,{backgroundColor:color, width:`${100-i*19}%`,height:`${100-i*19}%`}]}/>)}
+    <View style={s.targetArrow}><Text style={s.arrowText}>➤</Text></View>
+   </Animated.View>
   </View>
+  <Text nativeID="aurora-login-title" style={s.title}>AURORA</Text>
   <View style={s.body}>
-   <View style={s.tabs}>
-    <Pressable onPress={()=>{setMode("login");setError("");}} style={[s.tab,mode==="login"&&s.active]}><Text style={[s.tabText,mode==="login"&&s.activeText]}>ورود</Text></Pressable>
-    <Pressable onPress={()=>{setMode("register");setError("");setPassword2("");}} style={[s.tab,mode==="register"&&s.active]}><Text style={[s.tabText,mode==="register"&&s.activeText]}>ثبت‌نام</Text></Pressable>
-   </View>
-   <Text style={s.label}>نام کاربری</Text>
-   <TextInput value={loginUsername} onChangeText={setLoginUsername} autoCapitalize="none" placeholder="نام کاربری" placeholderTextColor="#b9ae91" style={s.input} textAlign="left"/>
-   <Text style={s.label}>رمز عبور</Text>
-   <TextInput value={password} onChangeText={setPassword} secureTextEntry={!showPassword} placeholder="رمز عبور" placeholderTextColor="#b9ae91" style={s.input} textAlign="left"/>
-   {mode==="register"&&<><Text style={s.label}>تکرار رمز عبور</Text><TextInput value={password2} onChangeText={setPassword2} secureTextEntry={!showPassword} placeholder="تکرار رمز عبور" placeholderTextColor="#b9ae91" style={s.input} textAlign="left"/><View style={s.meter}><View style={[s.meterFill,{width:(`${strength*25}%` as `${number}%`)}]}/></View></>}
+   <View style={s.avatar}><Text style={s.avatarIcon}>♙</Text></View>
+   <Text style={s.welcome}>{mode==="register"?"ساخت حساب تازه":"خوش برگشتی"}</Text>
+   {mode==="register"&&<TextInput value={loginUsername} onChangeText={setLoginUsername} autoCapitalize="none" placeholder="نام کاربری" placeholderTextColor="#cfe0dc" style={s.input} textAlign="right"/>}
+   {mode==="login"&&<TextInput value={loginUsername} onChangeText={setLoginUsername} autoCapitalize="none" placeholder="نام کاربری" placeholderTextColor="#cfe0dc" style={s.input} textAlign="right"/>}
+   <TextInput value={password} onChangeText={setPassword} secureTextEntry={!showPassword} placeholder="رمز عبور" placeholderTextColor="#cfe0dc" style={s.input} textAlign="left"/>
+   {mode==="register"&&<TextInput value={password2} onChangeText={setPassword2} secureTextEntry={!showPassword} placeholder="تکرار رمز عبور" placeholderTextColor="#cfe0dc" style={s.input} textAlign="left"/>}
    <Pressable onPress={()=>setShowPassword(!showPassword)} style={s.check}><View style={[s.checkbox,showPassword&&s.checked]}>{showPassword&&<Text style={s.tick}>✓</Text>}</View><Text style={s.checkText}>نمایش رمز</Text></Pressable>
    {!!error&&<Text style={s.error}>{error}</Text>}
-   <Pressable nativeID="arena-auth-go" disabled={busy||!ready} onPress={submit} style={[s.go,(busy||!ready)&&s.disabled]}><Text style={s.goText}>{busy?"در حال بررسی...":mode==="register"?"ثبت‌نام":"ورود"}</Text></Pressable>
-   {!ready&&<ActivityIndicator color="#d5b66e" style={{marginTop:10}}/>}
-   <Text style={s.footer}>{standalone?"ورود نسخه وب با نام کاربری و رمز عبور انجام می‌شود.":telegramName?("سلام "+telegramName+"، خوش آمدی!"):"شناسه تلگرام فقط پس از اعتبارسنجی امضای رسمی پذیرفته می‌شود."}</Text>
-   <Text style={s.brand}>☼  اَریا • ARENA PLAY • ایران  ☼</Text>
+   <Pressable nativeID="aurora-login-button" disabled={busy||!ready} onPress={submit} style={[s.go,(busy||!ready)&&s.disabled]}><Text style={s.goText}>{busy?"در حال بررسی...":mode==="register"?"ثبت‌نام":"ورود"}</Text></Pressable>
+   {!ready&&<ActivityIndicator color="#7ff0c0" style={{marginTop:10}}/>}
+   <Pressable onPress={()=>{setMode(mode==="login"?"register":"login");setError("");setPassword2("");}}><Text style={s.switch}>{mode==="login"?"حساب نداری؟ ثبت‌نام کن":"حساب داری؟ وارد شو"}</Text></Pressable>
+   <Text style={s.footer}>{standalone?"ورود با نام کاربری و رمز عبور انجام می‌شود.":telegramName?("سلام "+telegramName+"، خوش آمدی!"):"ورود تلگرام پس از اعتبارسنجی امن انجام می‌شود."}</Text>
   </View>
  </View></ScrollView></KeyboardAvoidingView>;
 }
+
 const s=StyleSheet.create({
- screen:{flex:1,backgroundColor:"#10170f"},container:{flexGrow:1,minHeight:"100%",justifyContent:"center",alignItems:"center",padding:12,overflow:"hidden"},
- card:{width:"100%",maxWidth:460,backgroundColor:"#17231b",borderRadius:18,overflow:"hidden",elevation:18,shadowColor:"#000",shadowOpacity:.5,shadowRadius:30,shadowOffset:{width:0,height:18},zIndex:1,borderWidth:1,borderColor:"#9a783c"},
- hero:{minHeight:300,alignItems:"center",paddingTop:20,paddingBottom:16,backgroundColor:"#203426",marginBottom:8},
- heroTitle:{fontSize:24,fontWeight:"900",color:"#f4d58c",marginTop:4},eyebrow:{color:"#e1c47e",fontSize:12,fontWeight:"900",letterSpacing:2,marginBottom:2},cyrusArt:{backgroundColor:"transparent"},heroSub:{color:"#e0ca91",fontSize:13,marginTop:4,fontWeight:"700"},
- body:{paddingHorizontal:22,paddingBottom:22},tabs:{flexDirection:"row",padding:4,borderRadius:12,backgroundColor:"#29382a",gap:4,marginBottom:8,borderWidth:1,borderColor:"#7c6336"},
- tab:{flex:1,padding:10,borderRadius:9,alignItems:"center"},active:{backgroundColor:"#d6b45e",elevation:3},tabText:{fontSize:14,fontWeight:"700",color:"#e5d6b1"},activeText:{color:"#172019"},
- label:{fontSize:14,color:"#e5d6b1",marginTop:12,marginBottom:3},input:{width:"100%",paddingVertical:12,paddingHorizontal:12,borderWidth:1.5,borderColor:"#8b7548",borderRadius:10,color:"#fff",fontSize:15,backgroundColor:"#101811"},
- check:{flexDirection:"row",alignItems:"center",gap:8,marginTop:14},checkbox:{width:19,height:19,borderWidth:1.5,borderColor:"#c2a15d",borderRadius:4,alignItems:"center",justifyContent:"center"},checked:{backgroundColor:"#9d783d",borderColor:"#d6b45e"},tick:{color:"#fff",fontWeight:"900"},checkText:{color:"#e1d1a7",fontSize:13},
- meter:{height:8,backgroundColor:"#374437",borderRadius:8,marginTop:8,overflow:"hidden"},meterFill:{height:8,backgroundColor:"#c49a50",borderRadius:8},error:{color:"#ffb2a7",fontSize:12,marginTop:10,textAlign:"center"},
- go:{marginTop:18,padding:14,borderRadius:10,alignItems:"center",backgroundColor:"#b88c42",elevation:5,borderWidth:1,borderColor:"#f1d89b"},goText:{fontSize:16,fontWeight:"900",color:"#171a12"},disabled:{opacity:.5},
- footer:{color:"#c8bea2",fontSize:11,lineHeight:18,textAlign:"center",marginTop:14},brand:{color:"#d4b66f",fontSize:12,fontWeight:"700",textAlign:"center",marginTop:15}
+ screen:{flex:1,backgroundColor:"#10202b"},sky:{...StyleSheet.absoluteFillObject,backgroundColor:"#071321",overflow:"hidden"},
+ auroraOne:{position:"absolute",top:"8%",left:"-20%",width:"140%",height:260,backgroundColor:"#247b68",opacity:.34,borderRadius:180,transform:[{rotate:"-12deg"}]},
+ auroraTwo:{position:"absolute",top:"22%",left:"-10%",width:"125%",height:190,backgroundColor:"#267f9a",opacity:.25,borderRadius:180,transform:[{rotate:"9deg"}]},
+ moon:{position:"absolute",top:55,right:35,width:38,height:38,borderRadius:22,backgroundColor:"#eaf5f5",opacity:.9},
+ farForest:{position:"absolute",bottom:40,left:0,right:0,height:150,flexDirection:"row",alignItems:"flex-end",justifyContent:"space-around"},
+ nearForest:{position:"absolute",bottom:0,left:0,right:0,height:150,flexDirection:"row",alignItems:"flex-end",justifyContent:"space-around"},
+ tree:{width:0,height:100,borderLeftWidth:18,borderRightWidth:18,borderBottomWidth:0,borderLeftColor:"transparent",borderRightColor:"transparent",borderTopWidth:0,borderTopColor:"transparent",borderBottomColor:"#183340",backgroundColor:"#183340",transform:[{scaleX:1.5}],opacity:.9},
+ darkTree:{backgroundColor:"#0c202a",borderBottomColor:"#0c202a",opacity:1},
+ container:{flexGrow:1,minHeight:"100%",justifyContent:"center",alignItems:"center",padding:18,paddingTop:30,paddingBottom:30},
+ card:{width:"100%",maxWidth:360,borderRadius:20,overflow:"hidden",padding:20,zIndex:1},
+ targetArea:{height:110,alignItems:"center",justifyContent:"center",marginBottom:8},
+ target:{width:86,height:86,borderRadius:50,alignItems:"center",justifyContent:"center",overflow:"visible"},
+ ring:{position:"absolute",borderRadius:100,alignItems:"center",justifyContent:"center"},
+ targetArrow:{position:"absolute",top:14,left:42,transform:[{rotate:"-35deg"}]},arrowText:{color:"#e8242f",fontSize:35,textShadowColor:"#fff",textShadowRadius:5},
+ title:{fontSize:27,fontWeight:"900",color:"#eefaf6",textAlign:"center",marginBottom:22,letterSpacing:5},
+ body:{gap:12},avatar:{width:72,height:72,borderRadius:40,borderWidth:4,borderColor:"#ffffff40",backgroundColor:"#0005",alignSelf:"center",alignItems:"center",justifyContent:"center",marginBottom:2},
+ avatarIcon:{fontSize:45,color:"#fff"},welcome:{fontSize:16,fontWeight:"700",color:"#eefaf6",textAlign:"center",marginBottom:4},
+ input:{width:"100%",paddingVertical:12,paddingHorizontal:18,borderWidth:1,borderColor:"#ffffff26",borderRadius:30,color:"#fff",fontSize:14,backgroundColor:"#ffffff1f"},
+ check:{flexDirection:"row",alignItems:"center",gap:8,marginTop:2},checkbox:{width:18,height:18,borderWidth:1.5,borderColor:"#7ff0c0",borderRadius:5,alignItems:"center",justifyContent:"center"},checked:{backgroundColor:"#247b68"},tick:{color:"#fff",fontWeight:"900"},checkText:{color:"#cfe0dc",fontSize:12},
+ go:{marginTop:3,padding:12,borderRadius:30,alignItems:"center",backgroundColor:"#fff"},goText:{fontSize:15,fontWeight:"900",color:"#173039"},disabled:{opacity:.5},
+ switch:{color:"#eefaf6",fontSize:13,textAlign:"center",textDecorationLine:"underline",marginTop:3},footer:{color:"#b9d3cc",fontSize:11,lineHeight:18,textAlign:"center",marginTop:2},error:{color:"#ffc1b8",fontSize:12,textAlign:"center"},
 });
