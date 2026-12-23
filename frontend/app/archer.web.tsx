@@ -2,7 +2,7 @@ import React from "react";
 import {Pressable,Text,View,StyleSheet} from "react-native";
 import {useRouter} from "expo-router";
 
-const GAME_PATH="/arena-play1/kamandar.html?v=8a14600";
+const GAME_PATH="/arena-play1/kamandar.html?v=gift1";
 
 export default function ArcherWeb(){
  const router=useRouter();
