@@ -2,7 +2,7 @@ import {useEffect,useState,useRef} from "react";
 import {ScrollView,Text,View,Pressable,StyleSheet,Alert,Animated,Platform} from "react-native";
 import {useRouter} from "expo-router";
 import {supabase} from "../src/lib/supabase";
-const gameGroups=[{id:"chance",icon:"🎯",title:"بازی‌های شانسی",items:[[ "🎯","توپ و لیوان","/cup"],["⚽","فوتبال کهکشانی","/football"],["🔴","باران توپ","/baran-top"],["💣","مین‌یاب سکه‌ای","/mines"],["🏹","شوت توپخانه‌ای","/cannon"]]},{id:"online",icon:"🌐",title:"بازی‌های آنلاین و رقابتی",items:[["🌐","اتاق آنلاین توپ و لیوان","/online-cup"],["🂡","بازی حکم","/hokm"],["🎲","تخته نرد","/coming"],["🟡","منچ","/coming"]]}] as const;
+const gameGroups=[{id:"archer",icon:"🏹",title:"میدان کمان‌داران",items:[["🏹","کمان‌دار","/cannon"]]}] as const;
 export default function Menu(){
  const r=useRouter();
  const drift=useRef(new Animated.Value(0)).current;
@@ -24,13 +24,13 @@ export default function Menu(){
  return <View nativeID="arena-menu-page" style={s.page}>
   <Animated.View pointerEvents="none" style={[s.orbA,{opacity:.28,transform:[{translateX:drift.interpolate({inputRange:[0,1],outputRange:[0,28]})},{translateY:drift.interpolate({inputRange:[0,1],outputRange:[0,-38]})},{scale:drift.interpolate({inputRange:[0,1],outputRange:[1,1.18]})}]}]}/>
   <Animated.View pointerEvents="none" style={[s.orbB,{opacity:.24,transform:[{translateX:drift.interpolate({inputRange:[0,1],outputRange:[0,-30]})},{translateY:drift.interpolate({inputRange:[0,1],outputRange:[0,32]})},{scale:drift.interpolate({inputRange:[0,1],outputRange:[1.12,1]})}]}]}/>
-  <View nativeID="arena-menu-top" style={s.top}><Pressable onPress={()=>setDrawer(true)} style={s.hamb}><Text style={s.hambText}>☰</Text></Pressable><View style={{flex:1}}><Text style={s.brand}>ARENA PLAY</Text><Text style={s.sub}>میدان بازی، رقابت و سرگرمی</Text></View><Text style={s.topCoin}>✦ {coins??"—"}</Text></View>
+  <View nativeID="arena-menu-top" style={s.top}><Pressable onPress={()=>setDrawer(true)} style={s.hamb}><Text style={s.hambText}>☰</Text></Pressable><View style={{flex:1}}><Text style={s.brand}>ARENA ARCHER</Text><Text style={s.sub}>میدان آنلاین کمان‌داران</Text></View><Text style={s.topCoin}>✦ {coins??"—"}</Text></View>
   <ScrollView contentContainerStyle={s.content}>
    <View nativeID="arena-menu-wallet" style={s.wallet}>{loading?<Text style={s.gold}>در حال بررسی حساب...</Text>:email?<><Text style={s.gold}>@{username||"نام کاربری تنظیم نشده"}</Text><Text style={s.gold}>نقش حساب: {roleLabel}</Text><Text style={s.gold}>موجودی: {coins??0} سکه</Text></>:<Text style={s.gold}>برای استفاده از امکانات وارد حساب شو</Text>}</View>
    {!email&&!loading&&<Pressable style={s.auth} onPress={()=>r.push("/auth")}><Text style={s.authText}>ورود / ثبت‌نام</Text></Pressable>}
    {!!profileError&&<Text style={s.gold}>خطا در خواندن پروفایل: {profileError}</Text>}
    {isAdmin&&<Pressable style={s.admin} onPress={()=>r.push("/admin" as never)}><Text style={s.adminText}>🛡️ پنل مدیریت</Text></Pressable>}
-   <Text style={s.section}>بازی‌های Arena</Text>
+   <Text style={s.section}>میدان اصلی رقابت</Text>
    {gameGroups.map(group=><View key={group.id} style={s.gameGroup}>
     <Pressable style={[s.groupButton,expandedGroup===group.id&&s.groupButtonOn]} onPress={()=>setExpandedGroup(expandedGroup===group.id?"":group.id)}>
      <Text style={s.groupIcon}>{group.icon}</Text><Text style={[s.groupTitle,expandedGroup===group.id&&s.groupTitleOn]}>{group.title}</Text><Text style={s.chevron}>{expandedGroup===group.id?"⌄":"‹"}</Text>
