@@ -49,6 +49,7 @@ export default function Menu(){
    <View style={s.drawerHead}><View style={s.avatar}><Text style={s.avatarText}>{username?username.slice(0,1).toUpperCase():"A"}</Text></View><Text style={s.drawerName}>{username?"@"+username:"حساب کاربری"}</Text><Text style={s.drawerEmail}>{email||"برای ورود ضربه بزن"}</Text></View>
    <ScrollView contentContainerStyle={{paddingVertical:8}}>
     {email&&item("👤","پروفایل","/profile")}
+    {email&&item("👥","پلیرها و هدیه سکه","/players")}
     {email&&item("🪙","خرید سکه از مدیر","/buy-coins")}
     {item("⚙️","تنظیمات","/coming")}
     {item("🎮","بازی‌ها","/menu")}
