@@ -71,7 +71,7 @@ export default function AdminScreen(){
  const searchAllUsers=async()=>{const rows=await rpc("game_admin_search_users",{p_query:query.trim(),p_limit:50,p_offset:0});setSearchRows(rows||[]);setSearchOffset((rows||[]).length);setSearchHasMore((rows||[]).length===50);};
  const loadMoreUsers=async()=>{const rows=await rpc("game_admin_search_users",{p_query:query.trim(),p_limit:50,p_offset:searchOffset});setSearchRows(old=>[...(old||[]),...(rows||[])]);setSearchOffset(v=>v+(rows||[]).length);setSearchHasMore((rows||[]).length===50);};
  const act=async(title:string,body:string,fn:()=>Promise<void>)=>{setConfirmError("");setConfirmAction({title,body,run:fn});};
- const runConfirmedAction=async()=>{if(!confirmAction||confirmBusy)return;setConfirmBusy(true);setConfirmError("");try{await confirmAction.run();await load();setConfirmAction(null);Alert.alert("انجام شد","عملیات با موفقیت ثبت شد و اطلاعات به‌روز شد.");}catch(e:any){setConfirmError(e?.message||String(e));}finally{setConfirmBusy(false);}};
+ const runConfirmedAction=async()=>{if(!confirmAction||confirmBusy)return;setConfirmBusy(true);setConfirmError("");try{await confirmAction.run();setConfirmAction(null);try{await load();}catch(e:any){setError("عملیات ثبت شد، اما تازه‌سازی فهرست ناموفق بود: "+(e?.message||String(e)));}Alert.alert("انجام شد","عملیات با موفقیت در سرور ثبت شد.");}catch(e:any){setConfirmError(e?.message||String(e));}finally{setConfirmBusy(false);}};
  const saveUser=async()=>{
   if(!selected)return;
   if(suspendedUntil.trim()&&Number.isNaN(Date.parse(suspendedUntil)))throw new Error("تاریخ تعلیق معتبر نیست. تاریخ را به شکل ISO وارد کن یا خالی بگذار.");
