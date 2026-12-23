@@ -159,7 +159,7 @@ const s=StyleSheet.create({
  mobileCurrent:{color:"#f3d48f",fontWeight:"900",fontSize:14},
  mobileMenuButton:{backgroundColor:"#8e6a2f",paddingHorizontal:14,paddingVertical:10,borderRadius:10},
  mobileMenuButtonText:{color:"#fff7df",fontWeight:"900",fontSize:12},
- drawerOverlay:{flex:1,flexDirection:"row",backgroundColor:"transparent"},
+ drawerOverlay:{flex:1,flexDirection:"row-reverse",backgroundColor:"transparent"},
  drawerScrim:{...StyleSheet.absoluteFillObject,backgroundColor:"#0009"},
  adminDrawer:{width:"84%",maxWidth:360,height:"100%",backgroundColor:"#17231c",borderLeftWidth:1,borderColor:"#a17d3d",paddingTop:42},
  drawerHead:{padding:16,flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:1,borderColor:"#40513f"},
