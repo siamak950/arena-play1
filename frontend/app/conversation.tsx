@@ -18,7 +18,7 @@ export default function Conversation(){
    if(p)setMe(p.username||"");
    const players=await rpc("game_private_players");
    const target=Array.isArray(players)?players.find((v:any)=>v.username===username):null;
-   const ch=p?.role==="owner"||target?.role==="owner"?"admin":"player";
+   const ch=p?.role==="owner"||p?.role==="manager"||target?.role==="owner"||target?.role==="manager"?"admin":"player";
    setChannelName(ch);
    const x=await rpc("game_private_snapshot",{p_other_username:username,p_channel:ch});
    setMessages(x?.messages||[]);
