@@ -149,8 +149,15 @@ for(let i=0;i<6;i++){const x=-1.6+i*.02,q=V(x+.1,1.98,-3.62+i%3*.03);rod(V(-1.55
 const anchor=V(-1.2,1.9,-4),bow=new T.Group();S.add(bow);
 const pt=(y,z)=>V(0,y,z),curve=new T.CatmullRomCurve3([pt(-.87,.22),pt(-.74,.3),pt(-.4,.06),pt(0,0),pt(.4,.06),pt(.74,.3),pt(.87,.22)]);
 mesh(new T.TubeGeometry(curve,48,.032,8),'#7a3f17',0,0,0,bow);rod(pt(-.12,0),pt(.12,0),.048,.048,'#3a1d0c',bow);
-const str=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:'#fff'}));S.add(str);
+const strGeo=new T.BufferGeometry();
+strGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(9),3));
+const str=new T.Line(strGeo,new T.LineBasicMaterial({color:'#fff'}));S.add(str);
 const arm=new T.Group();S.add(arm);
+const limb=(r1,r2,color)=>mesh(new T.CylinderGeometry(r2,r1,1,10),color,0,0,0,arm);
+const upperBowArm=limb(.11,.06,shirt),foreBowArm=limb(.065,.045,skin);
+const bowSleeve=limb(.072,.058,'#4a2a16'),upperDrawArm=limb(.11,.08,shirt);
+const foreDrawArm=limb(.075,.045,skin),armHand=ball(.075,skin,0,0,0,arm);
+function poseLimb(m,a,b){const d=b.clone().sub(a);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize());m.scale.y=d.length()}
 function mkArrow(){const a=new T.Group();rod(V(0,0,0),V(0,0,-1.1),.016,.016,'#d8ae6c',a);const tip=mesh(new T.ConeGeometry(.035,.12,8),'#444',0,0,-1.15,a);tip.rotation.x=-Math.PI/2;[0,2.1,4.2].forEach(r=>{const f=box(.008,.09,.2,'#c8352c',Math.sin(r)*.045,Math.cos(r)*.045,-.1,a);f.rotation.z=-r});S.add(a);return a}
 const held=mkArrow(),stuck=[];
 const aimRing=mesh(new T.TorusGeometry(.17,.03,8,32),new T.MeshBasicMaterial({color:'#ff8fc4',depthTest:false}),0,TY,TZ+.1);
@@ -308,7 +315,11 @@ function cancel(){if(state=='draw')state='aim'}
 addEventListener('pointermove',move);addEventListener('pointerup',()=>shoot());addEventListener('pointercancel',cancel);
 const LEN=1.15;
 function shoot(){if(state!='draw')return;draw=Math.min(1,(performance.now()-pullAt)/600);if(draw<.2){state='aim';$('msg').textContent='کمی بیشتر نگه دار، بعد رها کن';return}
-held.updateMatrixWorld(true);const dir=new T.Vector3(0,0,-1).applyQuaternion(held.quaternion).normalize();const arrowTip=held.localToWorld(V(0,0,-LEN));
+const launchDir=V(aimRing.position.x,aimRing.position.y,TZ).sub(anchor).normalize();
+grip.copy(anchor).addScaledVector(launchDir,.75);
+const launchNock=grip.clone().addScaledVector(launchDir,-(.3+draw*.45));
+held.position.copy(launchNock);held.quaternion.setFromUnitVectors(V(0,0,-1),launchDir);
+held.updateMatrixWorld(true);const arrowTip=held.localToWorld(V(0,0,-LEN));
 fly={t:0,drift:wind*.2,from:arrowTip.clone(),to:V(aimRing.position.x,aimRing.position.y-(1-draw)*1.8,TZ+.02)};
 state='fly';shots++;send({t:'shot',from:fly.from.toArray(),to:fly.to.toArray(),drift:fly.drift});noise(.25,2000,.5);$('msg').textContent=''}
 // محل نوک تیر در لحظه‌ی k (وقتی k=1 است به صفحه‌ی سیبل می‌رسد)
@@ -354,9 +365,14 @@ aimRing.position.set(aim.x+Math.sin(t/520)*.14,aim.y+Math.cos(t/370)*.14,TZ+.1);
 const dir0=V(aimRing.position.x,aimRing.position.y,TZ).sub(anchor).normalize();
 grip.copy(anchor).addScaledVector(dir0,.75);bow.position.copy(grip);bow.quaternion.setFromUnitVectors(V(0,0,-1),dir0);bow.updateMatrixWorld();
 const nock=grip.clone().addScaledVector(dir0,-(.3+draw*.45));
-str.geometry.setFromPoints([bow.localToWorld(pt(.87,.22)),nock,bow.localToWorld(pt(-.87,.22))]);
-arm.clear();rod(sh,grip,.11,.06,shirt,arm);rod(sh.clone().lerp(grip,.6),grip,.065,.045,skin,arm);rod(sh.clone().lerp(grip,.68),sh.clone().lerp(grip,.92),.072,.058,'#4a2a16',arm);ball(.075,skin,grip.x,grip.y,grip.z,arm);
-const el=V(-1.85+draw*.1,1.45+draw*.45,-3.65);rod(rsh,el,.11,.08,shirt,arm);rod(el,nock,.075,.045,skin,arm);ball(.065,skin,nock.x,nock.y,nock.z,arm);
+const stringA=bow.localToWorld(pt(.87,.22)),stringB=bow.localToWorld(pt(-.87,.22));
+const stringPos=str.geometry.attributes.position;
+stringPos.setXYZ(0,stringA.x,stringA.y,stringA.z);stringPos.setXYZ(1,nock.x,nock.y,nock.z);stringPos.setXYZ(2,stringB.x,stringB.y,stringB.z);stringPos.needsUpdate=true;
+const elbow=V(-1.85+draw*.1,1.45+draw*.45,-3.65);
+poseLimb(upperBowArm,sh,grip);poseLimb(foreBowArm,sh.clone().lerp(grip,.6),grip);
+poseLimb(bowSleeve,sh.clone().lerp(grip,.68),sh.clone().lerp(grip,.92));
+poseLimb(upperDrawArm,rsh,elbow);poseLimb(foreDrawArm,elbow,nock);
+armHand.position.copy(nock);
 if(state=='fly'&&!spectator)flyStep(dt);
 else{held.visible=state=='aim'||state=='draw';held.position.copy(nock);held.quaternion.setFromUnitVectors(V(0,0,-1),dir0)}
 stepRemoteShots(dt);
