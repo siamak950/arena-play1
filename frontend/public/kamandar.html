@@ -192,7 +192,7 @@ function roster(){
  return Object.entries(state).flatMap(([key,items])=>(items||[]).map(v=>({...v,id:key,on:true})));
 }
 function players(){
- const all=arenaReady?[...botRoster,...roster()]:[...bots.map(b=>({name:b.n,coins:b.c,points:b.p,on:b.on,role:'bot'})),{id,name:myName(),coins,points:pts,on:true,role:spectator?'spectator':'player'}];
+ const all=arenaReady?[...botRoster,...roster()]:[];
  return all.sort((a,b)=>(b.points||0)-(a.points||0));
 }
 function board(){
@@ -273,7 +273,7 @@ async function connectArena(){
 }
 connectArena();
 updateModeUI();
-function hud(){$('pot').textContent='🏺 جایزه‌ی مسابقه: '+fa(pot);$('sc').textContent=walletReady?fa(coins):'—';$('sw').textContent=fa(won);$('sl').textContent=fa(lost);board();if(arenaReady)updatePresence();try{localStorage.setItem('won',won);localStorage.setItem('lost',lost);localStorage.setItem('pts',pts);localStorage.setItem('pot',pot)}catch(e){}}
+function hud(){$('pot').textContent='🏺 تسویه سکه: غیرفعال';$('sc').textContent=walletReady?fa(coins):'—';$('sw').textContent=fa(won);$('sl').textContent=fa(lost);board();if(arenaReady)updatePresence();try{localStorage.setItem('won',won);localStorage.setItem('lost',lost);localStorage.setItem('pts',pts);localStorage.setItem('pot',pot)}catch(e){}}
 async function refreshMainWallet(){if(!arenaClient)return;const {data:{session}}=await arenaClient.auth.getSession();if(!session){walletUser=null;walletReady=false;$('sc').textContent='ورود لازم';$('msg').textContent='برای بازی وارد حساب اصلی Arena Play شو؛ تماشا رایگان است';updateModeUI();return;}const {data,error}=await arenaClient.from('game_profiles').select('id,coins,status').eq('id',session.user.id).maybeSingle();if(error||!data||data.status!=='active'){walletUser=null;walletReady=false;$('sc').textContent='در دسترس نیست';updateModeUI();return;}walletUser=data.id;coins=Number(data.coins)||0;walletReady=true;hud();updateModeUI();}
 async function connectMainWallet(){const {data:{session}}=await arenaClient.auth.getSession();if(walletChannel)arenaClient.removeChannel(walletChannel);if(session)walletChannel=arenaClient.channel('main-wallet-'+session.user.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'game_profiles',filter:'id=eq.'+session.user.id},()=>refreshMainWallet()).subscribe();void refreshMainWallet();setInterval(()=>{if(walletUser)void refreshMainWallet();},12000);arenaClient.auth.onAuthStateChange(()=>refreshMainWallet());}
 newWind();hud();
@@ -328,17 +328,20 @@ noise(.15,150,1);noise(mine>=8?2.5:1.2,mine>=8?1200:mine>3?700:300,mine>=8?.8:.3
 if(mine==10)for(let i=0;i<90;i++){const m=ball(.07,new T.MeshBasicMaterial({color:new T.Color().setHSL(Math.random(),1,.6)}),0,TY,TZ+.3);parts.push({m,v:V(rnd(-.1,.1),rnd(0,.2),rnd(-.03,.05)),l:90})}
 hit=1;state='done';send({t:'score',score:mine,points:pts});if(arenaReady)updatePresence()}
 // پایان دور: هر کس (۱۰ منهای امتیاز) سکه می‌دهد و جایزه بین وسط‌زن‌ها پخش می‌شود
-function settle(){state='wait';setTimeout(()=>{if(state!='wait')return;newWind();state='aim';aim.set(0,TY,TZ);$('msg').textContent='دور جدید! نشانه بگیر'},2800);
-if(arenaReady){mine=null;hud();return}
-const list=bots.filter(b=>b.on).map(b=>{if(b.c<10)b.c=1000;const x=Math.max(0,Math.min(10,Math.round(b.skill+rnd(-3,2.5)-Math.abs(wind)*.3)));b.p+=x;return {b,x}});
-if(mine!==null)list.push({x:mine});
-list.forEach(e=>{pot+=10-e.x;if(e.b)e.b.c-=10-e.x});
-const winners=list.filter(e=>e.x==10),share=winners.length?Math.floor(pot/winners.length):0;
-winners.forEach(e=>{if(e.b)e.b.c+=share});pot-=share*winners.length;
-if(mine===null)$('msg').textContent='این دور تیر نزدی، سکه‌ای هم کم نشد';
-else{const net=(mine==10?share:0)-(10-mine);if(net>0)won+=net;else lost-=net;
-$('msg').textContent=(net>0?'نتیجه‌ی نمایشی: '+fa(net)+' سکه':net<0?'نتیجه‌ی نمایشی: '+fa(-net)+' سکه':'سکه‌ای جابه‌جا نشد')+' | موجودی اصلی فقط از سرور خوانده می‌شود؛ تسویه‌ی مالی این بازی هنوز فعال نیست'}
-mine=null;hud()}
+function settle(){
+ state='wait';
+ const result=mine;
+ mine=null;
+ hud();
+ $('msg').textContent=result===null
+  ?'دور جدید؛ امتیاز مالی جابه‌جا نشد'
+  :'امتیاز این تیر: '+fa(result)+' · تسویه سکه فقط پس از فعال‌شدن سرویس امن سرور انجام می‌شود';
+ setTimeout(()=>{
+  if(state!=='wait')return;
+  newWind();state='aim';aim.set(0,TY,TZ);
+  $('msg').textContent='دور جدید! نشانه بگیر';
+ },2800);
+}
 function frame(t){requestAnimationFrame(frame);
 const dt=Math.min(.05,(t-last)/1000||0);last=t;
 if(cv.width==0||cv.clientWidth!=frame.w){frame.w=cv.clientWidth;R.setSize(frame.w,cv.clientHeight,false)}
