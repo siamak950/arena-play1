@@ -27,22 +27,22 @@ export default function Menu(){
  return <View nativeID="arena-menu-page" style={s.page}>
   <Animated.View pointerEvents="none" style={[s.orbA,{opacity:.28,transform:[{translateX:drift.interpolate({inputRange:[0,1],outputRange:[0,28]})},{translateY:drift.interpolate({inputRange:[0,1],outputRange:[0,-38]})},{scale:drift.interpolate({inputRange:[0,1],outputRange:[1,1.18]})}]}]}/>
   <Animated.View pointerEvents="none" style={[s.orbB,{opacity:.24,transform:[{translateX:drift.interpolate({inputRange:[0,1],outputRange:[0,-30]})},{translateY:drift.interpolate({inputRange:[0,1],outputRange:[0,32]})},{scale:drift.interpolate({inputRange:[0,1],outputRange:[1.12,1]})}]}]}/>
-  <View nativeID="arena-menu-top" style={s.top}><Pressable onPress={()=>setDrawer(true)} style={s.hamb}><Text style={s.hambText}>☰</Text></Pressable><View style={{flex:1}}><Text style={s.brand}>ARENA ARCHER</Text><Text style={s.sub}>میدان آنلاین کمان‌داران</Text></View><Text style={s.topCoin}>✦ {coins??"—"}</Text></View>
+  <View nativeID="arena-menu-top" style={s.top}><Pressable onPress={()=>setDrawer(true)} style={s.hamb}><Text style={s.hambText}>☰</Text></Pressable><View style={{flex:1}}><View style={s.sunSeal}><Text style={s.sunSealText}>☼</Text></View><View style={{flex:1}}><Text style={s.brand}>ARENA PLAY</Text><Text style={s.sub}>میدان ایرانی رقابت‌های آنلاین</Text></View></View><Text style={s.topCoin}>✦ {coins??"—"}</Text></View>
   <ScrollView contentContainerStyle={s.content}>
    <View nativeID="arena-menu-wallet" style={s.wallet}>{loading?<Text style={s.gold}>در حال بررسی حساب...</Text>:email?<><Text style={s.gold}>@{username||"نام کاربری تنظیم نشده"}</Text><Text style={s.gold}>نقش حساب: {roleLabel}</Text><Text style={s.gold}>موجودی: {coins??0} سکه</Text></>:<Text style={s.gold}>برای استفاده از امکانات وارد حساب شو</Text>}</View>
    {!email&&!loading&&<Pressable style={s.auth} onPress={()=>r.push("/auth")}><Text style={s.authText}>ورود / ثبت‌نام</Text></Pressable>}
    {email&&<Pressable style={s.buyCoins} onPress={()=>r.push("/buy-coins" as never)}><Text style={s.buyCoinsText}>🪙 خرید سکه از مدیر</Text><Text style={s.buyCoinsHint}>مشاهده قیمت، پرداخت و ارسال رسید</Text></Pressable>}
    {!!profileError&&<Text style={s.gold}>خطا در خواندن پروفایل: {profileError}</Text>}
    {isAdmin&&<Pressable style={s.admin} onPress={()=>r.push("/admin" as never)}><Text style={s.adminText}>🛡️ پنل مدیریت</Text></Pressable>}
-   <Text style={s.section}>میدان اصلی رقابت</Text>
+   <View style={s.sectionHead}><Text style={s.sectionMark}>☼</Text><Text style={s.section}>میدان اصلی رقابت</Text><View style={s.sectionLine}/></View>
    {gameGroups.map(group=><View key={group.id} style={s.gameGroup}>
     <Pressable style={[s.groupButton,expandedGroup===group.id&&s.groupButtonOn]} onPress={()=>setExpandedGroup(expandedGroup===group.id?"":group.id)}>
      <Text style={s.groupIcon}>{group.icon}</Text><Text style={[s.groupTitle,expandedGroup===group.id&&s.groupTitleOn]}>{group.title}</Text><Text style={s.chevron}>{expandedGroup===group.id?"⌄":"‹"}</Text>
     </Pressable>
     {expandedGroup===group.id&&<View style={s.groupItems}>{group.items.map(([icon,title,path])=><Pressable key={title} nativeID="arena-menu-card" style={s.card} onPress={()=>r.push(path as never)}><Text style={s.icon}>{icon}</Text><Text style={s.title}>{title}</Text><Text style={s.gold}>‹</Text></Pressable>)}</View>}
    </View>)}
-   <Pressable style={s.card} onPress={()=>r.push("/archer" as never)}><Text style={s.icon}>🏹</Text><Text style={s.title}>کمان‌دار آنلاین</Text><Text style={s.gold}>تماشای زنده و بازی</Text></Pressable>
-   {email&&<Pressable style={s.managerContact} onPress={()=>r.push("/support" as never)}><Text style={s.managerContactText}>👑 ارتباط مستقیم با مدیر</Text></Pressable>}
+   <Pressable style={s.card} onPress={()=>r.push("/archer" as never)}><Text style={s.icon}>🏹</Text><View style={{flex:1}}><Text style={s.title}>کمان‌دار آنلاین</Text><Text style={s.cardHint}>رقابت زنده • تماشای رایگان • جایزه صندوق</Text></View><Text style={s.gold}>تماشای زنده و بازی</Text></Pressable>
+   {email&&<Pressable style={s.managerContact} onPress={()=>r.push("/support" as never)}><Text style={s.managerContactText}>☼ ارتباط مستقیم با مدیر</Text></Pressable>}
   </ScrollView>
   {drawer&&<View style={s.overlay}><Pressable style={s.scrim} onPress={()=>setDrawer(false)}/><View style={s.drawer}>
    <View style={s.drawerHead}><View style={s.avatar}><Text style={s.avatarText}>{username?username.slice(0,1).toUpperCase():"A"}</Text></View><Text style={s.drawerName}>{username?"@"+username:"حساب کاربری"}</Text><Text style={s.drawerEmail}>{email||"برای ورود ضربه بزن"}</Text></View>
@@ -51,7 +51,7 @@ export default function Menu(){
     {email&&item("🪙","خرید سکه از مدیر","/buy-coins")}
     {item("⚙️","تنظیمات","/coming")}
     {item("🎮","بازی‌ها","/menu")}
-    {email&&item("👑","ارتباط با مدیر","/support")}
+    {email&&item("☼","ارتباط با مدیر","/support")}
     {isAdmin&&item("🛡️","پنل مدیریت","/admin")}
     <View style={s.separator}/>
     {email?<Pressable style={s.drawerItem} onPress={logout}><Text style={s.drawerIcon}>↪</Text><Text style={[s.drawerLabel,{color:"#ff9d91"}]}>خروج از حساب</Text></Pressable>:item("🔐","ورود / ثبت‌نام","/auth")}
@@ -61,7 +61,8 @@ export default function Menu(){
  </View>;
 }
 const s=StyleSheet.create({
- page:{flex:1,backgroundColor:"#101811",overflow:"hidden"},orbA:{position:"absolute",width:220,height:220,top:100,right:-90,borderRadius:120,backgroundColor:"#ff4d9d",zIndex:0},orbB:{position:"absolute",width:260,height:260,bottom:40,left:-120,borderRadius:150,backgroundColor:"#00c9a7",zIndex:0},top:{paddingTop:56,paddingHorizontal:18,paddingBottom:16,flexDirection:"row",alignItems:"center",gap:12,borderBottomWidth:1,borderBottomColor:"#80683b",backgroundColor:"#1c2b20"},
+ page:{flex:1,backgroundColor:"#101811",overflow:"hidden"},orbA:{position:"absolute",width:220,height:220,top:100,right:-90,borderRadius:120,backgroundColor:"#b18b43",zIndex:0},orbB:{position:"absolute",width:260,height:260,bottom:40,left:-120,borderRadius:150,backgroundColor:"#426b4a",zIndex:0},top:{paddingTop:56,paddingHorizontal:18,paddingBottom:16,flexDirection:"row",alignItems:"center",gap:12,borderBottomWidth:1,borderBottomColor:"#80683b",backgroundColor:"#1c2b20"},
+ sunSeal:{width:42,height:42,borderRadius:21,borderWidth:1,borderColor:"#d0a653",backgroundColor:"#293b2c",alignItems:"center",justifyContent:"center"},sunSealText:{fontSize:29,color:"#f0d18a",lineHeight:34},
  hamb:{width:42,height:42,borderRadius:12,backgroundColor:"#202a22",alignItems:"center",justifyContent:"center"},hambText:{color:"#f2d58f",fontSize:24},
  brand:{color:"#f1d48c",fontSize:22,fontWeight:"900"},sub:{color:"#b9c3ba",fontSize:12},topCoin:{color:"#e5bd63",fontWeight:"800"},
  content:{padding:20,paddingBottom:40,gap:14,zIndex:1},wallet:{backgroundColor:"#203326",padding:18,borderRadius:16,gap:8,borderWidth:1,borderColor:"#8c6b31"},gold:{color:"#e5bd63",textAlign:"center"},
@@ -69,7 +70,7 @@ const s=StyleSheet.create({
  admin:{padding:16,borderRadius:13,backgroundColor:"#354e36",borderWidth:1,borderColor:"#b18b43"},adminText:{color:"#f7e4b1",textAlign:"center",fontWeight:"900",fontSize:17},
  managerContact:{padding:15,borderRadius:14,backgroundColor:"#3a3020",borderWidth:1,borderColor:"#a17d3d"},managerContactText:{color:"#f5d894",textAlign:"center",fontWeight:"900",fontSize:15},
  buyCoins:{padding:16,borderRadius:14,backgroundColor:"#293c2d",borderWidth:1,borderColor:"#c09a4c",gap:5},buyCoinsText:{color:"#f4d58c",fontSize:16,fontWeight:"900",textAlign:"center"},buyCoinsHint:{color:"#b8c7b9",fontSize:11,textAlign:"center"},
- section:{color:"#aab6ab",fontSize:14,fontWeight:"800",marginTop:8,textAlign:"right"},gameGroup:{backgroundColor:"#172019",borderRadius:16,borderWidth:1,borderColor:"#344538",overflow:"hidden"},groupButton:{minHeight:62,flexDirection:"row",alignItems:"center",paddingHorizontal:16,gap:12},groupButtonOn:{backgroundColor:"#26372a"},groupIcon:{fontSize:22,width:30,textAlign:"center"},groupTitle:{color:"#e5eee4",fontSize:16,fontWeight:"800",flex:1,textAlign:"right"},groupTitleOn:{color:"#f2d58f"},chevron:{color:"#e5bd63",fontSize:25,paddingHorizontal:6},groupItems:{paddingHorizontal:10,paddingBottom:10,gap:8,borderTopWidth:1,borderTopColor:"#344538"},card:{backgroundColor:"#1b2b20",borderWidth:1,borderColor:"#80683b",padding:20,borderRadius:16,flexDirection:"row",alignItems:"center",gap:14},
+ sectionHead:{flexDirection:"row",alignItems:"center",gap:9,marginTop:8},sectionMark:{color:"#d5ad5b",fontSize:20},sectionLine:{height:1,backgroundColor:"#80683b",flex:1,opacity:.65},section:{color:"#e5d3a6",fontSize:14,fontWeight:"900",textAlign:"right"},cardHint:{color:"#aebbad",fontSize:11,marginTop:5,textAlign:"right"},gameGroup:{backgroundColor:"#172019",borderRadius:16,borderWidth:1,borderColor:"#344538",overflow:"hidden"},groupButton:{minHeight:62,flexDirection:"row",alignItems:"center",paddingHorizontal:16,gap:12},groupButtonOn:{backgroundColor:"#26372a"},groupIcon:{fontSize:22,width:30,textAlign:"center"},groupTitle:{color:"#e5eee4",fontSize:16,fontWeight:"800",flex:1,textAlign:"right"},groupTitleOn:{color:"#f2d58f"},chevron:{color:"#e5bd63",fontSize:25,paddingHorizontal:6},groupItems:{paddingHorizontal:10,paddingBottom:10,gap:8,borderTopWidth:1,borderTopColor:"#344538"},card:{backgroundColor:"#1b2b20",borderWidth:1,borderColor:"#80683b",padding:20,borderRadius:16,flexDirection:"row",alignItems:"center",gap:14},
  icon:{fontSize:25},title:{color:"#f5e9c9",fontSize:18,fontWeight:"700",flex:1},
  overlay:{...StyleSheet.absoluteFillObject,flexDirection:"row",zIndex:20},scrim:{...StyleSheet.absoluteFillObject,backgroundColor:"rgba(0,0,0,0.62)"},
  drawer:{width:"82%",maxWidth:340,height:"100%",backgroundColor:"#172019",paddingTop:52,borderTopRightRadius:20,borderBottomRightRadius:20,borderRightWidth:1,borderColor:"#40513f"},
