@@ -185,14 +185,14 @@ function board(){
  const all=players(),B=$('board'),P=$('people');B.textContent='';P.textContent='';
  all.forEach((p,i)=>{
   const tr=document.createElement('tr');if(p.id==id)tr.className='me';
-  [fa(i+1),(p.name||'بازیکن')+(p.role==='spectator'?' 🎥':p.role==='bot'?' 🤖':''),fa(p.points||0),p.role==='bot'?fa(p.coins||0):'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});
+  [fa(i+1),(p.name||'بازیکن')+(p.role==='spectator'?' 🎥':''),fa(p.points||0),p.role==='bot'?fa(p.coins||0):'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});
   B.append(tr);
-  if(p.on!==false){const d=document.createElement('div');d.textContent=(p.name||'بازیکن')+(p.role==='spectator'?' · تماشاگر':p.role==='bot'?' · ربات آزمایشی':' · بازیکن');P.append(d)}
+  if(p.on!==false){const d=document.createElement('div');d.textContent=(p.name||'بازیکن')+(p.role==='spectator'?' · تماشاگر':' · حاضر');P.append(d)}
  });
  const watchers=all.filter(p=>p.role==='spectator').length;
  const active=all.filter(p=>p.role==='player').length;
  $('onl').textContent=fa(all.length);
- $('roomstatus').textContent='🟢 '+fa(active)+' بازیکن · 🎥 '+fa(watchers)+' تماشاگر · 🤖 '+fa(botRoster.length)+' ربات';
+ $('roomstatus').textContent='🟢 '+fa(active)+' بازیکن · 🎥 '+fa(watchers)+' تماشاگر';
 }
 function badge(){$('badge').textContent=fa(unread);$('badge').style.display=unread?'block':'none'}
 function addMsg(who,text,own){
@@ -205,7 +205,7 @@ function addMsg(who,text,own){
 function say(text){
  text=text.trim().slice(0,200);if(!text)return false;
  if(!arenaReady){$('msg').textContent='اتصال میدان زنده برقرار نیست';return false}
- send({t:'chat',text});return true;
+ send({t:'chat',text});if(arenaClient)arenaClient.rpc('archer_bot_chat_reply',{p_client_id:id,p_player_name:myName(),p_text:text}).then(()=>{});return true;
 }
 function updatePresence(){
  if(!arenaReady||!arenaChannel)return;
@@ -236,14 +236,14 @@ function stepRemoteShots(dt){
  }
 }
 function enqueueBotEvent(row){if(!row||botSeen.has(row.id))return;botSeen.add(row.id);botQueue.push(row);if(botSeen.size>500)botSeen=new Set([...botSeen].slice(-250))}
-function handleBotEvent(row){const p=row.payload||{};if(row.event_type==='shot')showRemoteShot(p);else if(row.event_type==='chat')addMsg((p.name||'ربات')+' 🤖',p.text||'',false);else if(row.event_type==='score'){const b=botRoster.find(x=>x.bot_id===row.bot_id);if(b)Object.assign(b,{points:p.points,coins:p.coins,wins:p.wins,losses:p.losses});board()}}
+function handleBotEvent(row){const p=row.payload||{};if(row.event_type==='shot')showRemoteShot(p);else if(row.event_type==='chat')addMsg(p.name||'بازیکن',p.text||'',false);else if(row.event_type==='score'){const b=botRoster.find(x=>x.bot_id===row.bot_id);if(b)Object.assign(b,{points:p.points,coins:p.coins,wins:p.wins,losses:p.losses});board()}}
 setInterval(()=>{if(botQueue.length)handleBotEvent(botQueue.shift())},900);
 async function loadBotState(){if(!arenaClient)return;const [br,ev]=await Promise.all([arenaClient.from('archer_bot_profiles').select('*').eq('active',true).order('bot_id'),arenaClient.from('archer_bot_events').select('*').gte('created_at',new Date(Date.now()-12000).toISOString()).order('id',{ascending:true}).limit(30)]);if(!br.error)botRoster=(br.data||[]).map(b=>({...b,name:b.display_name,role:'bot',on:true}));if(!ev.error)(ev.data||[]).forEach(enqueueBotEvent);board()}
 function connectArena(){
  if(!window.supabase||!window.supabase.createClient){$('roomstatus').textContent='اتصال زنده در دسترس نیست';return}
  try{
   arenaClient=window.supabase.createClient(ARENA_URL,ARENA_KEY);
-  arenaChannel=client.channel('archer-global-arena',{config:{broadcast:{self:false},presence:{key:id}}});
+  arenaChannel=arenaClient.channel('archer-global-arena',{config:{broadcast:{self:false},presence:{key:id}}});
   arenaChannel.on('broadcast',{event:'chat'},({payload})=>{if(payload&&payload.id!==id)addMsg(payload.name||'بازیکن',payload.text||'',false)});
   arenaChannel.on('broadcast',{event:'shot'},({payload})=>{if(payload&&payload.id!==id)showRemoteShot(payload)});
   arenaChannel.on('broadcast',{event:'score'},({payload})=>{if(payload&&payload.id!==id){const found=roster().find(p=>p.id===payload.id);if(found)found.points=payload.points||found.points;board()}});
