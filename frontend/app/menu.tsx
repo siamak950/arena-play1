@@ -11,11 +11,14 @@ export default function Menu(){
  const [email,setEmail]=useState("");const [username,setUsername]=useState("");const [coins,setCoins]=useState<number|null>(null);
  const [role,setRole]=useState("");const [isManager,setIsManager]=useState(false);const [profileError,setProfileError]=useState("");
  const [status,setStatus]=useState("");const [loading,setLoading]=useState(true);const [drawer,setDrawer]=useState(false);const [expandedGroup,setExpandedGroup]=useState("archer");
- useEffect(()=>{let alive=true;const load=async()=>{const {data:{session}}=await supabase.auth.getSession();if(!alive)return;setEmail(session?.user.email??"");
+ useEffect(()=>{let alive=true;let walletChannel:any;const load=async()=>{const {data:{session}}=await supabase.auth.getSession();if(!alive)return;setEmail(session?.user.email??"");
   if(session){const [pr,mr]=await Promise.all([supabase.from("game_profiles").select("username,coins,role,status").eq("id",session.user.id).maybeSingle(),supabase.rpc("game_is_manager")]);
    if(alive){const d=pr.data;if(pr.error){setProfileError(pr.error.message);setUsername("");setCoins(null);}else if(d){setProfileError("");setUsername(d.username??"");setCoins(d.coins??0);setRole(d.role??"player");setStatus(d.status??"");}setIsManager(mr.data===true);}
   }else{setUsername("");setCoins(null);setRole("");setStatus("");setIsManager(false);setProfileError("");}if(alive)setLoading(false);};
-  void load();const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{void load();});return()=>{alive=false;subscription.unsubscribe();};
+  void load();const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{void load();});
+  void supabase.auth.getSession().then(({data:{session}})=>{if(!alive||!session)return;walletChannel=supabase.channel("menu-wallet-"+session.user.id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"game_profiles",filter:"id=eq."+session.user.id},()=>{void load();}).subscribe();});
+  const poll=setInterval(()=>{void load();},15000);
+  return()=>{alive=false;subscription.unsubscribe();clearInterval(poll);if(walletChannel)void supabase.removeChannel(walletChannel);};
  },[]);
  const logout=async()=>{const {error}=await supabase.auth.signOut();if(error)Alert.alert("خطا",error.message);else{setEmail("");setUsername("");setCoins(null);setRole("");setStatus("");setDrawer(false);}};
  const isAdmin=isManager||role==="owner"||(role==="manager"&&(!status||status==="active"));
