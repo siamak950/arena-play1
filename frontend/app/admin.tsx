@@ -22,7 +22,7 @@ export default function AdminScreen(){
  const [delta,setDelta]=useState(""),[reason,setReason]=useState("اصلاح موجودی توسط مدیریت");
  const [userBalance,setUserBalance]=useState(""),[bots,setBots]=useState<Row[]>([]),[selectedBot,setSelectedBot]=useState<Row|null>(null),[botDetail,setBotDetail]=useState<Row|null>(null),[botDelta,setBotDelta]=useState(""),[botBalance,setBotBalance]=useState(""),[botReason,setBotReason]=useState("اصلاح موجودی ربات توسط مدیریت");
  const [botUsername,setBotUsername]=useState(""),[botName,setBotName]=useState(""),[botAvatar,setBotAvatar]=useState(""),[botBio,setBotBio]=useState(""),[botPersonality,setBotPersonality]=useState("دوستانه"),[botChatStyle,setBotChatStyle]=useState("خودمانی"),[botSkill,setBotSkill]=useState("0.7"),[botActive,setBotActive]=useState(true);
- const [multiplier,setMultiplier]=useState("4"),[price,setPrice]=useState("10000"),[cardNumber,setCardNumber]=useState(""),[cardHolder,setCardHolder]=useState(""),[announcement,setAnnouncement]=useState("");
+ const [multiplier,setMultiplier]=useState("4"),[price,setPrice]=useState("100"),[cardNumber,setCardNumber]=useState(""),[cardHolder,setCardHolder]=useState(""),[announcement,setAnnouncement]=useState("");
  const rpc=async(name:string,args:Row={})=>{const {data,error}=await supabase.rpc(name,args);if(error)throw error;return data;};
  const load=useCallback(async()=>{
   setError("");
