@@ -31,6 +31,7 @@ export default function Menu(){
   <ScrollView contentContainerStyle={s.content}>
    <View nativeID="arena-menu-wallet" style={s.wallet}>{loading?<Text style={s.gold}>در حال بررسی حساب...</Text>:email?<><Text style={s.gold}>@{username||"نام کاربری تنظیم نشده"}</Text><Text style={s.gold}>نقش حساب: {roleLabel}</Text><Text style={s.gold}>موجودی: {coins??0} سکه</Text></>:<Text style={s.gold}>برای استفاده از امکانات وارد حساب شو</Text>}</View>
    {!email&&!loading&&<Pressable style={s.auth} onPress={()=>r.push("/auth")}><Text style={s.authText}>ورود / ثبت‌نام</Text></Pressable>}
+   {email&&<Pressable style={s.buyCoins} onPress={()=>r.push("/buy-coins" as never)}><Text style={s.buyCoinsText}>🪙 خرید سکه از مدیر</Text><Text style={s.buyCoinsHint}>مشاهده قیمت، پرداخت و ارسال رسید</Text></Pressable>}
    {!!profileError&&<Text style={s.gold}>خطا در خواندن پروفایل: {profileError}</Text>}
    {isAdmin&&<Pressable style={s.admin} onPress={()=>r.push("/admin" as never)}><Text style={s.adminText}>🛡️ پنل مدیریت</Text></Pressable>}
    <Text style={s.section}>میدان اصلی رقابت</Text>
@@ -47,6 +48,7 @@ export default function Menu(){
    <View style={s.drawerHead}><View style={s.avatar}><Text style={s.avatarText}>{username?username.slice(0,1).toUpperCase():"A"}</Text></View><Text style={s.drawerName}>{username?"@"+username:"حساب کاربری"}</Text><Text style={s.drawerEmail}>{email||"برای ورود ضربه بزن"}</Text></View>
    <ScrollView contentContainerStyle={{paddingVertical:8}}>
     {email&&item("👤","پروفایل","/profile")}
+    {email&&item("🪙","خرید سکه از مدیر","/buy-coins")}
     {item("⚙️","تنظیمات","/coming")}
     {item("🎮","بازی‌ها","/menu")}
     {email&&item("👑","ارتباط با مدیر","/support")}
@@ -66,6 +68,7 @@ const s=StyleSheet.create({
  auth:{padding:12,borderRadius:12,borderWidth:1,borderColor:"#d4aa52"},authText:{color:"#f2d58f",textAlign:"center",fontWeight:"800"},
  admin:{padding:16,borderRadius:13,backgroundColor:"#245b91"},adminText:{color:"#fff",textAlign:"center",fontWeight:"900",fontSize:17},
  managerContact:{padding:15,borderRadius:14,backgroundColor:"#3a3020",borderWidth:1,borderColor:"#a17d3d"},managerContactText:{color:"#f5d894",textAlign:"center",fontWeight:"900",fontSize:15},
+ buyCoins:{padding:16,borderRadius:14,backgroundColor:"#293c2d",borderWidth:1,borderColor:"#c09a4c",gap:5},buyCoinsText:{color:"#f4d58c",fontSize:16,fontWeight:"900",textAlign:"center"},buyCoinsHint:{color:"#b8c7b9",fontSize:11,textAlign:"center"},
  section:{color:"#aab6ab",fontSize:14,fontWeight:"800",marginTop:8,textAlign:"right"},gameGroup:{backgroundColor:"#172019",borderRadius:16,borderWidth:1,borderColor:"#344538",overflow:"hidden"},groupButton:{minHeight:62,flexDirection:"row",alignItems:"center",paddingHorizontal:16,gap:12},groupButtonOn:{backgroundColor:"#26372a"},groupIcon:{fontSize:22,width:30,textAlign:"center"},groupTitle:{color:"#e5eee4",fontSize:16,fontWeight:"800",flex:1,textAlign:"right"},groupTitleOn:{color:"#f2d58f"},chevron:{color:"#e5bd63",fontSize:25,paddingHorizontal:6},groupItems:{paddingHorizontal:10,paddingBottom:10,gap:8,borderTopWidth:1,borderTopColor:"#344538"},card:{backgroundColor:"#1b241e",borderWidth:1,borderColor:"#344538",padding:20,borderRadius:16,flexDirection:"row",alignItems:"center",gap:14},
  icon:{fontSize:25},title:{color:"#f5f5f0",fontSize:18,fontWeight:"700",flex:1},
  overlay:{...StyleSheet.absoluteFillObject,flexDirection:"row",zIndex:20},scrim:{...StyleSheet.absoluteFillObject,backgroundColor:"rgba(0,0,0,0.62)"},
