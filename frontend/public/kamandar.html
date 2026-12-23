@@ -95,21 +95,62 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 #preGame .preRequest{width:100%;min-height:43px;background:#235d48;border:1px solid #6cbf91;margin-top:3px}
 #preGame .preFoot{text-align:center;color:#a9c1b2;font-size:10px;margin-top:12px;line-height:1.8}
 @media(max-height:700px){#preGame{place-items:start center}#preGame .preCard{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 18px);padding:13px}#preGame .preHead{padding-bottom:8px}#preGame .preCrest{width:46px;height:46px;font-size:28px}#preGame .preActions button{min-height:46px}}
+
+/* Unified side menu: all social, account and utility features live here */
+#playersMenuBtn{position:fixed!important;z-index:30!important;top:calc(env(safe-area-inset-top,0px) + 12px)!important;right:12px!important;background:#174b3a;border:2px solid #f2ce75;color:#ffe4a0;font-size:13px;font-weight:bold;padding:10px 13px;border-radius:12px;box-shadow:0 4px 18px #000b}
+#playersDrawer{position:fixed;z-index:42;top:0;bottom:0;right:0;width:min(410px,94vw);background:#102820fa;border-left:2px solid #c99c52;box-shadow:-12px 0 35px #0009;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px);overflow-y:auto;overscroll-behavior:contain}
+#playersDrawer.open{display:flex}#playersShade{position:fixed;inset:0;z-index:41;background:#000a;display:none}#playersShade.open{display:block}
+.drawerHead{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:#102820f7;z-index:3;padding:4px 0 10px;border-bottom:1px solid #c99c52}
+.drawerHead h3{color:#f5d88d;text-align:right;margin:4px 0;font-size:15px}
+#playersClose{padding:7px 10px;font-size:12px;white-space:nowrap}
+.drawerSection{flex:none;margin:9px 0;padding:10px;border:1px solid #c99c5266;border-radius:14px;background:#06140f77}
+.drawerSection h4{margin:0 0 8px;color:#f5d88d;font-size:13px}
+#playersList{display:grid;gap:6px;margin:8px 0;max-height:180px;overflow:auto}
+#playersList button{display:flex;justify-content:space-between;align-items:center;text-align:right;padding:10px}
+#playersList button.sel{background:#9a702c;color:#fff4d4}
+#playerGiftAmount,#playerGiftNote{width:100%;margin:5px 0}
+#playerGiftStatus{font-size:11px;color:#f2d58f;line-height:1.8;text-align:center;margin:7px 0}
+#sheet{position:relative;z-index:auto;left:auto;right:auto;bottom:auto;height:auto;max-width:none;width:100%;margin:8px 0;background:#132a23;border:1px solid #c99c5266;border-radius:14px;display:flex;flex-direction:column;padding-bottom:0;overflow:visible}
+#sheet nav{position:sticky;top:0;background:#132a23;z-index:2;flex:none}
+#sheet .tab{flex:none;min-height:180px;max-height:42vh;overflow-y:auto}
+#weatherMenu{position:static;transform:none;width:100%;display:grid;grid-template-columns:repeat(2,1fr);margin-top:8px}
+#drawerWeatherClock{font-size:12px;color:#d9e8df}
+#tehranClock{display:none!important}
+#chatBtn{display:none!important}
 </style></head><body>
 <div id="err"></div>
 <div id="v">
 <div class="stats"><div>موجودی اصلی<b id="sc">در حال دریافت...</b></div><div>برده‌اید<b id="sw"></b></div><div>باخته‌اید<b id="sl"></b></div><button id="out">پایان</button></div>
-<div class="o" id="wind"></div><div class="o" id="pot"></div><div class="o" id="time"></div><button type="button" class="o" id="tehranClock" style="pointer-events:auto;top:calc(env(safe-area-inset-top,0px) + 86px);left:50%;transform:translateX(-50%);background:#10201cdd;border:1px solid #c99c52;border-radius:12px;padding:4px 10px;font-size:12px;white-space:nowrap">تهران · در حال دریافت...</button><div id="roomstatus">در حال اتصال به میدان زنده...</div>
+<div class="o" id="wind"></div><div class="o" id="pot"></div><div class="o" id="time"></div><button type="button" class="o" id="tehranClock" style="display:none">آب‌وهوا</button><div id="roomstatus">در حال اتصال به میدان زنده...</div>
 <div class="o" id="pop"></div><div class="o" id="msg"></div><div id="pw"><i></i></div>
-<button id="playersMenuBtn">👥 پلیرها</button><div id="playersShade"></div><aside id="playersDrawer"><button id="playersClose">✕ بستن</button><h3>👥 پلیرهای میدان</h3><div id="playersList">برای دریافت فهرست، کمی صبر کن...</div><input id="playerGiftAmount" type="number" min="1" max="100000" step="1" placeholder="تعداد سکه هدیه"><input id="playerGiftNote" maxlength="160" placeholder="پیام اختیاری برای مدیر"><button id="playerGiftSend">🎁 ارسال هدیه</button><div id="playerGiftStatus">بازیکن را انتخاب کن.</div></aside><div id="feed"></div><div id="weatherMenu"><button data-weather="auto" class="active">🌐 خودکار تهران</button><button data-weather="clear">☀️ بدون بارش</button><button data-weather="rain">🌧️ باران</button><button data-weather="snow">❄️ برف</button></div>
-<div id="dock"><button id="chatBtn" aria-label="چت">💬<span id="badge"></span></button><button id="fire" disabled>🏹 نگه دار و رها کن</button><button id="snd" aria-label="صدا">🔊</button><button id="watchGame" aria-label="تماشای بازی بازیکنان">🎥 تماشای بازی</button></div>
-<section id="sheet">
+<button id="playersMenuBtn" aria-label="باز کردن منوی امکانات">☰ منوی امکانات</button>
+<div id="playersShade"></div>
+<aside id="playersDrawer" aria-label="منوی امکانات میدان">
+ <div class="drawerHead"><h3>☰ امکانات میدان کمان‌داران</h3><button id="playersClose" type="button">✕ بستن</button></div>
+ <section class="drawerSection"><h4>👥 پلیرها و هدیه سکه</h4><div id="playersList">برای دریافت فهرست، کمی صبر کن...</div><input id="playerGiftAmount" type="number" min="1" max="100000" step="1" placeholder="تعداد سکه هدیه"><input id="playerGiftNote" maxlength="160" placeholder="پیام اختیاری برای مدیر"><button id="playerGiftSend">🎁 ارسال هدیه</button><div id="playerGiftStatus">بازیکن را انتخاب کن.</div></section>
+ <section id="sheet">
 <nav><button data-t="chatTab" class="on">چت</button><button data-t="scoreTab">امتیازها</button><button data-t="onTab">آنلاین <span id="onl"></span></button><button id="close">✕</button></nav>
 <div class="tab on" id="chatTab"><section class="chatRequest"><b>🤝 درخواست سکه از مدیر</b><div class="chatRequestRow"><input id="chatCoinAmount" type="number" min="1" max="100000" step="1" placeholder="تعداد سکه"><button id="chatCoinSend">ارسال درخواست</button></div><input id="chatCoinNote" maxlength="160" placeholder="توضیح برای مدیر (اختیاری)"><small id="chatCoinStatus">درخواست برای بررسی مدیر ثبت می‌شود؛ سکه فقط پس از تأیید مدیر به کیف پول اصلی اضافه می‌شود.</small><div id="chatCoinHistory"></div></section><section class="chatRequest"><b>🎁 هدیه سکه به مدیر</b><div class="chatRequestRow"><select id="giftManager"><option value="">در حال دریافت فهرست مدیران...</option></select><input id="giftAmount" type="number" min="1" max="100000" step="1" placeholder="تعداد سکه"></div><input id="giftNote" maxlength="160" placeholder="پیام همراه هدیه (اختیاری)"><button id="giftSend">ثبت هدیه برای تأیید مدیر</button><small id="giftStatus">با ثبت درخواست، سکه‌ها موقتاً رزرو می‌شوند؛ پس از تأیید به کیف پول مدیر می‌روند و در صورت رد، به کیف پول شما برمی‌گردند.</small><div id="giftHistory"></div></section><div id="logc"></div>
 <div class="bar"><button class="q">🔥</button><button class="q">👏</button><button class="q">😂</button><input id="txt" placeholder="پیام بنویس..." maxlength="200"><button id="send">بفرست</button></div></div>
 <div class="tab" id="scoreTab"><table><thead><tr><th>رتبه</th><th>نام</th><th>امتیاز</th><th>سکه</th></tr></thead><tbody id="board"></tbody></table></div>
 <div class="tab" id="onTab"><button id="modeBtn" class="watch">🎥 تماشا</button><div id="people"></div></div>
 </section>
+
+ <section class="drawerSection"><h4>🌦️ وضعیت آب‌وهوا</h4><div id="drawerWeatherClock">تهران · آب‌وهوای میدان</div><div id="weatherMenu"><button data-weather="auto" class="active">🌐 خودکار تهران</button><button data-weather="clear">☀️ بدون بارش</button><button data-weather="rain">🌧️ باران</button><button data-weather="snow">❄️ برف</button></div></section>
+ <section class="drawerSection"><h4>💰 کیف پول و درخواست‌ها</h4>  <section class="preSection">
+   <h3>🤝 درخواست سکه از مدیر</h3>
+   <input id="preAmount" type="number" min="1" max="100000" step="1" inputmode="numeric" placeholder="مقدار سکه درخواستی">
+   <input id="preNote" maxlength="160" placeholder="توضیح برای مدیر (اختیاری)">
+   <button id="preRequestBtn" class="preRequest" type="button">📨 ارسال درخواست</button>
+  </section>  <section class="preSection">
+   <h3>🎁 دریافتی‌های اخیر سکه</h3>
+   <div id="preReceived" class="preList"><div class="preEmpty">برای نمایش دریافتی‌ها وارد حساب شو.</div></div>
+  </section>  <section class="preSection">
+   <h3>📋 وضعیت درخواست‌های سکه</h3>
+   <div id="preRequests" class="preList"><div class="preEmpty">هنوز درخواستی ثبت نشده.</div></div>
+  </section>  <footer class="preFoot">سکه‌ها از کیف پول مرکزی بازی مدیریت می‌شوند و تراکنش‌ها در سابقه ثبت می‌شوند.</footer></section>
+</aside><div id="feed"></div>
+<div id="dock"><button id="fire" disabled>🏹 نگه دار و رها کن</button><button id="snd" aria-label="صدا">🔊</button><button id="watchGame" aria-label="تماشای بازی بازیکنان">🎥 تماشای بازی</button></div>
 <div id="end"><div id="sum"></div><button id="again">ادامه‌ی بازی</button></div>
 
 <div id="preGame" role="dialog" aria-modal="true" aria-label="ورود به میدان کمان‌داران">
@@ -132,21 +173,10 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
    <button id="preWatch" class="preWatch" type="button">🎥 تماشای رایگان</button>
   </div>
   <div class="preStatus">هزینه هر تیر: ۱۰ سکه از کیف پول اصلی. تماشای مسابقه کاملاً رایگان است.</div>
-  <section class="preSection">
-   <h3>🤝 درخواست سکه از مدیر</h3>
-   <input id="preAmount" type="number" min="1" max="100000" step="1" inputmode="numeric" placeholder="مقدار سکه درخواستی">
-   <input id="preNote" maxlength="160" placeholder="توضیح برای مدیر (اختیاری)">
-   <button id="preRequestBtn" class="preRequest" type="button">📨 ارسال درخواست</button>
-  </section>
-  <section class="preSection">
-   <h3>🎁 دریافتی‌های اخیر سکه</h3>
-   <div id="preReceived" class="preList"><div class="preEmpty">برای نمایش دریافتی‌ها وارد حساب شو.</div></div>
-  </section>
-  <section class="preSection">
-   <h3>📋 وضعیت درخواست‌های سکه</h3>
-   <div id="preRequests" class="preList"><div class="preEmpty">هنوز درخواستی ثبت نشده.</div></div>
-  </section>
-  <footer class="preFoot">سکه‌ها از کیف پول مرکزی بازی مدیریت می‌شوند و تراکنش‌ها در سابقه ثبت می‌شوند.</footer>
+
+
+
+
  </main>
 </div></div>
 <script>
@@ -249,7 +279,7 @@ function newWind(){const r=Math.random(),sign=Math.random()<.5?-1:1;base=sign*(r
 if(Math.abs(base)>=5.5)$('msg').textContent='⚠️ باد شدید! خلاف جهت باد نشانه بگیر'}
 async function refreshTehranWeather(){try{const url='https://api.open-meteo.com/v1/forecast?latitude=35.6892&longitude=51.3890&current=precipitation,rain,snowfall,weather_code&timezone=Asia%2FTehran';const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw new Error('weather');const d=await res.json(),c=d.current;weatherCode=c.weather_code||0;liveWeatherKind=[71,73,75,77,85,86].includes(weatherCode)||(c.snowfall||0)>0?'snow':[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(weatherCode)||(c.rain||0)>0?'rain':'none';liveWeatherLabel=liveWeatherKind==='snow'?'برف':liveWeatherKind==='rain'?'باران':'بدون بارش';precipKind=weatherOverride||liveWeatherKind;weatherLabel=weatherOverride?({clear:'بدون بارش (دستی)',rain:'باران (دستی)',snow:'برف (دستی)'}[weatherOverride]):liveWeatherLabel;setupPrecip();const time=new Date();tehranClock=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit'}).format(time);$('tehranClock').textContent='تهران · '+tehranClock+' · '+'☀️ روز'+' · '+weatherLabel;lastWeatherAt=Date.now();}catch(e){$('tehranClock').textContent='تهران · دریافت وضعیت بارش ناموفق';}}
 function chooseWeather(mode){weatherOverride=mode==='auto'?null:mode;if(mode==='auto'){refreshTehranWeather();}else{precipKind=mode==='clear'?'none':mode;weatherLabel=({clear:'بدون بارش (دستی)',rain:'باران (دستی)',snow:'برف (دستی)'})[mode];setupPrecip();$('tehranClock').textContent='تهران · '+tehranClock+' · '+'☀️ روز'+' · '+weatherLabel;}document.querySelectorAll('[data-weather]').forEach(b=>b.classList.toggle('active',b.dataset.weather===mode));}
-$('tehranClock').onclick=()=>$('weatherMenu').classList.toggle('open');
+$('tehranClock').onclick=()=>$('playersMenuBtn').click();
 document.querySelectorAll('[data-weather]').forEach(b=>b.onclick=()=>{$('weatherMenu').classList.remove('open');chooseWeather(b.dataset.weather)});
 refreshTehranWeather();setInterval(refreshTehranWeather,10*60*1000);
 function blow(t){const gust=Math.sin(t/900)*Math.min(.6,Math.abs(base)*.1);wind+=(base+gust-wind)*.04;
@@ -538,7 +568,7 @@ async function sendPlayerGift(){
  }catch(e){const m=e?.message||'خطای نامشخص';$('playerGiftStatus').textContent=m.includes('insufficient_coins')?'موجودی سکه کافی نیست.':m.includes('players_only')?'ارسال درخواست هدیه به مدیر فقط برای حساب بازیکن مجاز است.':'ارسال هدیه ناموفق بود: '+m;}
  finally{btn.disabled=false;btn.textContent='🎁 ارسال هدیه';}
 }
-$('playersMenuBtn').onclick=()=>{$('playersDrawer').classList.add('open');$('playersShade').classList.add('open');void loadPlayersDrawer()};
+function openSideMenu(tab){$('playersDrawer').classList.add('open');$('playersShade').classList.add('open');if(tab){document.querySelectorAll('[data-t],.tab').forEach(e=>e.classList.remove('on'));const b=document.querySelector('[data-t="'+tab+'"]');if(b)b.classList.add('on');$(tab).classList.add('on');unread=0;badge();board();void loadManagerGiftHistory();$('logc').scrollTop=1e9;}void loadPlayersDrawer();}\n$('playersMenuBtn').onclick=()=>openSideMenu();
 $('playersClose').onclick=()=>{$('playersDrawer').classList.remove('open');$('playersShade').classList.remove('open')};
 $('playersShade').onclick=$('playersClose').onclick;
 $('playerGiftSend').onclick=sendPlayerGift;
@@ -547,8 +577,8 @@ $('out').onclick=()=>{if(spectator||state!='aim')return;state='end';$('sum').inn
 $('again').onclick=()=>{$('end').style.display='none';newWind();state='aim'};
 $('chatCoinSend').onclick=submitChatCoinRequest;
  $('giftSend').onclick=submitManagerGift;
-$('chatBtn').onclick=()=>{$('sheet').classList.add('open');unread=0;badge();board();void loadManagerGiftHistory();$('logc').scrollTop=1e9};
-$('close').onclick=()=>$('sheet').classList.remove('open');$('weatherMenu').addEventListener('click',e=>e.stopPropagation());
+$('chatBtn')?.addEventListener('click',()=>openSideMenu('chatTab'));
+$('close').onclick=()=>$('playersClose').click();$('weatherMenu').addEventListener('click',e=>e.stopPropagation());
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-t],.tab').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on')});
 $('watchGame').onclick=()=>{spectator=true;if(state==='draw')state='aim';updateModeUI();if(arenaReady)updatePresence();$('sheet').classList.add('open');document.querySelectorAll('[data-t],.tab').forEach(e=>e.classList.remove('on'));document.querySelector('[data-t="onTab"]').classList.add('on');$('onTab').classList.add('on');board();$('msg').textContent='حالت تماشا فعال شد؛ تیرهای بازیکنان حاضر را زنده دنبال کن';};
 </script></body></html>
