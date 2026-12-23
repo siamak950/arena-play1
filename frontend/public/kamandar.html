@@ -144,9 +144,9 @@ const fans=[],leafG=new T.PlaneGeometry(.17,.12),leaves=Array.from({length:260},
 [-1,1].forEach(s=>{for(let i=0;i<22;i++){const f=new T.Group(),c=['#c8352c','#2f74b5','#f4c425','#6a4c93','#e8e0c8','#2a9d8f'][(i+(s>0?3:0))%6];
 rod(V(0,0,0),V(0,.95,0),.14,.2,c,f);ball(.17,['#d99a6c','#b97a50','#eab78c'][i%3],0,1.2,0,f);ball(.18,'#2d1c12',0,1.27,-.03,f);[-1,1].forEach(a=>rod(V(a*.15,.85,0),V(a*.38,1.25,0),.05,.04,c,f));
 f.position.set(s*(5.3+i%2*.65),0,-7-i*.75);f.userData.y=0;S.add(f);fans.push(f)}});
-const TY=3.27,TR=1.85,TZ=-18;
+const TY=3.27,TR=1.35,TZ=-18;
 const tc=document.createElement('canvas');tc.width=tc.height=512;const g=tc.getContext('2d');
-['#fffdf2','#fffdf2','#171b24','#171b24','#1768c5','#1768c5','#d51f32','#d51f32','#ffd21f','#ffd21f'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(256,256,256-i*25.6,0,Math.PI*2);g.fill();g.strokeStyle='#fff9df';g.lineWidth=3;g.stroke();g.fillStyle=(i>=2&&i<=5)?'#fff':'#261b0b';g.font='bold 21px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=4;if(i<9)g.fillText(fa(i+1),256,25+i*25.6);g.shadowBlur=0});g.beginPath();g.arc(256,256,24,0,Math.PI*2);g.fillStyle='#fff2a6';g.fill();g.strokeStyle='#fff';g.lineWidth=5;g.stroke();
+const ringColors=['#fffdf2','#171b24','#1768c5','#d51f32','#ffd21f'];for(let i=0;i<10;i++){const radius=256-i*25.6;g.beginPath();g.arc(256,256,radius,0,Math.PI*2);g.fillStyle=ringColors[Math.floor(i/2)];g.fill();g.strokeStyle='#ffffff';g.lineWidth=5;g.stroke();if(i<9){const mid=256-(i+.5)*25.6;g.save();g.font='bold 25px Tahoma';g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='#111';g.strokeText(fa(i+1),256,256-mid);g.fillStyle=(i===0||i===8)?'#171717':'#fff';g.fillText(fa(i+1),256,256-mid);g.restore();}}g.beginPath();g.arc(256,256,24,0,Math.PI*2);g.fillStyle='#fff2a6';g.fill();g.strokeStyle='#fff';g.lineWidth=6;g.stroke();
 for(let i=0;i<2500;i++){g.fillStyle=i%2?'#ffffff22':'#00000018';g.fillRect(rnd(0,512),rnd(0,512),rnd(1,6),1)}
 const face=mesh(new T.CircleGeometry(TR,64),new T.MeshBasicMaterial({map:new T.CanvasTexture(tc),toneMapped:false}),0,TY,TZ+.02);
 mesh(new T.TorusGeometry(TR+.07,.16,16,96),new T.MeshBasicMaterial({color:'#ffe39a',toneMapped:false}),0,TY,TZ);mesh(new T.TorusGeometry(TR+.27,.055,10,96),new T.MeshBasicMaterial({color:'#79c9ff',transparent:true,opacity:.9,toneMapped:false}),0,TY,TZ-.015);
