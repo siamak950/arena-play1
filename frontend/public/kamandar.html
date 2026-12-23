@@ -192,7 +192,7 @@ function board(){
  const watchers=all.filter(p=>p.role==='spectator').length;
  const active=all.filter(p=>p.role==='player').length;
  $('onl').textContent=fa(all.length);
- $('roomstatus').textContent='🟢 '+fa(active)+' بازیکن · 🎥 '+fa(watchers)+' تماشاگر';
+ $('roomstatus').textContent='🟢 '+fa(active)+' بازیکن · 🎥 '+fa(watchers)+' تماشاگر · 🤖 '+fa(botRoster.length)+' ربات';
 }
 function badge(){$('badge').textContent=fa(unread);$('badge').style.display=unread?'block':'none'}
 function addMsg(who,text,own){
