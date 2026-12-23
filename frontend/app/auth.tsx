@@ -35,7 +35,7 @@ html,body,#root{background:#10202b!important;font-family:Vazirmatn,Tahoma,sans-s
 `;document.head.appendChild(style);return()=>style.remove();},[]);
 
  return <KeyboardAvoidingView style={s.screen} behavior={Platform.OS==="ios"?"padding":undefined}>
- <View pointerEvents="none" style={s.sky}><Image source={{uri:auroraBg}} resizeMode="cover" style={StyleSheet.absoluteFill}/><View style={s.snowLayer}>{Array.from({length:28},(_,i)=><View key={i} style={[s.snowDot,{left:(i*37)%100+"%",top:(i*61)%100+"%",opacity:.25+(i%5)*.12}]}/>)}</View></View>
+ <View pointerEvents="none" style={s.sky}><Image source={{uri:auroraBg}} resizeMode="cover" style={StyleSheet.absoluteFill}/><View style={s.snowLayer}>{Array.from({length:28},(_,i)=><View key={i} style={[s.snowDot,{left:(((i*37)%100)+"%") as `${number}%`,top:(((i*61)%100)+"%") as `${number}%`,opacity:.25+(i%5)*.12}]}/>)}</View></View>
  <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
  <View nativeID="aurora-login-card" style={s.card}>
   <View style={s.targetArea}>
