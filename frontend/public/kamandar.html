@@ -216,6 +216,7 @@ function addMsg(who,text,own){
 }
 function say(text){
  text=text.trim().slice(0,200);if(!text)return false;
+ if(!walletUser){$('msg').textContent='برای چت با نام حساب خودت وارد Arena Play شو';return false}
  if(!arenaReady){$('msg').textContent='اتصال میدان زنده برقرار نیست';return false}
  send({t:'chat',text});if(arenaClient)arenaClient.rpc('archer_bot_chat_reply',{p_client_id:id,p_player_name:myName(),p_text:text}).then(()=>{});return true;
 }
@@ -256,6 +257,7 @@ async function connectArena(){
  try{
   arenaClient=window.supabase.createClient(ARENA_URL,ARENA_KEY);
   if(window.__ARENA_AUTH__?.access_token&&window.__ARENA_AUTH__?.refresh_token){await arenaClient.auth.setSession(window.__ARENA_AUTH__);}
+  const {data:{session}}=await arenaClient.auth.getSession();if(session)id=String(session.user.id).replace(/-/g,'').slice(0,32);
   connectMainWallet();
   arenaChannel=arenaClient.channel('archer-global-arena',{config:{broadcast:{self:false},presence:{key:id}}});
   arenaChannel.on('broadcast',{event:'chat'},({payload})=>{if(payload&&payload.id!==id)addMsg(payload.name||'بازیکن',payload.text||'',false)});
