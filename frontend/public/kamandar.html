@@ -568,7 +568,8 @@ async function sendPlayerGift(){
  }catch(e){const m=e?.message||'خطای نامشخص';$('playerGiftStatus').textContent=m.includes('insufficient_coins')?'موجودی سکه کافی نیست.':m.includes('players_only')?'ارسال درخواست هدیه به مدیر فقط برای حساب بازیکن مجاز است.':'ارسال هدیه ناموفق بود: '+m;}
  finally{btn.disabled=false;btn.textContent='🎁 ارسال هدیه';}
 }
-function openSideMenu(tab){$('playersDrawer').classList.add('open');$('playersShade').classList.add('open');if(tab){document.querySelectorAll('[data-t],.tab').forEach(e=>e.classList.remove('on'));const b=document.querySelector('[data-t="'+tab+'"]');if(b)b.classList.add('on');$(tab).classList.add('on');unread=0;badge();board();void loadManagerGiftHistory();$('logc').scrollTop=1e9;}void loadPlayersDrawer();}\n$('playersMenuBtn').onclick=()=>openSideMenu();
+function openSideMenu(tab){$('playersDrawer').classList.add('open');$('playersShade').classList.add('open');if(tab){document.querySelectorAll('[data-t],.tab').forEach(e=>e.classList.remove('on'));const b=document.querySelector('[data-t="'+tab+'"]');if(b)b.classList.add('on');$(tab).classList.add('on');unread=0;badge();board();void loadManagerGiftHistory();$('logc').scrollTop=1e9;}void loadPlayersDrawer();}
+$('playersMenuBtn').onclick=()=>openSideMenu();
 $('playersClose').onclick=()=>{$('playersDrawer').classList.remove('open');$('playersShade').classList.remove('open')};
 $('playersShade').onclick=$('playersClose').onclick;
 $('playerGiftSend').onclick=sendPlayerGift;
@@ -580,5 +581,5 @@ $('chatCoinSend').onclick=submitChatCoinRequest;
 $('chatBtn')?.addEventListener('click',()=>openSideMenu('chatTab'));
 $('close').onclick=()=>$('playersClose').click();$('weatherMenu').addEventListener('click',e=>e.stopPropagation());
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-t],.tab').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on')});
-$('watchGame').onclick=()=>{spectator=true;if(state==='draw')state='aim';updateModeUI();if(arenaReady)updatePresence();$('sheet').classList.add('open');document.querySelectorAll('[data-t],.tab').forEach(e=>e.classList.remove('on'));document.querySelector('[data-t="onTab"]').classList.add('on');$('onTab').classList.add('on');board();$('msg').textContent='حالت تماشا فعال شد؛ تیرهای بازیکنان حاضر را زنده دنبال کن';};
+$('watchGame').onclick=()=>{spectator=true;if(state==='draw')state='aim';updateModeUI();if(arenaReady)updatePresence();openSideMenu('onTab');$('msg').textContent='حالت تماشا فعال شد؛ تیرهای بازیکنان حاضر را زنده دنبال کن';};
 </script></body></html>
