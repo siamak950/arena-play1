@@ -64,7 +64,7 @@ html,body,#root{background:#10202b!important;font-family:Vazirmatn,Tahoma,sans-s
 
 const s=StyleSheet.create({
  screen:{flex:1,backgroundColor:"#10202b"},sky:{...StyleSheet.absoluteFillObject,backgroundColor:"#071321",overflow:"hidden"},snowLayer:{...StyleSheet.absoluteFillObject},snowDot:{position:"absolute",width:3,height:3,borderRadius:4,backgroundColor:"#e9fff9"},
- auroraOne:{position:"absolute",top:"8%",left:"-20%",width:"140%",height:260,backgroundColor:"#247b68",opacity:.34,borderRadius:180,transform:[{rotate:"-12deg"}]},
+ auroraOne:{position:"absolute",top:"8%",left:"-20%" as const,width:"140%",height:260,backgroundColor:"#247b68",opacity:.34,borderRadius:180,transform:[{rotate:"-12deg"}]},
  auroraTwo:{position:"absolute",top:"22%",left:"-10%",width:"125%",height:190,backgroundColor:"#267f9a",opacity:.25,borderRadius:180,transform:[{rotate:"9deg"}]},
  moon:{position:"absolute",top:55,right:35,width:38,height:38,borderRadius:22,backgroundColor:"#eaf5f5",opacity:.9},
  farForest:{position:"absolute",bottom:40,left:0,right:0,height:150,flexDirection:"row",alignItems:"flex-end",justifyContent:"space-around"},
