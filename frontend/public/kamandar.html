@@ -328,7 +328,7 @@ addEventListener('pointerup',e=>{
  }
 },true);
 addEventListener('pointercancel',()=>{watchGesture=null;},true);
-function startDraw(e){e.preventDefault();if(spectator){$('msg').textContent='برای تیراندازی، دکمه ورود به بازی را بزن';return}if(!walletReady){$('msg').textContent='برای بازی باید وارد حساب فعال Arena Play شوی؛ تماشا رایگان است';return}if(!A)try{A=new (window.AudioContext||window.webkitAudioContext)();startWind()}catch(x){}
+function startDraw(e){e.preventDefault();if(spectator){$('msg').textContent='برای تیراندازی، ابتدا وارد مسابقه شو';return}if(!walletReady){$('msg').textContent='برای بازی باید وارد حساب فعال Arena Play شوی؛ تماشا رایگان است';return}if(!(Number(coins)>0)){spectator=true;updateModeUI();if(arenaReady)updatePresence();$('msg').textContent='موجودی کیف پولت صفر است؛ برای بازی حداقل ۱ سکه لازم داری. تماشا رایگان است';return}if(!A)try{A=new (window.AudioContext||window.webkitAudioContext)();startWind()}catch(x){}
 if(A&&A.state=='suspended')A.resume();if(state!='aim')return;state='draw';draw=0;pullAt=performance.now();drag={x:e.clientX,y:e.clientY,a:aim.clone()};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}}
 function move(e){if(state!='draw')return;const k=9/Math.min(cv.clientWidth,600);aim.x=Math.max(-3,Math.min(3,drag.a.x+(e.clientX-drag.x)*k));aim.y=Math.max(.8,Math.min(6,drag.a.y-(e.clientY-drag.y)*k))}
 function cancel(){if(state=='draw')state='aim'}
@@ -408,7 +408,7 @@ R.render(S,cam)}
 requestAnimationFrame(frame);
 $('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'🔇':'🔊'};
 
-$('modeBtn').onclick=()=>{if(spectator){$('msg').textContent=walletReady?'برای شروع، از وسط صفحه انگشتت را به سمت پایین بکش':'برای ورود به بازی ابتدا وارد حساب اصلی شو؛ تماشا رایگان است';return;}spectator=true;if(state==='draw')state='aim';updateModeUI();if(arenaReady)updatePresence()};
+$('modeBtn').onclick=()=>{if(spectator){$('msg').textContent=!walletReady?'برای ورود به بازی ابتدا وارد حساب اصلی شو؛ تماشا رایگان است':Number(coins)>0?'برای شروع، از وسط صفحه انگشتت را به سمت پایین بکش':'برای شرکت در مسابقه حداقل ۱ سکه در کیف پول اصلی لازم داری؛ تماشا رایگان است';return;}spectator=true;if(state==='draw')state='aim';updateModeUI();if(arenaReady)updatePresence()};
 $('out').onclick=()=>{if(spectator||state!='aim')return;state='end';$('sum').innerHTML='<h2>بازی تمام شد</h2>سکه‌ی نهایی: '+fa(coins)+'<br>امتیاز: '+fa(pts)+'<br>برده: '+fa(won)+'<br>باخته: '+fa(lost)+'<br>تعداد تیر: '+fa(shots);$('end').style.display='flex'};
 $('again').onclick=()=>{$('end').style.display='none';newWind();state='aim'};
 $('chatBtn').onclick=()=>{$('sheet').classList.add('open');unread=0;badge();board();$('logc').scrollTop=1e9};
