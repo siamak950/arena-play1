@@ -15,11 +15,11 @@ export default function Support(){
  })();return()=>{live=false;};},[]);
  const open=(username:string)=>router.push(("/conversation?user="+encodeURIComponent(username)) as never);
  return <View style={s.page}>
-  <View style={s.header}><Pressable onPress={()=>router.back()}><Text style={s.gold}>‹ بازگشت</Text></Pressable><View style={{flex:1}}><Text style={s.brand}>ARENA PLAY</Text><Text style={s.title}>ارتباط مستقیم با مدیر</Text></View><Text style={{fontSize:25}}>👑</Text></View>
+  <View style={s.header}><Pressable onPress={()=>router.back()}><Text style={s.gold}>‹ بازگشت</Text></Pressable><View style={{flex:1}}><Text style={s.brand}>ARENA • PLAY</Text><Text style={s.title}>ارتباط مستقیم با مدیر</Text></View><Text style={{fontSize:25}}>☼</Text></View>
   <ScrollView contentContainerStyle={s.body}>
-   <View style={s.hero}><Text style={s.heroIcon}>👑</Text><Text style={s.heroTitle}>ارتباط مستقیم با مدیریت</Text><Text style={s.desc}>برای پیگیری حساب، سکه‌ها یا گزارش مشکل، مدیر موردنظر را انتخاب کن.</Text></View>
+   <View style={s.hero}><Text style={s.heroIcon}>☼</Text><Text style={s.heroTitle}>ارتباط مستقیم با مدیریت</Text><Text style={s.desc}>برای پیگیری حساب، سکه‌ها یا گزارش مشکل، مدیر موردنظر را انتخاب کن.</Text></View>
    <Text style={s.section}>مدیران فعال</Text>
-   {loading?<ActivityIndicator color="#e5bd63"/>:items.length?items.map(x=><Pressable key={x.username} style={s.card} onPress={()=>open(x.username)}><Text style={s.avatar}>👑</Text><View style={{flex:1}}><Text style={s.name}>{x.role==="owner"?"مدیر اصلی":"مدیر Arena"}</Text><Text style={s.desc}>@{x.username}</Text></View><Text style={s.action}>ارسال پیام ‹</Text></Pressable>):<View style={s.card}><Text style={s.desc}>در حال حاضر مدیر فعالی پیدا نشد. بعداً دوباره بررسی کن.</Text></View>}
+   {loading?<ActivityIndicator color="#e5bd63"/>:items.length?items.map(x=><Pressable key={x.username} style={s.card} onPress={()=>open(x.username)}><Text style={s.avatar}>☼</Text><View style={{flex:1}}><Text style={s.name}>{x.role==="owner"?"مدیر اصلی":"مدیر Arena"}</Text><Text style={s.desc}>@{x.username}</Text></View><Text style={s.action}>ارسال پیام ‹</Text></Pressable>):<View style={s.card}><Text style={s.desc}>در حال حاضر مدیر فعالی پیدا نشد. بعداً دوباره بررسی کن.</Text></View>}
    <Text style={s.foot}>این بخش فقط برای ارتباط خصوصی با مدیران است.</Text>
   </ScrollView>
  </View>;
