@@ -10,6 +10,7 @@ const statusLabel=(v:string)=>v==="pending"?"در انتظار بررسی مدی
 export default function BuyCoins(){
  const router=useRouter();const [shop,setShop]=useState<Shop|null>(null);const [amount,setAmount]=useState("100");const [note,setNote]=useState("");const [receipt,setReceipt]=useState<ImagePicker.ImagePickerAsset|null>(null);const [requests,setRequests]=useState<RequestRow[]>([]);const [loading,setLoading]=useState(true);const [sending,setSending]=useState(false);const [userId,setUserId]=useState("");
  const price=useMemo(()=>shop?Math.ceil(Math.max(0,Number(amount)||0)*Number(shop.price_per_100)/100):0,[shop,amount]);
+ const pricePerCoin=shop?Number(shop.price_per_100)/100:0;
  const load=async()=>{const {data:{session}}=await supabase.auth.getSession();if(!session){router.replace("/auth" as never);return;}setUserId(session.user.id);
   const [sh,qr]=await Promise.all([supabase.from("game_coin_shop_settings").select("price_per_100,card_number,card_holder").eq("id",true).single(),supabase.from("game_coin_requests").select("id,amount,price_toman,status,created_at,note").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(8)]);
   if(sh.error)throw sh.error;if(qr.error)throw qr.error;setShop(sh.data as Shop);setRequests((qr.data||[]) as RequestRow[]);setLoading(false);};
@@ -23,7 +24,7 @@ export default function BuyCoins(){
  if(loading)return <View style={s.center}><ActivityIndicator color="#e5bd63"/><Text style={s.muted}>در حال دریافت اطلاعات خرید سکه…</Text></View>;
  return <View style={s.page}><View style={s.header}><Pressable onPress={()=>router.back()}><Text style={s.gold}>‹ بازگشت</Text></Pressable><View style={{flex:1}}><Text style={s.brand}>ARENA PLAY</Text><Text style={s.title}>خرید سکه از مدیر</Text></View><Text style={{fontSize:25}}>🪙</Text></View>
  <ScrollView contentContainerStyle={s.body}>
-  <View style={s.card}><Text style={s.cardTitle}>💳 اطلاعات پرداخت</Text><Text style={s.muted}>به ازای هر ۱۰۰ سکه</Text><Text style={s.price}>{money(shop?.price_per_100||0)} تومان</Text><Text style={s.muted}>شماره کارت</Text><Text selectable style={s.cardNumber}>{shop?.card_number||"شماره کارت ثبت نشده"}</Text><Text style={s.muted}>به نام</Text><Text style={s.holder}>{shop?.card_holder||"نام صاحب کارت ثبت نشده"}</Text></View>
+  <View style={s.card}><Text style={s.cardTitle}>💳 اطلاعات پرداخت</Text><Text style={s.muted}>قیمت هر سکه</Text><Text style={s.price}>{money(pricePerCoin)} تومان</Text><Text style={s.muted}>شماره کارت</Text><Text selectable style={s.cardNumber}>{shop?.card_number||"شماره کارت ثبت نشده"}</Text><Text style={s.muted}>به نام</Text><Text style={s.holder}>{shop?.card_holder||"نام صاحب کارت ثبت نشده"}</Text></View>
   <View style={s.card}><Text style={s.cardTitle}>🛒 ثبت سفارش خرید</Text><Text style={s.label}>تعداد سکه</Text><TextInput value={amount} onChangeText={setAmount} keyboardType="number-pad" placeholder="مثلاً ۱۰۰۰" placeholderTextColor="#829487" style={s.input}/>
    <View style={s.total}><Text style={s.totalLabel}>مبلغ قابل پرداخت</Text><Text style={s.totalPrice}>{money(price)} تومان</Text></View>
    <Text style={s.label}>توضیح (اختیاری)</Text><TextInput value={note} onChangeText={setNote} maxLength={160} placeholder="مثلاً نام صاحب کارت پرداخت‌کننده" placeholderTextColor="#829487" style={s.input}/>
