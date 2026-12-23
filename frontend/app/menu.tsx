@@ -37,7 +37,7 @@ export default function Menu(){
     </Pressable>
     {expandedGroup===group.id&&<View style={s.groupItems}>{group.items.map(([icon,title,path])=><Pressable key={title} nativeID="arena-menu-card" style={s.card} onPress={()=>r.push(path as never)}><Text style={s.icon}>{icon}</Text><Text style={s.title}>{title}</Text><Text style={s.gold}>‹</Text></Pressable>)}</View>}
    </View>)}
-   <View style={s.gameGroup}><Text style={s.gold}>بازی جدید به‌زودی اضافه می‌شود</Text></View>
+   <Pressable style={s.card} onPress={()=>r.push("/archer" as never)}><Text style={s.icon}>🏹</Text><Text style={s.title}>کمان‌دار آنلاین</Text><Text style={s.gold}>تماشای زنده و بازی</Text></Pressable>
    {email&&<Pressable style={s.managerContact} onPress={()=>r.push("/support" as never)}><Text style={s.managerContactText}>👑 ارتباط مستقیم با مدیر</Text></Pressable>}
   </ScrollView>
   {drawer&&<View style={s.overlay}><Pressable style={s.scrim} onPress={()=>setDrawer(false)}/><View style={s.drawer}>
