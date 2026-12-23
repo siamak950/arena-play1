@@ -62,15 +62,39 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 #fire:disabled{opacity:.55;filter:grayscale(.7)}
 #err{display:none;position:fixed;z-index:9;top:0;left:0;right:0;background:#7a1f1f;padding:12px;line-height:1.9}
 
-#preGame{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:18px 12px;background:radial-gradient(circle at 50% 0%,#315b48ee,#07130ff5 72%);overflow:auto;backdrop-filter:blur(8px)}
-#preGame.hide{display:none}
-.preCard{width:min(560px,100%);max-height:100%;overflow:auto;border:1px solid #d6ad55;border-radius:26px;padding:20px;background:linear-gradient(155deg,#1d4034f7,#0d201bf7 70%);box-shadow:0 20px 70px #000b,inset 0 1px #ffffff20}
-.preHead{text-align:center;margin-bottom:16px}.preCrest{font-size:42px;filter:drop-shadow(0 5px 12px #e6ae3c66)}.preHead h1{font-size:24px;color:#ffe29a;margin:5px 0}.preHead p{font-size:12px;color:#b9d1c5;margin:0}
-.preBalance{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid #d9b45c88;border-radius:18px;background:linear-gradient(100deg,#74501b66,#d7a93b22);margin-bottom:12px}.preBalance small{display:block;color:#f5dca0}.preBalance strong{font-size:27px;color:#ffd65d}.preBalance span{font-size:28px}
-.preGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}.preStat{background:#ffffff0b;border:1px solid #ffffff20;border-radius:15px;padding:12px 5px;text-align:center}.preStat b{display:block;font-size:21px;color:#fff0c1}.preStat small{font-size:11px;color:#b6cabe}
-.preSection{margin-top:12px;padding:12px;border-radius:16px;background:#06140f77;border:1px solid #ffffff18}.preSection h3{margin:0 0 9px;color:#f7d88e;font-size:14px}.preList{display:grid;gap:6px}.preRow{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#d9e8df;padding:6px 0;border-bottom:1px solid #ffffff12}.preRow:last-child{border:0}.preEmpty{font-size:12px;color:#9eb6a8;text-align:center;padding:7px}
-#preAmount,#preNote{width:100%;margin:4px 0 8px;background:#0b1c17;border-color:#96733b;color:#fff}.preActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.preActions button{padding:12px 8px;font-weight:bold}.preStart{background:linear-gradient(#ffdf7b,#d59a28);color:#241b09;border-color:#ffe6a1}.preWatch{background:linear-gradient(#356448,#1b3828);border-color:#c99c52}.preRequest{width:100%;background:#235d48;border-color:#6cbf91;margin-top:5px}.preFoot{text-align:center;color:#8da99a;font-size:10px;margin-top:12px;line-height:1.7}
-@media(max-height:700px){.preCard{padding:14px}.preHead{margin-bottom:8px}.preCrest{font-size:30px}.preHead h1{font-size:20px}.preSection{margin-top:8px;padding:9px}}
+/* PRE-GAME SCREEN: rebuilt */
+#preGame{position:fixed!important;inset:0!important;z-index:1000!important;display:grid;place-items:center;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top,0px) + 14px) 12px calc(env(safe-area-inset-bottom,0px) + 14px);background:radial-gradient(ellipse at 50% 0%,#315f49 0%,#142b24 48%,#07140f 100%);pointer-events:auto;isolation:isolate}
+#preGame.hide{display:none!important}
+#preGame .preCard{width:min(540px,100%);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 28px);overflow-y:auto;overscroll-behavior:contain;border:1px solid #d6ad55;border-radius:24px;padding:18px;background:linear-gradient(160deg,#1d4034 0%,#10271f 62%,#0b1b16 100%);box-shadow:0 24px 80px #000c,inset 0 1px #fff3;color:#f5f2df}
+#preGame .preHead{text-align:center;padding:4px 8px 14px}
+#preGame .preTop{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px}
+#preGame .preCrest{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#ffe6a1,#c58b2a);font-size:34px;box-shadow:0 5px 22px #e6ae3c55}
+#preGame .preLive{font-size:10px;font-weight:bold;color:#a8f0bd;border:1px solid #64b98088;border-radius:30px;padding:5px 10px}
+#preGame .preHead h1{font-size:clamp(21px,5vw,27px);color:#ffe29a;margin:5px 0 6px}
+#preGame .preHead p{font-size:12px;line-height:1.8;color:#c4d9ca;margin:0}
+#preGame .preBalance{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border:1px solid #e0b95c99;border-radius:17px;background:linear-gradient(110deg,#74501b66,#d7a93b18);margin:0 0 10px}
+#preGame .preBalance small{display:block;color:#f5dca0;font-size:11px}
+#preGame .preBalance strong{display:block;font-size:clamp(23px,6vw,30px);color:#ffdc68;margin:3px 0}
+#preGame .preBalance span{font-size:30px}
+#preGame .preGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+#preGame .preStat{background:#ffffff0b;border:1px solid #ffffff20;border-radius:14px;padding:10px 4px;text-align:center}
+#preGame .preStat b{display:block;font-size:21px;color:#fff0c1}
+#preGame .preStat small{font-size:11px;color:#c2d4c8}
+#preGame .preActions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+#preGame .preActions button{min-height:52px;padding:12px 7px;font-size:14px;font-weight:bold;border-radius:14px}
+#preGame .preStart{background:linear-gradient(#ffe18a,#d59a28);color:#241b09;border:1px solid #ffe6a1}
+#preGame .preWatch{background:linear-gradient(#356448,#1b3828);border:1px solid #8cc99a;color:#fff}
+#preGame .preStatus{min-height:34px;text-align:center;font-size:11px;line-height:1.8;color:#ffe29a;padding:5px 8px;border-radius:10px;background:#0003;margin:7px 0 10px}
+#preGame .preSection{margin-top:10px;padding:12px;border-radius:15px;background:#06140f77;border:1px solid #ffffff20}
+#preGame .preSection h3{margin:0 0 9px;color:#f7d88e;font-size:13px}
+#preGame .preList{display:grid;gap:6px}
+#preGame .preRow{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#d9e8df;padding:6px 0;border-bottom:1px solid #ffffff12}
+#preGame .preRow:last-child{border:0}
+#preGame .preEmpty{font-size:11px;color:#a9c1b2;text-align:center;padding:7px}
+#preGame #preAmount,#preGame #preNote{width:100%;margin:4px 0 8px;background:#0b1c17;border:1px solid #96733b;color:#fff;padding:11px 12px;border-radius:11px}
+#preGame .preRequest{width:100%;min-height:43px;background:#235d48;border:1px solid #6cbf91;margin-top:3px}
+#preGame .preFoot{text-align:center;color:#a9c1b2;font-size:10px;margin-top:12px;line-height:1.8}
+@media(max-height:700px){#preGame{place-items:start center}#preGame .preCard{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 18px);padding:13px}#preGame .preHead{padding-bottom:8px}#preGame .preCrest{width:46px;height:46px;font-size:28px}#preGame .preActions button{min-height:46px}}
 </style></head><body>
 <div id="err"></div>
 <div id="v">
@@ -88,17 +112,43 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 </section>
 <div id="end"><div id="sum"></div><button id="again">ادامه‌ی بازی</button></div>
 
-<div id="preGame"><div class="preCard">
- <header class="preHead"><div class="preCrest">🏹</div><h1>میدان کمان‌داران</h1><p>آماده‌ای مهارتت رو در میدان زنده محک بزنی؟</p></header>
- <div class="preBalance"><div><small>کیف پول اصلی Arena Play</small><strong id="preCoins">در حال دریافت...</strong><small id="preUser">در حال بررسی حساب...</small></div><span>🪙</span></div>
- <div class="preGrid"><div class="preStat"><b id="preWins">۰</b><small>بردها 🏆</small></div><div class="preStat"><b id="preLosses">۰</b><small>باخت‌ها</small></div><div class="preStat"><b id="prePoints">۰</b><small>امتیاز بازی ⭐</small></div></div>
- <section class="preSection"><h3>🎁 دریافتی‌های اخیر سکه</h3><div id="preReceived" class="preList"><div class="preEmpty">برای نمایش دریافتی‌ها وارد حساب شو.</div></div></section>
- <section class="preSection"><h3>📨 وضعیت درخواست‌های سکه</h3><div id="preRequests" class="preList"><div class="preEmpty">هنوز درخواستی ثبت نشده.</div></div></section>
- <section class="preSection"><h3>🤝 درخواست سکه از مدیر</h3><input id="preAmount" type="number" min="1" max="100000" step="1" placeholder="تعداد سکه درخواستی"><input id="preNote" maxlength="160" placeholder="توضیح کوتاه برای مدیر (اختیاری)"><button id="preRequestBtn" class="preRequest">ارسال درخواست برای مدیر</button></section>
- <div class="preActions"><button id="preStart" class="preStart">🏹 ورود به میدان</button><button id="preWatch" class="preWatch">🎥 تماشای رایگان</button></div>
- <div class="preFoot">هر تیر ۱۰ سکه هزینه دارد و به اندازه امتیاز تیر سکه برمی‌گردد.<br>تسویه صندوق مشترک لحظه‌ای انجام می‌شود و بازی متوقف نمی‌شود.</div>
+<div id="preGame" role="dialog" aria-modal="true" aria-label="ورود به میدان کمان‌داران">
+ <main class="preCard">
+  <header class="preHead">
+   <div class="preTop"><div class="preCrest">🏹</div><span class="preLive">● میدان آنلاین</span></div>
+   <h1>میدان کمان‌داران</h1>
+   <p>برای شرکت در مسابقه وارد میدان شو یا رایگان تماشاگر باش.</p>
+  </header>
+  <section class="preBalance" aria-label="کیف پول اصلی">
+   <div><small>موجودی کیف پول مشترک Arena Play</small><strong id="preCoins">در حال دریافت...</strong><small id="preUser">در حال بررسی حساب...</small></div><span aria-hidden="true">🪙</span>
+  </section>
+  <div class="preGrid">
+   <div class="preStat"><b id="preWins">۰</b><small>🏆 بردها</small></div>
+   <div class="preStat"><b id="preLosses">۰</b><small>باخت‌ها</small></div>
+   <div class="preStat"><b id="prePoints">۰</b><small>⭐ امتیاز</small></div>
+  </div>
+  <div class="preActions">
+   <button id="preStart" class="preStart" type="button">🏹 ورود به مسابقه</button>
+   <button id="preWatch" class="preWatch" type="button">🎥 تماشای رایگان</button>
+  </div>
+  <div class="preStatus">هزینه هر تیر: ۱۰ سکه از کیف پول اصلی. تماشای مسابقه کاملاً رایگان است.</div>
+  <section class="preSection">
+   <h3>🤝 درخواست سکه از مدیر</h3>
+   <input id="preAmount" type="number" min="1" max="100000" step="1" inputmode="numeric" placeholder="مقدار سکه درخواستی">
+   <input id="preNote" maxlength="160" placeholder="توضیح برای مدیر (اختیاری)">
+   <button id="preRequestBtn" class="preRequest" type="button">📨 ارسال درخواست</button>
+  </section>
+  <section class="preSection">
+   <h3>🎁 دریافتی‌های اخیر سکه</h3>
+   <div id="preReceived" class="preList"><div class="preEmpty">برای نمایش دریافتی‌ها وارد حساب شو.</div></div>
+  </section>
+  <section class="preSection">
+   <h3>📋 وضعیت درخواست‌های سکه</h3>
+   <div id="preRequests" class="preList"><div class="preEmpty">هنوز درخواستی ثبت نشده.</div></div>
+  </section>
+  <footer class="preFoot">سکه‌ها از کیف پول مرکزی بازی مدیریت می‌شوند و تراکنش‌ها در سابقه ثبت می‌شوند.</footer>
+ </main>
 </div></div>
-</div>
 <script>
 function showErr(m){const e=document.getElementById('err');e.style.display='block';e.textContent=m}
 window.onerror=(m,u,l)=>showErr('خطای بازی: '+m+' (خط '+l+')');
