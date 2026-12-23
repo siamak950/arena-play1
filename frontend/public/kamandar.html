@@ -391,26 +391,12 @@ noise(.15,150,1);noise(mine>=8?2.5:1.2,mine>=8?1200:mine>3?700:300,mine>=8?.8:.3
 if(mine==10)for(let i=0;i<90;i++){const m=ball(.07,new T.MeshBasicMaterial({color:new T.Color().setHSL(Math.random(),1,.6)}),0,TY,TZ+.3);parts.push({m,v:V(rnd(-.1,.1),rnd(0,.2),rnd(-.03,.05)),l:90})}
 hit=1;state='done';send({t:'score',score:mine,points:pts});if(arenaReady)updatePresence()}
 // پایان دور: هر کس (۱۰ منهای امتیاز) سکه می‌دهد و جایزه بین وسط‌زن‌ها پخش می‌شود
-function settle(){
- state='wait';
- const result=mine;
- mine=null;
- hud();
- $('msg').textContent=result===null
-  ?'دور جدید؛ امتیاز مالی جابه‌جا نشد'
-  :'امتیاز این تیر: '+fa(result)+' · تسویه سکه فقط پس از فعال‌شدن سرویس امن سرور انجام می‌شود';
- setTimeout(()=>{
-  if(state!=='wait')return;
-  newWind();state='aim';aim.set(0,TY,TZ);
-  $('msg').textContent='دور جدید! نشانه بگیر';
- },2800);
-}
+function settle(){const result=mine;mine=null;newWind();state='aim';aim.set(0,TY,TZ);left=10;hud();if(result===null)$('msg').textContent='میدان زنده است؛ نشانه بگیر';}
 function frame(t){requestAnimationFrame(frame);
 const dt=Math.min(.05,(t-last)/1000||0);last=t;
 if(cv.width==0||cv.clientWidth!=frame.w){frame.w=cv.clientWidth;R.setSize(frame.w,cv.clientHeight,false)}
  if(frame.h!=cv.clientHeight||cam.userData.w!=cv.clientWidth){frame.h=cv.clientHeight;cam.userData.w=cv.clientWidth;R.setSize(cv.clientWidth,frame.h,false);cam.aspect=cv.clientWidth/frame.h;cam.zoom=Math.min(1,cam.aspect/.75)}
-if(['aim','draw','fly','done'].includes(state)){left=Math.max(0,left-dt);if(left<=0){if(state=='draw'){shoot();if(state!='fly')state='done'}if(state!='fly')settle()}}
-$('time').textContent=fa(Math.max(0,Math.ceil(left)));
+$('time').textContent='∞';
 draw=state=='draw'?Math.min(1,(performance.now()-pullAt)/600):Math.max(0,draw-dt*8);
 const pw=$('pw');pw.style.display=state=='draw'?'block':'none';pw.firstChild.style.width=draw*100+'%';pw.firstChild.style.background=draw<.3?'#ff7b7b':draw<1?'#f4c425':'#6fe08a';
 aimRing.position.set(aim.x+Math.sin(t/520)*.14,aim.y+Math.cos(t/370)*.14,TZ+.1);
