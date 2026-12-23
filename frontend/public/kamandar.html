@@ -40,7 +40,6 @@ nav{display:flex;gap:5px;padding:8px}nav button{flex:1;font-size:13px}nav button
 #logc{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px;font-size:13px;-webkit-user-select:text;user-select:text}
 .m{align-self:flex-start;max-width:85%;background:#1f4035;border-radius:4px 12px 12px 12px;padding:3px 10px;overflow-wrap:anywhere}
 .m b{display:block;font-size:11px}.m.me{align-self:flex-end;background:#6b4f16}
-#nm{margin-bottom:6px;flex:none}
 .bar{display:flex;gap:5px;padding-top:6px}.bar input{flex:1}
 table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th{padding:7px 3px;border-bottom:1px solid #ffffff1c}tr.me{background:#f4c42533;font-weight:bold}
 #people div{padding:8px;border-bottom:1px solid #ffffff1c}#people div:before{content:'●';color:#4dff7c;margin-left:8px}
@@ -65,7 +64,7 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 <div id="dock"><button id="chatBtn" aria-label="چت">💬<span id="badge"></span></button><button id="fire" disabled>🏹 نگه دار و رها کن</button><button id="snd" aria-label="صدا">🔊</button><button id="full" aria-label="تمام صفحه">⛶</button></div>
 <section id="sheet">
 <nav><button data-t="chatTab" class="on">چت</button><button data-t="scoreTab">امتیازها</button><button data-t="onTab">آنلاین <span id="onl"></span></button><button id="close">✕</button></nav>
-<div class="tab on" id="chatTab"><input id="nm" placeholder="اسم شما" maxlength="16"><div id="logc"></div>
+<div class="tab on" id="chatTab"><div id="logc"></div>
 <div class="bar"><button class="q">🔥</button><button class="q">👏</button><button class="q">😂</button><input id="txt" placeholder="پیام بنویس..." maxlength="200"><button id="send">بفرست</button></div></div>
 <div class="tab" id="scoreTab"><table><thead><tr><th>رتبه</th><th>نام</th><th>امتیاز</th><th>سکه</th></tr></thead><tbody id="board"></tbody></table></div>
 <div class="tab" id="onTab"><button id="modeBtn" class="watch">🎥 تماشا</button><div id="people"></div></div>
@@ -82,9 +81,8 @@ window.onerror=(m,u,l)=>showErr('خطای بازی: '+m+' (خط '+l+')');
 <script>
 if(!window.THREE)showErr('موتور سه‌بعدی بارگذاری نشد. اینترنت را بررسی کن (شاید فیلترشکن لازم باشد) و صفحه را دوباره باز کن.');
 const $=i=>document.getElementById(i),T=THREE,fa=n=>n.toLocaleString('fa-IR'),V=(x,y,z)=>new T.Vector3(x,y,z),rnd=(a,b)=>a+Math.random()*(b-a);
-let coins=0,shots=0,name='',won=0,lost=0,pts=0,pot=0,mine=null,unread=0,walletUser=null,walletReady=false,walletChannel=null;
-try{name=localStorage.getItem('name')||'';won=+localStorage.getItem('won')||0;lost=+localStorage.getItem('lost')||0;pts=+localStorage.getItem('pts')||0;pot=+localStorage.getItem('pot')||0}catch(e){}
-$('nm').value=name;
+let coins=0,shots=0,accountName='کماندار',won=0,lost=0,pts=0,pot=0,mine=null,unread=0,walletUser=null,walletReady=false,walletChannel=null;
+try{won=+localStorage.getItem('won')||0;lost=+localStorage.getItem('lost')||0;pts=+localStorage.getItem('pts')||0;pot=+localStorage.getItem('pot')||0}catch(e){}
 const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;$('v').prepend(R.domElement);
 const S=new T.Scene();function tex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return new T.CanvasTexture(c)}
 const skyTex=tex(512,700,x=>{const q=x.createLinearGradient(0,0,0,700);q.addColorStop(0,'#3f79b8');q.addColorStop(.35,'#9cc3df');q.addColorStop(.52,'#f6d8a8');x.fillStyle=q;x.fillRect(0,0,512,700);const u=x.createRadialGradient(400,150,8,400,150,190);u.addColorStop(0,'#fffbe8');u.addColorStop(.12,'#ffe9a8cc');u.addColorStop(1,'#ffd88000');x.fillStyle=u;x.fillRect(0,0,512,700)});S.background=skyTex;S.fog=new T.Fog('#d9c3a3',35,125);
@@ -179,7 +177,7 @@ const ARENA_KEY='sb_publishable_xTLgwpJZOryRqmVCSslyvA_Tu2xdNrb';
 let id='';
 try{id=localStorage.getItem('uid')||''}catch(e){}
 if(!id){id=Math.random().toString(36).slice(2,12);try{localStorage.setItem('uid',id)}catch(e){}}
-const myName=()=>name||'کماندار';
+const myName=()=>accountName||'بازیکن';
 const send=async o=>{
  if(!arenaChannel||!arenaReady)return false;
  const event=o.t==='chat'?'chat':o.t==='shot'?'shot':o.t==='score'?'score':null;
@@ -274,7 +272,7 @@ async function connectArena(){
 connectArena();
 updateModeUI();
 function hud(){$('pot').textContent='🏺 تسویه سکه: غیرفعال';$('sc').textContent=walletReady?fa(coins):'—';$('sw').textContent=fa(won);$('sl').textContent=fa(lost);board();if(arenaReady)updatePresence();try{localStorage.setItem('won',won);localStorage.setItem('lost',lost);localStorage.setItem('pts',pts);localStorage.setItem('pot',pot)}catch(e){}}
-async function refreshMainWallet(){if(!arenaClient)return;const {data:{session}}=await arenaClient.auth.getSession();if(!session){walletUser=null;walletReady=false;$('sc').textContent='ورود لازم';$('msg').textContent='برای بازی وارد حساب اصلی Arena Play شو؛ تماشا رایگان است';updateModeUI();return;}const {data,error}=await arenaClient.from('game_profiles').select('id,coins,status').eq('id',session.user.id).maybeSingle();if(error||!data||data.status!=='active'){walletUser=null;walletReady=false;$('sc').textContent='در دسترس نیست';updateModeUI();return;}walletUser=data.id;coins=Number(data.coins)||0;walletReady=true;hud();updateModeUI();}
+async function refreshMainWallet(){if(!arenaClient)return;const {data:{session}}=await arenaClient.auth.getSession();if(!session){walletUser=null;walletReady=false;$('sc').textContent='ورود لازم';$('msg').textContent='برای بازی وارد حساب اصلی Arena Play شو؛ تماشا رایگان است';updateModeUI();return;}id=String(session.user.id).replace(/-/g,'').slice(0,32);const {data,error}=await arenaClient.from('game_profiles').select('id,coins,status,username,display_name').eq('id',session.user.id).maybeSingle();if(error||!data||data.status!=='active'){walletUser=null;walletReady=false;$('sc').textContent='در دسترس نیست';updateModeUI();return;}walletUser=data.id;accountName=(data.display_name||data.username||session.user.user_metadata?.username||session.user.email?.split('@')[0]||'بازیکن').toString().slice(0,32);coins=Number(data.coins)||0;walletReady=true;hud();updatePresence();updateModeUI();}
 async function connectMainWallet(){const {data:{session}}=await arenaClient.auth.getSession();if(walletChannel)arenaClient.removeChannel(walletChannel);if(session)walletChannel=arenaClient.channel('main-wallet-'+session.user.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'game_profiles',filter:'id=eq.'+session.user.id},()=>refreshMainWallet()).subscribe();void refreshMainWallet();setInterval(()=>{if(walletUser)void refreshMainWallet();},12000);arenaClient.auth.onAuthStateChange(()=>refreshMainWallet());}
 newWind();hud();
 $('send').onclick=()=>{if(say($('txt').value))$('txt').value=''};
@@ -308,8 +306,8 @@ function cancel(){if(state=='draw')state='aim'}
 addEventListener('pointermove',move);addEventListener('pointerup',()=>shoot());addEventListener('pointercancel',cancel);
 const LEN=1.15;
 function shoot(){if(state!='draw')return;draw=Math.min(1,(performance.now()-pullAt)/600);if(draw<.2){state='aim';$('msg').textContent='کمی بیشتر نگه دار، بعد رها کن';return}
-const dir=new T.Vector3(0,0,-1).applyQuaternion(held.quaternion);
-fly={t:0,drift:wind*.2,from:held.position.clone().addScaledVector(dir,LEN),to:V(aimRing.position.x,aimRing.position.y-(1-draw)*1.8,TZ+.02)};
+held.updateMatrixWorld(true);const dir=new T.Vector3(0,0,-1).applyQuaternion(held.quaternion).normalize();const arrowTip=held.localToWorld(V(0,0,-LEN));
+fly={t:0,drift:wind*.2,from:arrowTip.clone(),to:V(aimRing.position.x,aimRing.position.y-(1-draw)*1.8,TZ+.02)};
 state='fly';shots++;send({t:'shot',from:fly.from.toArray(),to:fly.to.toArray(),drift:fly.drift});noise(.25,2000,.5);$('msg').textContent=''}
 // محل نوک تیر در لحظه‌ی k (وقتی k=1 است به صفحه‌ی سیبل می‌رسد)
 function tipAt(k){const p=fly.from.clone().lerp(fly.to,k);p.x+=fly.drift*k*k;p.y+=Math.sin(Math.min(k,1)*Math.PI)*.8-Math.pow(Math.max(0,k-1),2)*14;return p}
@@ -370,7 +368,7 @@ if(hit>0&&stuck.length){hit-=dt*1.8;const a=stuck[stuck.length-1];a.quaternion.c
 R.render(S,cam)}
 requestAnimationFrame(frame);
 $('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'🔇':'🔊'};
-$('nm').onchange=()=>{name=$('nm').value.trim().slice(0,16);try{localStorage.setItem('name',name)}catch(e){}if(arenaReady)updatePresence();hud()};
+
 $('modeBtn').onclick=()=>{if(spectator&&!walletReady){$('msg').textContent='برای ورود به بازی باید وارد حساب اصلی شوی؛ تماشا رایگان است';return;}spectator=!spectator;if(spectator&&state==='draw')state='aim';updateModeUI();if(arenaReady)updatePresence()};
 $('out').onclick=()=>{if(spectator||state!='aim')return;state='end';$('sum').innerHTML='<h2>بازی تمام شد</h2>سکه‌ی نهایی: '+fa(coins)+'<br>امتیاز: '+fa(pts)+'<br>برده: '+fa(won)+'<br>باخته: '+fa(lost)+'<br>تعداد تیر: '+fa(shots);$('end').style.display='flex'};
 $('again').onclick=()=>{$('end').style.display='none';newWind();state='aim'};
