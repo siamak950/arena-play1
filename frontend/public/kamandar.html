@@ -257,7 +257,7 @@ $('send').onclick=()=>{if(say($('txt').value))$('txt').value=''};
 $('txt').onkeydown=e=>{if(e.key=='Enter')$('send').click()};
 document.querySelectorAll('.q').forEach(b=>b.onclick=()=>say(b.textContent));
 
-$('msg').textContent='نگه دار، بکش تا نشانه بگیری و رها کن';
+updateModeUI();
 function noise(d,f,v){if(!A||mute)return;const n=A.createBuffer(1,A.sampleRate*d,A.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/a.length);const s=A.createBufferSource(),q=A.createBiquadFilter(),k=A.createGain();s.buffer=n;q.type='bandpass';q.frequency.value=f;k.gain.value=v;s.connect(q).connect(k).connect(A.destination);s.start()}
 function tone(at,f1,f2,d,v=.05,type='sine'){const o=A.createOscillator(),k=A.createGain(),n=A.currentTime+at;o.type=type;o.frequency.setValueAtTime(f1,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);k.gain.setValueAtTime(.0001,n);k.gain.linearRampToValueAtTime(v,n+d*.2);k.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(k).connect(A.destination);o.start(n);o.stop(n+d)}
 const rep=(c,g,fn)=>{for(let i=0;i<c;i++)fn(i*g,i)};
