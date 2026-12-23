@@ -3,6 +3,8 @@ import {Pressable,StyleSheet,Text,TextInput,View,ActivityIndicator,ScrollView,Ke
 import {useLocalSearchParams,useRouter} from "expo-router";
 import {supabase} from "../src/lib/supabase";
 declare global { interface Window { Telegram?:{WebApp?:{initData:string;initDataUnsafe?:{user?:{username?:string;first_name?:string}};ready:()=>void;expand:()=>void}} } }
+const auroraSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1500" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#06111f"/><stop offset=".55" stop-color="#123044"/><stop offset="1" stop-color="#07151e"/></linearGradient><linearGradient id="aur" x2="0" y2="1"><stop stop-color="#62ffd0" stop-opacity="0"/><stop offset=".45" stop-color="#39e6b2" stop-opacity=".65"/><stop offset="1" stop-color="#36a9c5" stop-opacity="0"/></linearGradient><linearGradient id="snow" x2="0" y2="1"><stop stop-color="#31566a"/><stop offset="1" stop-color="#0b202b"/></linearGradient></defs><rect width="900" height="1500" fill="url(#sky)"/><circle cx="710" cy="210" r="48" fill="#eaf7ed" opacity=".9"/><circle cx="690" cy="190" r="48" fill="#102536"/><path d="M-80 420 Q130 90 340 350 T760 260 T1030 320 L1030 610 L-80 610Z" fill="url(#aur)" opacity=".8"/><path d="M-60 510 Q160 180 360 440 T760 340 T980 420" fill="none" stroke="#8affd5" stroke-width="42" opacity=".12"/><path d="M0 780 L170 520 310 740 470 470 680 760 810 540 900 700 900 1500 0 1500Z" fill="#18384a"/><path d="M0 900 L150 650 280 840 470 590 660 900 810 670 900 810 900 1500 0 1500Z" fill="url(#snow)"/><g fill="#071b25"><path d="M0 1100l70-210 70 210h-42l70 190H-25l70-190zM120 1150l75-250 75 250h-45l75 200H90l75-200zM650 1110l80-260 80 260h-48l75 210H620l75-210zM770 1160l70-230 70 230h-42l65 190H740l65-190z"/></g><g fill="#d9f8f2" opacity=".8">'+Array.from({length:70},(_,i)=>'<circle cx="'+((i*137)%900)+'" cy="'+((i*211)%760)+'" r="'+(i%3+1)+'"/>').join('')+'</g></svg>';
+const auroraBg='data:image/svg+xml;utf8,'+encodeURIComponent(auroraSvg);
 const SUPABASE_URL=process.env.EXPO_PUBLIC_SUPABASE_URL??"https://picnglvztaremrbbcxii.supabase.co";
 const SUPABASE_KEY=process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY??process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY??"sb_publishable_xTLgwpJZOryRqmVCSslyvA_Tu2xdNrb";
 export default function AuthScreen(){
@@ -33,7 +35,7 @@ html,body,#root{background:#10202b!important;font-family:Vazirmatn,Tahoma,sans-s
 `;document.head.appendChild(style);return()=>style.remove();},[]);
 
  return <KeyboardAvoidingView style={s.screen} behavior={Platform.OS==="ios"?"padding":undefined}>
- <View pointerEvents="none" style={s.sky}><View style={s.auroraOne}/><View style={s.auroraTwo}/><View style={s.moon}/><View style={s.farForest}>{Array.from({length:12},(_,i)=><View key={i} style={[s.tree,{height:70+(i%4)*22}]}/>)}</View><View style={s.nearForest}>{Array.from({length:9},(_,i)=><View key={i} style={[s.tree,s.darkTree,{height:100+(i%3)*28}]}/>)}</View></View>
+ <View pointerEvents="none" style={s.sky}><Image source={{uri:auroraBg}} resizeMode="cover" style={StyleSheet.absoluteFill}/><View style={s.snowLayer}>{Array.from({length:28},(_,i)=><View key={i} style={[s.snowDot,{left:(i*37)%100+"%",top:(i*61)%100+"%",opacity:.25+(i%5)*.12}]}/>)}</View></View>
  <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
  <View nativeID="aurora-login-card" style={s.card}>
   <View style={s.targetArea}>
@@ -61,7 +63,7 @@ html,body,#root{background:#10202b!important;font-family:Vazirmatn,Tahoma,sans-s
 }
 
 const s=StyleSheet.create({
- screen:{flex:1,backgroundColor:"#10202b"},sky:{...StyleSheet.absoluteFillObject,backgroundColor:"#071321",overflow:"hidden"},
+ screen:{flex:1,backgroundColor:"#10202b"},sky:{...StyleSheet.absoluteFillObject,backgroundColor:"#071321",overflow:"hidden"},snowLayer:{...StyleSheet.absoluteFillObject},snowDot:{position:"absolute",width:3,height:3,borderRadius:4,backgroundColor:"#e9fff9"},
  auroraOne:{position:"absolute",top:"8%",left:"-20%",width:"140%",height:260,backgroundColor:"#247b68",opacity:.34,borderRadius:180,transform:[{rotate:"-12deg"}]},
  auroraTwo:{position:"absolute",top:"22%",left:"-10%",width:"125%",height:190,backgroundColor:"#267f9a",opacity:.25,borderRadius:180,transform:[{rotate:"9deg"}]},
  moon:{position:"absolute",top:55,right:35,width:38,height:38,borderRadius:22,backgroundColor:"#eaf5f5",opacity:.9},
