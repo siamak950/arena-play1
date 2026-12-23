@@ -28,7 +28,7 @@ button{background:#3f2815;color:#f7e9c6;border:1px solid #c99c52;cursor:pointer}
 #feed div{background:#0008;border-radius:10px;padding:2px 9px;flex:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dock{position:absolute;z-index:2;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:grid;grid-template-columns:48px minmax(0,1fr) 48px 48px;gap:6px}
 #dock button{font-size:20px;position:relative}
-#dock #fire{min-width:0;font-size:16px;font-weight:bold;touch-action:none;background:linear-gradient(#ffd75a,#e0a01e);color:#1a1a1a}
+#dock #fire{min-width:0;font-size:16px;font-weight:bold;touch-action:none;background:linear-gradient(#ffd75a,#e0a01e);color:#1a1a1a}#watchGame{font-size:13px;font-weight:bold;background:linear-gradient(#416b91,#27445f);color:#fff;border-color:#9ac6e8;white-space:nowrap}
 #badge{position:absolute;top:-6px;right:-4px;background:#d13b30;color:#fff;font-size:11px;border-radius:9px;padding:1px 6px;display:none}
 #pw{position:absolute;z-index:2;left:25%;right:25%;bottom:calc(env(safe-area-inset-bottom,0px) + 170px);height:14px;border:2px solid #fff6dc;border-radius:8px;overflow:hidden;display:none;direction:ltr;background:#0007}
 #pw i{display:block;height:100%;width:0}
@@ -71,7 +71,7 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 <div class="o" id="wind"></div><div class="o" id="pot"></div><div class="o" id="time"></div><button type="button" class="o" id="tehranClock" style="pointer-events:auto;top:calc(env(safe-area-inset-top,0px) + 86px);left:50%;transform:translateX(-50%);background:#10201cdd;border:1px solid #c99c52;border-radius:12px;padding:4px 10px;font-size:12px;white-space:nowrap">تهران · در حال دریافت...</button><div id="roomstatus">در حال اتصال به میدان زنده...</div>
 <div class="o" id="pop"></div><div class="o" id="msg"></div><div id="pw"><i></i></div>
 <div id="feed"></div><div id="weatherMenu"><button data-weather="auto" class="active">🌐 خودکار تهران</button><button data-weather="clear">☀️ بدون بارش</button><button data-weather="rain">🌧️ باران</button><button data-weather="snow">❄️ برف</button></div>
-<div id="dock"><button id="chatBtn" aria-label="چت">💬<span id="badge"></span></button><button id="fire" disabled>🏹 نگه دار و رها کن</button><button id="snd" aria-label="صدا">🔊</button><button id="full" aria-label="تمام صفحه">⛶</button></div>
+<div id="dock"><button id="chatBtn" aria-label="چت">💬<span id="badge"></span></button><button id="fire" disabled>🏹 نگه دار و رها کن</button><button id="snd" aria-label="صدا">🔊</button><button id="watchGame" aria-label="تماشای بازی بازیکنان">🎥 تماشای بازی</button></div>
 <section id="sheet">
 <nav><button data-t="chatTab" class="on">چت</button><button data-t="scoreTab">امتیازها</button><button data-t="onTab">آنلاین <span id="onl"></span></button><button id="close">✕</button></nav>
 <div class="tab on" id="chatTab"><div id="logc"></div>
@@ -442,5 +442,5 @@ $('again').onclick=()=>{$('end').style.display='none';newWind();state='aim'};
 $('chatBtn').onclick=()=>{$('sheet').classList.add('open');unread=0;badge();board();$('logc').scrollTop=1e9};
 $('close').onclick=()=>$('sheet').classList.remove('open');$('weatherMenu').addEventListener('click',e=>e.stopPropagation());
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-t],.tab').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on')});
-$('full').onclick=()=>{const d=document,el=d.documentElement;if(d.fullscreenElement)d.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});else $('msg').textContent='مرورگرت تمام‌صفحه را پشتیبانی نمی‌کند'};
+$('watchGame').onclick=()=>{spectator=true;if(state==='draw')state='aim';updateModeUI();if(arenaReady)updatePresence();$('sheet').classList.add('open');document.querySelectorAll('[data-t],.tab').forEach(e=>e.classList.remove('on'));document.querySelector('[data-t="onTab"]').classList.add('on');$('onTab').classList.add('on');board();$('msg').textContent='حالت تماشا فعال شد؛ تیرهای بازیکنان حاضر را زنده دنبال کن';};
 </script></body></html>
