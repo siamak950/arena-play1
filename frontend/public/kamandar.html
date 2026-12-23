@@ -254,7 +254,7 @@ function enqueueBotEvent(row){if(!row||botSeen.has(row.id))return;botSeen.add(ro
 function handleBotEvent(row){const p=row.payload||{};if(row.event_type==='shot')showRemoteShot(p);else if(row.event_type==='chat')addMsg(p.name||'بازیکن',p.text||'',false);else if(row.event_type==='score'){const b=botRoster.find(x=>x.bot_id===row.bot_id);if(b)Object.assign(b,{points:p.points,coins:p.coins,wins:p.wins,losses:p.losses});board()}}
 setInterval(()=>{if(botQueue.length)handleBotEvent(botQueue.shift())},900);
 async function loadBotState(){if(!arenaClient)return;const [br,ev]=await Promise.all([arenaClient.from('archer_bot_profiles').select('*').eq('active',true).order('bot_id'),arenaClient.from('archer_bot_events').select('*').gte('created_at',new Date(Date.now()-12000).toISOString()).order('id',{ascending:true}).limit(30)]);if(!br.error)botRoster=(br.data||[]).map(b=>({...b,name:b.display_name,role:'bot',on:true}));if(!ev.error)(ev.data||[]).forEach(enqueueBotEvent);board()}
-function connectArena(){
+async function connectArena(){
  if(!window.supabase||!window.supabase.createClient){$('roomstatus').textContent='اتصال زنده در دسترس نیست';return}
  try{
   arenaClient=window.supabase.createClient(ARENA_URL,ARENA_KEY);
