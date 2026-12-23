@@ -4,7 +4,7 @@ import {useRouter} from "expo-router";
 import {WebView} from "react-native-webview";
 import {supabase} from "../src/lib/supabase";
 
-const GAME_URL="https://siamak950.github.io/arena-play1/kamandar.html";
+const GAME_URL="https://siamak950.github.io/arena-play1/kamandar.html?autoplay=1";
 
 export default function Archer(){
  const router=useRouter();
