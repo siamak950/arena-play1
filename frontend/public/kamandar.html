@@ -58,7 +58,7 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 </style></head><body>
 <div id="err"></div>
 <div id="v">
-<div class="stats"><div>سکه‌ی آزمایشی<b id="sc"></b></div><div>برده‌اید<b id="sw"></b></div><div>باخته‌اید<b id="sl"></b></div><button id="out">پایان</button></div>
+<div class="stats"><div>موجودی اصلی<b id="sc">در حال دریافت...</b></div><div>برده‌اید<b id="sw"></b></div><div>باخته‌اید<b id="sl"></b></div><button id="out">پایان</button></div>
 <div class="o" id="wind"></div><div class="o" id="pot"></div><div class="o" id="time"></div><div class="o" id="tehranClock" style="top:calc(env(safe-area-inset-top,0px) + 86px);left:50%;transform:translateX(-50%);background:#10201cdd;border:1px solid #c99c52;border-radius:12px;padding:4px 10px;font-size:12px;white-space:nowrap">تهران · در حال دریافت...</div><div id="roomstatus">در حال اتصال به میدان زنده...</div>
 <div class="o" id="pop"></div><div class="o" id="msg"></div><div id="pw"><i></i></div>
 <div id="feed"></div><div id="weatherMenu"><button data-weather="auto" class="active">🌐 هوای تهران</button><button data-weather="clear">☀️ صاف</button><button data-weather="cloud">☁️ ابری</button><button data-weather="rain">🌧️ باران</button><button data-weather="snow">❄️ برف</button><button data-weather="storm">⛈️ طوفانی</button></div>
@@ -82,8 +82,8 @@ window.onerror=(m,u,l)=>showErr('خطای بازی: '+m+' (خط '+l+')');
 <script>
 if(!window.THREE)showErr('موتور سه‌بعدی بارگذاری نشد. اینترنت را بررسی کن (شاید فیلترشکن لازم باشد) و صفحه را دوباره باز کن.');
 const $=i=>document.getElementById(i),T=THREE,fa=n=>n.toLocaleString('fa-IR'),V=(x,y,z)=>new T.Vector3(x,y,z),rnd=(a,b)=>a+Math.random()*(b-a);
-let coins=1000,shots=0,name='',won=0,lost=0,pts=0,pot=0,mine=null,unread=0;
-try{coins=+(localStorage.getItem('coins2')??1000);name=localStorage.getItem('name')||'';won=+localStorage.getItem('won')||0;lost=+localStorage.getItem('lost')||0;pts=+localStorage.getItem('pts')||0;pot=+localStorage.getItem('pot')||0}catch(e){}
+let coins=0,shots=0,name='',won=0,lost=0,pts=0,pot=0,mine=null,unread=0,walletUser=null,walletReady=false,walletChannel=null;
+try{name=localStorage.getItem('name')||'';won=+localStorage.getItem('won')||0;lost=+localStorage.getItem('lost')||0;pts=+localStorage.getItem('pts')||0;pot=+localStorage.getItem('pot')||0}catch(e){}
 $('nm').value=name;
 const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;$('v').prepend(R.domElement);
 const S=new T.Scene();function tex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return new T.CanvasTexture(c)}
@@ -258,6 +258,8 @@ function connectArena(){
  if(!window.supabase||!window.supabase.createClient){$('roomstatus').textContent='اتصال زنده در دسترس نیست';return}
  try{
   arenaClient=window.supabase.createClient(ARENA_URL,ARENA_KEY);
+  if(window.__ARENA_AUTH__?.access_token&&window.__ARENA_AUTH__?.refresh_token){await arenaClient.auth.setSession(window.__ARENA_AUTH__);}
+  connectMainWallet();
   arenaChannel=arenaClient.channel('archer-global-arena',{config:{broadcast:{self:false},presence:{key:id}}});
   arenaChannel.on('broadcast',{event:'chat'},({payload})=>{if(payload&&payload.id!==id)addMsg(payload.name||'بازیکن',payload.text||'',false)});
   arenaChannel.on('broadcast',{event:'shot'},({payload})=>{if(payload&&payload.id!==id)showRemoteShot(payload)});
@@ -272,7 +274,9 @@ function connectArena(){
 }
 connectArena();
 updateModeUI();
-function hud(){$('pot').textContent='🏺 جایزه‌ی نمایشی: '+fa(pot);$('sc').textContent=fa(coins);$('sw').textContent=fa(won);$('sl').textContent=fa(lost);board();if(arenaReady)updatePresence();try{localStorage.setItem('coins2',coins);localStorage.setItem('won',won);localStorage.setItem('lost',lost);localStorage.setItem('pts',pts);localStorage.setItem('pot',pot)}catch(e){}}
+function hud(){$('pot').textContent='🏺 جایزه‌ی مسابقه: '+fa(pot);$('sc').textContent=walletReady?fa(coins):'—';$('sw').textContent=fa(won);$('sl').textContent=fa(lost);board();if(arenaReady)updatePresence();try{localStorage.setItem('won',won);localStorage.setItem('lost',lost);localStorage.setItem('pts',pts);localStorage.setItem('pot',pot)}catch(e){}}
+async function refreshMainWallet(){if(!arenaClient)return;const {data:{session}}=await arenaClient.auth.getSession();if(!session){walletUser=null;walletReady=false;$('sc').textContent='ورود لازم';$('msg').textContent='برای بازی وارد حساب اصلی Arena Play شو؛ تماشا رایگان است';updateModeUI();return;}const {data,error}=await arenaClient.from('game_profiles').select('id,coins,status').eq('id',session.user.id).maybeSingle();if(error||!data||data.status!=='active'){walletUser=null;walletReady=false;$('sc').textContent='در دسترس نیست';updateModeUI();return;}walletUser=data.id;coins=Number(data.coins)||0;walletReady=true;hud();updateModeUI();}
+function connectMainWallet(){void refreshMainWallet();if(walletChannel)arenaClient.removeChannel(walletChannel);walletChannel=arenaClient.channel('main-wallet-'+id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'game_profiles',filter:'id=eq.'+(walletUser||'')},()=>refreshMainWallet()).subscribe();arenaClient.auth.onAuthStateChange(()=>refreshMainWallet());}
 newWind();hud();
 $('send').onclick=()=>{if(say($('txt').value))$('txt').value=''};
 $('txt').onkeydown=e=>{if(e.key=='Enter')$('send').click()};
@@ -297,7 +301,7 @@ let bi=0;setInterval(()=>{if(A&&!mute)birds[bi++%birds.length]()},1700);
 function startWind(){const n=A.createBuffer(1,A.sampleRate*4,A.sampleRate),a=n.getChannelData(0);let l=0;for(let i=0;i<a.length;i++){l=(l+.04*(Math.random()*2-1))/1.02;a[i]=l*3}const s=A.createBufferSource();s.buffer=n;s.loop=true;WF=A.createBiquadFilter();WF.type='lowpass';WG=A.createGain();WG.gain.value=0;s.connect(WF).connect(WG).connect(A.destination);s.start()}
 const cv=R.domElement;
 const fire=$('fire');
-function startDraw(e){e.preventDefault();if(spectator){$('msg').textContent='برای تیراندازی، دکمه ورود به بازی را بزن';return}if(!A)try{A=new (window.AudioContext||window.webkitAudioContext)();startWind()}catch(x){}
+function startDraw(e){e.preventDefault();if(spectator){$('msg').textContent='برای تیراندازی، دکمه ورود به بازی را بزن';return}if(!walletReady){$('msg').textContent='برای بازی باید وارد حساب فعال Arena Play شوی؛ تماشا رایگان است';return}if(!A)try{A=new (window.AudioContext||window.webkitAudioContext)();startWind()}catch(x){}
 if(A&&A.state=='suspended')A.resume();if(state!='aim')return;state='draw';draw=0;pullAt=performance.now();drag={x:e.clientX,y:e.clientY,a:aim.clone()};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}}
 function move(e){if(state!='draw')return;const k=9/Math.min(cv.clientWidth,600);aim.x=Math.max(-3,Math.min(3,drag.a.x+(e.clientX-drag.x)*k));aim.y=Math.max(.8,Math.min(6,drag.a.y-(e.clientY-drag.y)*k))}
 function cancel(){if(state=='draw')state='aim'}
@@ -305,7 +309,6 @@ function cancel(){if(state=='draw')state='aim'}
 addEventListener('pointermove',move);addEventListener('pointerup',()=>shoot());addEventListener('pointercancel',cancel);
 const LEN=1.15;
 function shoot(){if(state!='draw')return;draw=Math.min(1,(performance.now()-pullAt)/600);if(draw<.2){state='aim';$('msg').textContent='کمی بیشتر نگه دار، بعد رها کن';return}
-if(coins<10){coins=1000;hud()}
 const dir=new T.Vector3(0,0,-1).applyQuaternion(held.quaternion);
 fly={t:0,drift:wind*.2,from:held.position.clone().addScaledVector(dir,LEN),to:V(aimRing.position.x,aimRing.position.y-(1-draw)*1.8,TZ+.02)};
 state='fly';shots++;send({t:'shot',from:fly.from.toArray(),to:fly.to.toArray(),drift:fly.drift});noise(.25,2000,.5);$('msg').textContent=''}
@@ -334,8 +337,8 @@ list.forEach(e=>{pot+=10-e.x;if(e.b)e.b.c-=10-e.x});
 const winners=list.filter(e=>e.x==10),share=winners.length?Math.floor(pot/winners.length):0;
 winners.forEach(e=>{if(e.b)e.b.c+=share});pot-=share*winners.length;
 if(mine===null)$('msg').textContent='این دور تیر نزدی، سکه‌ای هم کم نشد';
-else{const net=(mine==10?share:0)-(10-mine);coins+=net;if(net>0)won+=net;else lost-=net;
-$('msg').textContent=(net>0?'بردی '+fa(net)+' سکه':net<0?'باختی '+fa(-net)+' سکه':'سکه‌هات حفظ شد')+' | وسط‌زن‌ها: '+fa(winners.length)+(winners.length?'':' (جایزه موند برای دور بعد)')}
+else{const net=(mine==10?share:0)-(10-mine);if(net>0)won+=net;else lost-=net;
+$('msg').textContent=(net>0?'نتیجه‌ی نمایشی: '+fa(net)+' سکه':net<0?'نتیجه‌ی نمایشی: '+fa(-net)+' سکه':'سکه‌ای جابه‌جا نشد')+' | موجودی اصلی فقط از سرور خوانده می‌شود؛ تسویه‌ی مالی این بازی هنوز فعال نیست'}
 mine=null;hud()}
 function frame(t){requestAnimationFrame(frame);
 const dt=Math.min(.05,(t-last)/1000||0);last=t;
@@ -366,7 +369,7 @@ R.render(S,cam)}
 requestAnimationFrame(frame);
 $('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'🔇':'🔊'};
 $('nm').onchange=()=>{name=$('nm').value.trim().slice(0,16);try{localStorage.setItem('name',name)}catch(e){}if(arenaReady)updatePresence();hud()};
-$('modeBtn').onclick=()=>{spectator=!spectator;if(spectator&&state==='draw')state='aim';updateModeUI();if(arenaReady)updatePresence()};
+$('modeBtn').onclick=()=>{if(spectator&&!walletReady){$('msg').textContent='برای ورود به بازی باید وارد حساب اصلی شوی؛ تماشا رایگان است';return;}spectator=!spectator;if(spectator&&state==='draw')state='aim';updateModeUI();if(arenaReady)updatePresence()};
 $('out').onclick=()=>{if(spectator||state!='aim')return;state='end';$('sum').innerHTML='<h2>بازی تمام شد</h2>سکه‌ی نهایی: '+fa(coins)+'<br>امتیاز: '+fa(pts)+'<br>برده: '+fa(won)+'<br>باخته: '+fa(lost)+'<br>تعداد تیر: '+fa(shots);$('end').style.display='flex'};
 $('again').onclick=()=>{$('end').style.display='none';newWind();state='aim'};
 $('chatBtn').onclick=()=>{$('sheet').classList.add('open');unread=0;badge();board();$('logc').scrollTop=1e9};
