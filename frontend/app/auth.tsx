@@ -1,7 +1,6 @@
 import {useEffect,useState} from "react";
 import {Pressable,StyleSheet,Text,TextInput,View,ActivityIndicator,ScrollView,KeyboardAvoidingView,Platform,Animated,Image} from "react-native";
 import {useLocalSearchParams,useRouter} from "expo-router";
-import {WebView} from "react-native-webview";
 import {supabase} from "../src/lib/supabase";
 declare global { interface Window { Telegram?:{WebApp?:{initData:string;initDataUnsafe?:{user?:{username?:string;first_name?:string}};ready:()=>void;expand:()=>void}} } }
 const SUPABASE_URL=process.env.EXPO_PUBLIC_SUPABASE_URL??"https://picnglvztaremrbbcxii.supabase.co";
@@ -48,7 +47,7 @@ export default function AuthScreen(){
  <View nativeID="arena-auth-page" style={s.card}>
   <View nativeID="arena-auth-header" style={s.hero}>
    <Text style={s.eyebrow}>ARENA PLAY  •  میراث ایران</Text>
-   {Platform.OS==="web"?<Image source={{uri:cyrusSvgUri}} resizeMode="contain" style={[s.cyrusArt,{width:"100%",height:218}]}/>:<WebView source={{html:cyrusArt}} originWhitelist={["*"]} scrollEnabled={false} javaScriptEnabled={false} style={s.cyrusArt} containerStyle={s.cyrusFrame}/>}
+   <Image source={{uri:cyrusSvgUri}} resizeMode="contain" style={[s.cyrusArt,{width:"100%",height:218}]}/>
    <Text style={s.heroTitle}>{mode==="register"?"ساخت حساب کاربری":"به میدان خوش آمدی"}</Text>
    <Text style={s.heroSub}>کوروش بزرگ  •  منشور کهن</Text>
   </View>
