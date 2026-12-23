@@ -225,7 +225,10 @@ function say(text){
  text=text.trim().slice(0,200);if(!text)return false;
  if(!walletUser){$('msg').textContent='برای چت با نام حساب خودت وارد Arena Play شو';return false}
  if(!arenaReady){$('msg').textContent='اتصال میدان زنده برقرار نیست';return false}
- send({t:'chat',text});if(arenaClient)arenaClient.rpc('archer_bot_chat_reply',{p_client_id:id,p_player_name:myName(),p_text:text}).then(()=>{});return true;
+ addMsg(myName(),text,true);
+ send({t:'chat',text}).then(ok=>{if(!ok)$('msg').textContent='ارسال پیام به میدان ناموفق بود';}).catch(()=>{$('msg').textContent='ارسال پیام ناموفق بود؛ اتصال را بررسی کن'});
+ if(arenaClient)arenaClient.rpc('archer_bot_chat_reply',{p_client_id:id,p_player_name:myName(),p_text:text}).then(()=>{}).catch(()=>{});
+ return true;
 }
 function updatePresence(){
  if(!arenaReady||!arenaChannel)return;
@@ -307,6 +310,24 @@ let bi=0;setInterval(()=>{if(A&&!mute)birds[bi++%birds.length]()},1700);
 function startWind(){const n=A.createBuffer(1,A.sampleRate*4,A.sampleRate),a=n.getChannelData(0);let l=0;for(let i=0;i<a.length;i++){l=(l+.04*(Math.random()*2-1))/1.02;a[i]=l*3}const s=A.createBufferSource();s.buffer=n;s.loop=true;WF=A.createBiquadFilter();WF.type='lowpass';WG=A.createGain();WG.gain.value=0;s.connect(WF).connect(WG).connect(A.destination);s.start()}
 const cv=R.domElement;
 const fire=$('fire');
+// ورود از تماشا به مسابقه فقط با کشیدن عمودی از مرکز صفحه به پایین
+let watchGesture=null;
+cv.addEventListener('pointerdown',e=>{
+ if(!spectator||e.pointerType==='mouse')return;
+ const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ if(x>.28&&x<.72&&y>.28&&y<.62)watchGesture={id:e.pointerId,x:e.clientX,y:e.clientY,lastY:e.clientY};
+},true);
+addEventListener('pointermove',e=>{if(watchGesture&&e.pointerId===watchGesture.id)watchGesture.lastY=e.clientY;},true);
+addEventListener('pointerup',e=>{
+ if(!watchGesture||e.pointerId!==watchGesture.id)return;
+ const g=watchGesture;watchGesture=null;
+ const r=cv.getBoundingClientRect(),dy=e.clientY-g.y,dx=Math.abs(e.clientX-g.x),endY=(e.clientY-r.top)/r.height;
+ if(dy>Math.max(90,r.height*.16)&&dx<r.width*.18&&endY>.68){
+  if(!walletReady){$('msg').textContent='برای ورود به مسابقه ابتدا وارد حساب اصلی Arena Play شو؛ تماشا رایگان است';return;}
+  spectator=false;updateModeUI();if(arenaReady)updatePresence();
+ }
+},true);
+addEventListener('pointercancel',()=>{watchGesture=null;},true);
 function startDraw(e){e.preventDefault();if(spectator){$('msg').textContent='برای تیراندازی، دکمه ورود به بازی را بزن';return}if(!walletReady){$('msg').textContent='برای بازی باید وارد حساب فعال Arena Play شوی؛ تماشا رایگان است';return}if(!A)try{A=new (window.AudioContext||window.webkitAudioContext)();startWind()}catch(x){}
 if(A&&A.state=='suspended')A.resume();if(state!='aim')return;state='draw';draw=0;pullAt=performance.now();drag={x:e.clientX,y:e.clientY,a:aim.clone()};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}}
 function move(e){if(state!='draw')return;const k=9/Math.min(cv.clientWidth,600);aim.x=Math.max(-3,Math.min(3,drag.a.x+(e.clientX-drag.x)*k));aim.y=Math.max(.8,Math.min(6,drag.a.y-(e.clientY-drag.y)*k))}
@@ -387,7 +408,7 @@ R.render(S,cam)}
 requestAnimationFrame(frame);
 $('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'🔇':'🔊'};
 
-$('modeBtn').onclick=()=>{if(spectator&&!walletReady){$('msg').textContent='برای ورود به بازی باید وارد حساب اصلی شوی؛ تماشا رایگان است';return;}spectator=!spectator;if(spectator&&state==='draw')state='aim';updateModeUI();if(arenaReady)updatePresence()};
+$('modeBtn').onclick=()=>{if(spectator){$('msg').textContent=walletReady?'برای شروع، از وسط صفحه انگشتت را به سمت پایین بکش':'برای ورود به بازی ابتدا وارد حساب اصلی شو؛ تماشا رایگان است';return;}spectator=true;if(state==='draw')state='aim';updateModeUI();if(arenaReady)updatePresence()};
 $('out').onclick=()=>{if(spectator||state!='aim')return;state='end';$('sum').innerHTML='<h2>بازی تمام شد</h2>سکه‌ی نهایی: '+fa(coins)+'<br>امتیاز: '+fa(pts)+'<br>برده: '+fa(won)+'<br>باخته: '+fa(lost)+'<br>تعداد تیر: '+fa(shots);$('end').style.display='flex'};
 $('again').onclick=()=>{$('end').style.display='none';newWind();state='aim'};
 $('chatBtn').onclick=()=>{$('sheet').classList.add('open');unread=0;badge();board();$('logc').scrollTop=1e9};
