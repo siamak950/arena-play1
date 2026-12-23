@@ -1,10 +1,8 @@
-import React from "react";
-import {Platform,Pressable,Text,View,StyleSheet} from "react-native";
+import {Pressable,Text,View,StyleSheet} from "react-native";
 import {useRouter} from "expo-router";
 import {WebView} from "react-native-webview";
 
 const GAME_URL="https://siamak950.github.io/arena-play1/kamandar.html";
-const GAME_PATH="/arena-play1/kamandar.html";
 
 export default function Archer(){
  const router=useRouter();
@@ -13,9 +11,7 @@ export default function Archer(){
    <Pressable onPress={()=>router.back()} style={s.back}><Text style={s.backText}>‹ بازگشت</Text></Pressable>
    <Text style={s.title}>🏹 کمان‌دار آنلاین</Text>
   </View>
-  {Platform.OS==="web"
-   ? React.createElement("iframe",{title:"کمان‌دار آنلاین",src:GAME_PATH,allow:"fullscreen; autoplay",style:{width:"100%",height:"100%",border:0,flex:1,backgroundColor:"#10201c"}})
-   : <WebView source={{uri:GAME_URL}} javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} style={s.webview}/>}
+  <WebView source={{uri:GAME_URL}} javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} style={s.webview}/>
  </View>;
 }
 const s=StyleSheet.create({
