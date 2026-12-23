@@ -2,7 +2,7 @@ import {useEffect,useState,useRef} from "react";
 import {ScrollView,Text,View,Pressable,StyleSheet,Alert,Animated,Platform} from "react-native";
 import {useRouter} from "expo-router";
 import {supabase} from "../src/lib/supabase";
-const gameGroups=[{id:"archer",icon:"🏹",title:"میدان کمان‌داران",items:[["🏹","کمان‌دار","/cannon"]]}] as const;
+const gameGroups=[] as const;
 export default function Menu(){
  const r=useRouter();
  const drift=useRef(new Animated.Value(0)).current;
@@ -37,6 +37,7 @@ export default function Menu(){
     </Pressable>
     {expandedGroup===group.id&&<View style={s.groupItems}>{group.items.map(([icon,title,path])=><Pressable key={title} nativeID="arena-menu-card" style={s.card} onPress={()=>r.push(path as never)}><Text style={s.icon}>{icon}</Text><Text style={s.title}>{title}</Text><Text style={s.gold}>‹</Text></Pressable>)}</View>}
    </View>)}
+   <View style={s.gameGroup}><Text style={s.gold}>بازی جدید به‌زودی اضافه می‌شود</Text></View>
    {email&&<Pressable style={s.managerContact} onPress={()=>r.push("/support" as never)}><Text style={s.managerContactText}>👑 ارتباط مستقیم با مدیر</Text></Pressable>}
   </ScrollView>
   {drawer&&<View style={s.overlay}><Pressable style={s.scrim} onPress={()=>setDrawer(false)}/><View style={s.drawer}>
