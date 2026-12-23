@@ -150,7 +150,7 @@ const aimRing=mesh(new T.TorusGeometry(.17,.03,8,32),new T.MeshBasicMaterial({co
 aimRing.add(new T.Mesh(new T.CircleGeometry(.035,12),aimRing.material));aimRing.renderOrder=9;
 let pullAt=0,state='aim',draw=0,aim=V(0,TY,TZ),drag,fly,wind=0,left=10,last=0,cheer=0,A,mute=false,parts=[];
 let hit=0,base=0,shown,WG,WF;
-let spectator=true,remoteShots=[],arenaChannel=null,arenaReady=false,onlineRoster=[];
+let spectator=true,remoteShots=[],arenaChannel=null,arenaClient=null,arenaReady=false,onlineRoster=[],botRoster=[],botQueue=[],botSeen=new Set();
 function newWind(){const r=Math.random(),sign=Math.random()<.5?-1:1;
 base=sign*(r<.2?rnd(5.5,8):r<.5?rnd(2.5,4.5):rnd(0,2));left=10;
 if(Math.abs(base)>=5.5)$('msg').textContent='⚠️ باد شدید! خلاف جهت باد نشانه بگیر'}
@@ -178,7 +178,7 @@ function roster(){
  return Object.entries(state).flatMap(([key,items])=>(items||[]).map(v=>({...v,id:key,on:true})));
 }
 function players(){
- const all=arenaReady?roster():[...bots.map(b=>({name:b.n,coins:b.c,points:b.p,on:b.on,role:'bot'})),{id,name:myName(),coins,points:pts,on:true,role:spectator?'spectator':'player'}];
+ const all=arenaReady?[...botRoster,...roster()]:[...bots.map(b=>({name:b.n,coins:b.c,points:b.p,on:b.on,role:'bot'})),{id,name:myName(),coins,points:pts,on:true,role:spectator?'spectator':'player'}];
  return all.sort((a,b)=>(b.points||0)-(a.points||0));
 }
 function board(){
@@ -210,6 +210,7 @@ function say(text){
 function updatePresence(){
  if(!arenaReady||!arenaChannel)return;
  arenaChannel.track({name:myName(),role:spectator?'spectator':'player',points:pts,online:true,updatedAt:Date.now()});
+ if(arenaClient)arenaClient.from('archer_human_presence').upsert({client_id:id,display_name:myName(),mode:spectator?'spectator':'player',last_seen_at:new Date().toISOString()},{onConflict:'client_id'}).then(()=>{});
  board();
 }
 function updateModeUI(){
@@ -234,17 +235,22 @@ function stepRemoteShots(dt){
   if(r.t>=1.12){S.remove(r.arrow);remoteShots.splice(i,1)}
  }
 }
+function enqueueBotEvent(row){if(!row||botSeen.has(row.id))return;botSeen.add(row.id);botQueue.push(row);if(botSeen.size>500)botSeen=new Set([...botSeen].slice(-250))}
+function handleBotEvent(row){const p=row.payload||{};if(row.event_type==='shot')showRemoteShot(p);else if(row.event_type==='chat')addMsg((p.name||'ربات')+' 🤖',p.text||'',false);else if(row.event_type==='score'){const b=botRoster.find(x=>x.bot_id===row.bot_id);if(b)Object.assign(b,{points:p.points,coins:p.coins,wins:p.wins,losses:p.losses});board()}}
+setInterval(()=>{if(botQueue.length)handleBotEvent(botQueue.shift())},900);
+async function loadBotState(){if(!arenaClient)return;const [br,ev]=await Promise.all([arenaClient.from('archer_bot_profiles').select('*').eq('active',true).order('bot_id'),arenaClient.from('archer_bot_events').select('*').gte('created_at',new Date(Date.now()-12000).toISOString()).order('id',{ascending:true}).limit(30)]);if(!br.error)botRoster=(br.data||[]).map(b=>({...b,name:b.display_name,role:'bot',on:true}));if(!ev.error)(ev.data||[]).forEach(enqueueBotEvent);board()}
 function connectArena(){
  if(!window.supabase||!window.supabase.createClient){$('roomstatus').textContent='اتصال زنده در دسترس نیست';return}
  try{
-  const client=window.supabase.createClient(ARENA_URL,ARENA_KEY);
+  arenaClient=window.supabase.createClient(ARENA_URL,ARENA_KEY);
   arenaChannel=client.channel('archer-global-arena',{config:{broadcast:{self:false},presence:{key:id}}});
   arenaChannel.on('broadcast',{event:'chat'},({payload})=>{if(payload&&payload.id!==id)addMsg(payload.name||'بازیکن',payload.text||'',false)});
   arenaChannel.on('broadcast',{event:'shot'},({payload})=>{if(payload&&payload.id!==id)showRemoteShot(payload)});
   arenaChannel.on('broadcast',{event:'score'},({payload})=>{if(payload&&payload.id!==id){const found=roster().find(p=>p.id===payload.id);if(found)found.points=payload.points||found.points;board()}});
+  arenaChannel.on('postgres_changes',{event:'INSERT',schema:'public',table:'archer_bot_events'},({new:row})=>enqueueBotEvent(row));
   arenaChannel.on('presence',{event:'sync'},()=>{onlineRoster=roster();board()});
   arenaChannel.subscribe(async status=>{
-   if(status==='SUBSCRIBED'){arenaReady=true;updatePresence();$('roomstatus').textContent='🟢 به میدان زنده وصل شدی';board()}
+   if(status==='SUBSCRIBED'){arenaReady=true;updatePresence();loadBotState();setInterval(()=>{if(arenaReady)updatePresence()},15000);$('roomstatus').textContent='🟢 به میدان زنده وصل شدی';board()}
    else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){arenaReady=false;$('roomstatus').textContent='اتصال زنده قطع شد؛ در حال تلاش مجدد'}
   });
  }catch(e){$('roomstatus').textContent='خطا در اتصال میدان زنده'}
