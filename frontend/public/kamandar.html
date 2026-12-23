@@ -321,7 +321,7 @@ async function connectMainWallet(){const {data:{session}}=await arenaClient.auth
 newWind();hud();
 
 $('preRequestBtn').onclick=submitPreGameCoinRequest;
-$('preStart').onclick=()=>{if(!walletReady){$('preUser').textContent='برای بازی ابتدا وارد حساب اصلی شو';return;}if(!(Number(coins)>=10)){$('preUser').textContent='برای هر تیر ۱۰ سکه لازم داری؛ موجودی کافی نیست';return;}$('preGame').classList.add('hide');spectator=true;updateModeUI();$('msg').textContent='برای ورود به مسابقه، از وسط صفحه انگشتت را به سمت پایین بکش';};
+$('preStart').onclick=()=>{if(!walletReady){$('preUser').textContent='برای بازی ابتدا وارد حساب اصلی شو';return;}if(!(Number(coins)>=10)){$('preUser').textContent='برای هر تیر ۱۰ سکه لازم داری؛ موجودی کافی نیست';return;}$('preGame').classList.add('hide');spectator=false;updateModeUI();if(arenaReady)updatePresence();$('msg').textContent='🏹 وارد بازی شدی؛ نشانه بگیر و شلیک کن';};
 $('preWatch').onclick=()=>{$('preGame').classList.add('hide');spectator=true;updateModeUI();$('msg').textContent='حالت تماشا رایگان است؛ مسابقه را زنده دنبال کن';};
 $('send').onclick=()=>{if(say($('txt').value))$('txt').value=''};
 $('txt').onkeydown=e=>{if(e.key=='Enter')$('send').click()};
