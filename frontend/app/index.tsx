@@ -5,6 +5,7 @@ import {supabase} from "../src/lib/supabase";
 
 type Profile={username?:string|null;display_name?:string|null;coins?:number|null;role?:string|null;status?:string|null};
 const games=[
+ {id:"solo-archery",title:"کماندار سه‌بعدی",subtitle:"تمرین تک‌نفره • ۱۰ تیر در هر راند",image:"https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=90",live:true,icon:"🏹"},
  {id:"archer",title:"تیروکمان",subtitle:"بازی آنلاین تیراندازی",image:"https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=90",live:true,icon:"🏹"},
  {id:"classic-archery",title:"کمانداران دوئل",subtitle:"رقابت آنلاین تیراندازی یک‌به‌یک",image:"https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=90",live:true,icon:"🎯"},
  {id:"cups",title:"توپ و لیوان",subtitle:"حدس بزن توپ زیر کدام لیوان است",image:"https://images.unsplash.com/photo-1622543925917-763c34d1a86e?w=1200&q=90",live:false,icon:"🎯"},
@@ -31,7 +32,7 @@ export default function Index(){
     <View style={s.headerSpacer}/>
     <View style={s.brandBox}><Text style={s.brand}>ARENA PLAY</Text><Text style={s.welcome}>خوش آمدی، {profile?.display_name||profile?.username||"بازیکن"}</Text></View>
    </View>
-   {games.map(g=><Pressable key={g.id} onPress={()=>router.push((g.id==="archer"?"/archer":g.id==="classic-archery"?"/classic-archery":{pathname:"/coming",params:{game:g.id,title:g.title}}) as never)} style={s.heroCard}>
+   {games.map(g=><Pressable key={g.id} onPress={()=>router.push((g.id==="solo-archery"?"/solo-archery":g.id==="archer"?"/archer":g.id==="classic-archery"?"/classic-archery":{pathname:"/coming",params:{game:g.id,title:g.title}}) as never)} style={s.heroCard}>
     <ImageBackground source={{uri:g.image}} resizeMode="cover" style={s.heroImage} imageStyle={s.heroImageStyle}>
      <View style={s.heroShade}/>
      <View style={s.heroTop}><View style={[s.liveBadge,!g.live&&{backgroundColor:"#555"}]}><Text style={s.liveText}>{g.live?"آنلاین ⚡":"به‌زودی"}</Text></View></View>
@@ -50,6 +51,7 @@ export default function Index(){
     <Text style={s.drawerCaption}>بخش‌های حساب</Text>
     {links.map(item=><Pressable key={item.route} style={s.drawerItem} onPress={()=>go(item.route)}><Text style={s.drawerIcon}>{item.icon}</Text><Text style={s.drawerLabel}>{item.label}</Text><Text style={s.arrow}>‹</Text></Pressable>)}
     {(profile?.role==="owner"||profile?.role==="manager")&&<Pressable style={s.drawerItem} onPress={()=>go("/admin")}><Text style={s.drawerIcon}>⚙</Text><Text style={s.drawerLabel}>مرکز مدیریت</Text><Text style={s.arrow}>‹</Text></Pressable>}
+    <Pressable style={s.drawerItem} onPress={()=>{setDrawer(false);router.push("/solo-archery" as never);}}><Text style={s.drawerIcon}>🎯</Text><Text style={s.drawerLabel}>کماندار سه‌بعدی</Text><Text style={s.arrow}>‹</Text></Pressable>
     <Pressable style={s.drawerItem} onPress={()=>{setDrawer(false);router.push("/archer" as never);}}><Text style={s.drawerIcon}>🏹</Text><Text style={s.drawerLabel}>کماندار آنلاین</Text><Text style={s.arrow}>‹</Text></Pressable>
     <Pressable style={s.drawerItem} onPress={()=>{setDrawer(false);router.push("/classic-archery" as never);}}><Text style={s.drawerIcon}>🎯</Text><Text style={s.drawerLabel}>کمانداران دوئل</Text><Text style={s.arrow}>‹</Text></Pressable>
     <View style={s.divider}/>
