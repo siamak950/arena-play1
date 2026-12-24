@@ -343,7 +343,7 @@ function blow(t){const gust=Math.sin(t/900)*Math.min(.6,Math.abs(base)*.1);wind+
 const w=Math.round(wind);if(w!==shown){shown=w;const a=Math.abs(w),E=$('wind');E.classList.toggle('storm',a>=5);
 E.innerHTML=w?'<b>'+(w<0?'⬅':'➡').repeat(a>=5?3:a>=3?2:1)+'</b>باد '+(a<3?'ملایم':a<5?'متوسط':'شدید')+' '+fa(a):'<b>•</b>بدون باد'}
 if(WG){const a=Math.abs(wind);WG.gain.setTargetAtTime(mute?0:.08+a*.09,A.currentTime,.2);WF.frequency.setTargetAtTime(220+a*140,A.currentTime,.2)}}
-const bots=['آرش','سارا','رضا','مریم','امیر','نگار','کامران','الهام','حسین','پریسا','بهرام','زهرا','فرهاد','نیما','شیرین'].map(n=>({n,c:1000,p:0,skill:rnd(6,9.3)})).map((b,i)=>Object.assign(b,{on:i%4!=3}));
+const bots=['آرش','سارا','رضا','مریم','امیر','نگار','کامران','الهام','حسین','پریسا','بهرام','زهرا','فرهاد','نیما','شیرین'].map((n,i)=>({n,c:1000,p:0,skill:rnd(6,9.3),on:i%4!==3}));
 // ===== میدان زنده مشترک: حضور، چت و نمایش تیرهای بازیکنان =====
 const ARENA_URL='https://picnglvztaremrbbcxii.supabase.co';
 const ARENA_KEY='sb_publishable_xTLgwpJZOryRqmVCSslyvA_Tu2xdNrb';
