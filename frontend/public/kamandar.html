@@ -243,6 +243,7 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
    <div class="preStat"><b id="preLosses">۰</b><small>باخت‌ها</small></div>
    <div class="preStat"><b id="prePoints">۰</b><small>⭐ امتیاز</small></div>
   </div>
+  <section class="preSection" id="gameInstructionBox" style="display:none"><h3 id="gameInstructionTitle">📖 راهنمای بازی</h3><div id="gameInstructionText" style="white-space:pre-wrap;line-height:1.9;color:#e3eee6;font-size:12px"></div></section>
   <div class="preActions">
    <button id="preStart" class="preStart" type="button">🏹 ورود به مسابقه</button>
    <button id="preWatch" class="preWatch" type="button">🎥 تماشای رایگان</button>
@@ -471,6 +472,7 @@ async function connectArena(){
   arenaClient=window.supabase.createClient(ARENA_URL,ARENA_KEY);
   if(window.__ARENA_AUTH__?.access_token&&window.__ARENA_AUTH__?.refresh_token){await arenaClient.auth.setSession(window.__ARENA_AUTH__);}
   const {data:{session}}=await arenaClient.auth.getSession();if(session)id=String(session.user.id).replace(/-/g,'').slice(0,32);
+  if(session){try{const {data:guide,error:guideError}=await arenaClient.rpc('game_get_instruction',{p_game_key:'archer'});if(!guideError&&guide&&String(guide.description||'').trim()){const box=$('gameInstructionBox');$('gameInstructionTitle').textContent=guide.title||'📖 راهنمای بازی';$('gameInstructionText').textContent=guide.description;box.style.display='block';}}catch(e){console.warn('Game instructions unavailable',e)}}
   connectMainWallet();
   arenaChannel=arenaClient.channel('archer-global-arena',{config:{broadcast:{self:false},presence:{key:id}}});
   arenaChannel.on('broadcast',{event:'chat'},({payload})=>{if(payload&&payload.id!==id)addMsg(payload.name||'بازیکن',payload.text||'',false)});
