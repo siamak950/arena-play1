@@ -158,7 +158,7 @@ export default function ClassicArchery(){
       </View>
       {aim&&<View pointerEvents="none" style={[s.crosshair,{left:aim.x-13,top:aim.y-13}]}><View style={s.crossH}/><View style={s.crossV}/><View style={s.crossDot}/></View>}
       <View pointerEvents="none" style={s.boardHint}><Text style={s.boardHintText}>{myTurn?"روی صفحه لمس کن و نشانه بگیر":"نوبت حریف است"}</Text></View>
-      <Text pointerEvents="none" style={s.bowEmoji}>🏹</Text>
+      <Text style={s.bowEmoji}>🏹</Text>
     </View>
     <View style={s.actionRow}>
      <Text style={s.turnMessage}>{myTurn?"نوبت توست، نشانه بگیر!":"در انتظار شلیک حریف…"}</Text>
