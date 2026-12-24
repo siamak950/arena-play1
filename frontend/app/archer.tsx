@@ -26,7 +26,7 @@ export default function Archer(){
    <Pressable onPress={()=>router.back()} style={s.back}><Text style={s.backText}>‹ بازگشت</Text></Pressable>
    <View style={s.brandBlock}><View style={s.sealFrame}><Text style={s.seal}>☼</Text></View><View style={{flex:1}}><Text style={s.title}>کمان‌دار آنلاین</Text><Text style={s.subtitle}>میدان تیراندازان ایران • رقابت جوانمردانه</Text></View></View>
   </View>
-  <WebView key={authScript} source={{uri:GAME_URL}} injectedJavaScriptBeforeContentLoaded={authScript} javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} style={s.webview}/>
+  <WebView textZoom={100} key={authScript} source={{uri:GAME_URL}} injectedJavaScriptBeforeContentLoaded={authScript} javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} style={s.webview}/>
  </View>;
 }
 const s=StyleSheet.create({
