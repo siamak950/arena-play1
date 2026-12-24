@@ -65,6 +65,11 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 #fire:disabled{opacity:.55;filter:grayscale(.7)}
 #err{display:none;position:fixed;z-index:9;top:0;left:0;right:0;background:#7a1f1f;padding:12px;line-height:1.9}
 
+/* Telegram Mini App: reserve the native header/back-button area so it never covers the wallet HUD */
+html.telegram-webapp .stats{top:calc(env(safe-area-inset-top,0px) + 48px)!important}
+html.telegram-webapp #wind,html.telegram-webapp #time,html.telegram-webapp #pot{top:calc(env(safe-area-inset-top,0px) + 98px)!important}
+html.telegram-webapp #roomstatus{top:calc(env(safe-area-inset-top,0px) + 148px)!important}
+
 /* PRE-GAME SCREEN: rebuilt */
 #preGame{position:fixed!important;inset:0!important;z-index:1000!important;display:grid;place-items:center;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top,0px) + 14px) 12px calc(env(safe-area-inset-bottom,0px) + 14px);background:radial-gradient(ellipse at 50% 0%,#315f49 0%,#142b24 48%,#07140f 100%);pointer-events:auto;isolation:isolate}
 #preGame.hide{display:none!important}
@@ -257,6 +262,7 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
  </main>
 </div></div>
 <script>
+if(window.Telegram?.WebApp){document.documentElement.classList.add('telegram-webapp');try{window.Telegram.WebApp.expand()}catch(e){}}
 function showErr(m){const e=document.getElementById('err');e.style.display='block';e.textContent=m}
 window.onerror=(m,u,l)=>showErr('خطای بازی: '+m+' (خط '+l+')');
 </script>
