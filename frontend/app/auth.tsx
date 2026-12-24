@@ -13,7 +13,7 @@ export default function AuthScreen(){
  const [initData,setInitData]=useState("");const [telegramName,setTelegramName]=useState("");
  const [loginUsername,setLoginUsername]=useState("");const [password,setPassword]=useState("");const [password2,setPassword2]=useState("");
  const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [ready,setReady]=useState(false);const [standalone,setStandalone]=useState(false);const [showPassword,setShowPassword]=useState(false);
- const goToAccount=async(_userId?:string)=>{router.replace("/archer" as never);};
+ const goToAccount=async(_userId?:string)=>{router.replace("/" as never);};
  useEffect(()=>{let alive=true;let timer:number|undefined;let timeout:number|undefined;let sessionCheckStarted=false;
  if(Platform.OS!=="web"){setStandalone(true);setReady(true);return()=>{alive=false;};}
  const load=()=>{if(!alive)return false;const web=window.Telegram?.WebApp;try{web?.ready();web?.expand();}catch{}const fragment=window.location.hash.startsWith("#")?window.location.hash.slice(1):window.location.hash;const fragmentData=new URLSearchParams(fragment).get("tgWebAppData")||"";const data=(typeof web?.initData==="string"&&web.initData.length>0)?web.initData:fragmentData;
