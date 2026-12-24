@@ -8,7 +8,6 @@ const games=[
  {id:"archer",title:"تیروکمان",subtitle:"بازی آنلاین تیراندازی",image:"https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=90",live:true,icon:"🏹"},
  {id:"hokm",title:"حکم",subtitle:"بازی ورق چهار نفره آنلاین",image:"https://images.unsplash.com/photo-1606167668584-78701c57f13d?w=1200&q=90",live:true,icon:"🂡"}
 ];
-const upcoming=[{id:"dice",title:"تاس",icon:"🎲"},{id:"backgammon",title:"تخته‌نرد",icon:"⚄"},{id:"ludo",title:"منچ",icon:"▦"}];
 const links=[
  {label:"حساب من",icon:"👤",route:"/profile"},
  {label:"کیف پول سکه",icon:"▣",route:"/buy-coins"},
