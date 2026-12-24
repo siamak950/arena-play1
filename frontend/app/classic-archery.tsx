@@ -88,7 +88,6 @@ export default function ClassicArchery(){
   setMatch(null);setMatchId("");setAim(null);
  };
 
- const opponentId=match?(match.player_one===userId?match.player_two:match.player_one):null;
  const myTurn=!!match&&match.status==="active"&&match.turn_user_id===userId;
  const remaining=match?.turn_deadline?Math.max(0,Math.ceil((new Date(match.turn_deadline).getTime()-clock)/1000)):0;
  const myScore=match?(match.player_one===userId?match.player_one_score:match.player_two_score):0;
