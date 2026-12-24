@@ -450,7 +450,7 @@ function updateModeUI(){
  $('modeBtn').textContent=spectator?'🎥 تماشا':'🏹 ورود به بازی';
  $('modeBtn').classList.toggle('watch',spectator);
  $('fire').disabled=spectator||!walletReady||currentRoundStatus!=='active'||roundShotCount>=3||shotSubmitting;
- $('fire').textContent=spectator?'تماشاگر هستی':roundShotCount>=3?'هر سه تیر ثبت شد':'🏹 تیر '+fa(roundShotCount+1)+' از ۳';
+ $('fire').textContent=spectator?'تماشاگر هستی':'🏹 نگه دار و رها کن';
  $('msg').textContent=spectator?'حالت تماشا: تیراندازی بازیکنان را زنده ببین':currentRoundStatus==='active'?(roundShotCount>=3?'هر سه تیر ثبت شد؛ منتظر پایان دور باش':'تیر '+fa(roundShotCount+1)+' از ۳؛ نشانه بگیر و شلیک کن'):'برای ورود به دور بعد آماده شو';
 }
 function showRemoteShot(payload){
