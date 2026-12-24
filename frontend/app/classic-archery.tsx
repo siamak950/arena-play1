@@ -14,6 +14,7 @@ export default function ClassicArchery(){
  const router=useRouter();
  const [userId,setUserId]=useState("");
  const [name,setName]=useState("کماندار");
+ const [opponentName,setOpponentName]=useState("بازیکن آنلاین");
  const [coins,setCoins]=useState(0);
  const [matchId,setMatchId]=useState("");
  const [match,setMatch]=useState<MatchState|null>(null);
@@ -88,6 +89,8 @@ export default function ClassicArchery(){
   setMatch(null);setMatchId("");setAim(null);
  };
 
+ const opponentId=match?(match.player_one===userId?match.player_two:match.player_one):null;
+ useEffect(()=>{let live=true;if(!opponentId){setOpponentName("بازیکن آنلاین");return()=>{live=false;};}void supabase.from("game_profiles").select("display_name,username").eq("id",opponentId).maybeSingle().then(({data})=>{if(live&&data)setOpponentName(data.display_name||data.username||"بازیکن آنلاین");});return()=>{live=false;};},[opponentId]);
  const myTurn=!!match&&match.status==="active"&&match.turn_user_id===userId;
  const remaining=match?.turn_deadline?Math.max(0,Math.ceil((new Date(match.turn_deadline).getTime()-clock)/1000)):0;
  const myScore=match?(match.player_one===userId?match.player_one_score:match.player_two_score):0;
@@ -130,7 +133,7 @@ export default function ClassicArchery(){
    <View style={s.scoreRow}>
     <View style={s.playerBox}><Text style={s.playerLabel}>تو</Text><Text style={s.score}>{myScore}</Text><Text style={s.playerName}>{name}</Text></View>
     <View style={s.vs}><Text style={s.vsText}>VS</Text><Text style={s.turnNo}>{Math.min(match.turn_no,10)} / 10</Text></View>
-    <View style={s.playerBox}><Text style={s.playerLabel}>حریف</Text><Text style={s.score}>{opponentScore}</Text><Text style={s.playerName}>بازیکن آنلاین</Text></View>
+    <View style={s.playerBox}><Text style={s.playerLabel}>حریف</Text><Text style={s.score}>{opponentScore}</Text><Text style={s.playerName}>{opponentName}</Text></View>
    </View>
 
    {match.status==="waiting"&&<View style={s.waitBox}><ActivityIndicator color="#e7c46b" size="large"/><Text style={s.waitTitle}>در انتظار حریف…</Text><Text style={s.muted}>به‌محض ورود بازیکن دیگر، دوئل آغاز می‌شود.</Text><Pressable onPress={cancelQueue} style={s.secondary}><Text style={s.secondaryText}>لغو انتظار</Text></Pressable></View>}
@@ -144,7 +147,7 @@ export default function ClassicArchery(){
       onResponderMove={e=>setAim({x:e.nativeEvent.locationX,y:e.nativeEvent.locationY})}>
       <View style={s.sky}/>
       <View style={s.ground}/>
-      <View style={s.targetStand}/>
+      <View style={[s.targetStand,{left:targetX-2.5,top:targetY+40,height:Math.max(0,board.height-targetY-40-board.height*.22)}]}/>
       <View style={[s.target,{left:targetX-43,top:targetY-43}]}>
        <View style={[s.ring,{width:86,height:86,borderRadius:43,borderColor:"#fff",backgroundColor:"#e9e1c8"}]}>
         <View style={[s.ring,{width:68,height:68,borderRadius:34,borderColor:"#d83b35",backgroundColor:"#d83b35"}]}>
@@ -179,7 +182,7 @@ const s=StyleSheet.create({
  header:{height:62,flexDirection:"row",alignItems:"center",paddingHorizontal:14,borderBottomWidth:1,borderColor:"#394b3e",gap:10},back:{width:38,height:38,borderRadius:12,backgroundColor:"#24392d",alignItems:"center",justifyContent:"center"},backText:{fontSize:32,color:"#e7c46b",lineHeight:34},headText:{flex:1,alignItems:"flex-end"},title:{fontSize:18,fontWeight:"900",color:"#f1dfb1"},subtitle:{fontSize:10,color:"#9daf9f",marginTop:2},wallet:{flexDirection:"row",gap:6,alignItems:"center",backgroundColor:"#302b1d",borderRadius:18,paddingHorizontal:12,paddingVertical:8},coin:{color:"#f2c64f",fontSize:14},walletText:{color:"#f2d88a",fontWeight:"900",fontSize:12},
  lobby:{padding:18,gap:16,flexGrow:1,justifyContent:"center"},logo:{alignItems:"center",paddingVertical:16},logoBow:{fontSize:66},logoTitle:{fontSize:24,color:"#e5c46b",fontWeight:"900",letterSpacing:2,marginTop:5},logoSub:{fontSize:13,color:"#b5c6b7",marginTop:7},infoCard:{backgroundColor:"#1a2c23",borderColor:"#465c42",borderWidth:1,borderRadius:18,padding:16,gap:9},infoTitle:{fontSize:16,color:"#f0d99d",fontWeight:"900",textAlign:"right",marginBottom:3},infoLine:{fontSize:12,color:"#d1ddd2",textAlign:"right",lineHeight:22},primary:{minHeight:54,borderRadius:15,backgroundColor:"#e4bf5d",alignItems:"center",justifyContent:"center",padding:12},primaryText:{color:"#1a211b",fontSize:15,fontWeight:"900"},disabled:{opacity:.6},error:{color:"#ff9a8b",fontSize:12,textAlign:"center",marginTop:8},note:{fontSize:11,color:"#8da295",textAlign:"center",lineHeight:19},
  game:{flex:1,paddingHorizontal:12,paddingTop:10,paddingBottom:16},scoreRow:{height:86,flexDirection:"row",alignItems:"center",justifyContent:"space-between",backgroundColor:"#1a2c23",borderRadius:16,borderWidth:1,borderColor:"#4c6048",paddingHorizontal:10},playerBox:{flex:1,alignItems:"center"},playerLabel:{fontSize:10,color:"#a9bca9"},score:{fontSize:26,fontWeight:"900",color:"#f0d37a"},playerName:{fontSize:11,color:"#e3e8dd"},vs:{width:50,alignItems:"center"},vsText:{fontSize:15,fontWeight:"900",color:"#e5c46b"},turnNo:{fontSize:10,color:"#a5b2a5",marginTop:4},waitBox:{flex:1,alignItems:"center",justifyContent:"center",gap:14},waitTitle:{fontSize:20,color:"#f0d99d",fontWeight:"900"},secondary:{borderWidth:1,borderColor:"#9b7950",paddingHorizontal:22,paddingVertical:10,borderRadius:12,marginTop:8},secondaryText:{color:"#e7cda0",fontWeight:"800"},
- wind:{alignItems:"center",paddingVertical:10},windText:{color:"#c8d7c5",fontSize:12},board:{flex:1,minHeight:250,maxHeight:500,borderRadius:20,overflow:"hidden",borderWidth:2,borderColor:"#71815b",backgroundColor:"#b7cba0",position:"relative"},sky:{...StyleSheet.absoluteFillObject,backgroundColor:"#8ba9a0"},ground:{position:"absolute",left:0,right:0,bottom:0,height:"22%",backgroundColor:"#45634b",borderTopWidth:3,borderColor:"#a5a66e"},targetStand:{position:"absolute",width:5,height:"42%",backgroundColor:"#73563a",left:"50%",top:"47%",marginLeft:-2},target:{position:"absolute",width:86,height:86,alignItems:"center",justifyContent:"center"},ring:{position:"absolute",borderWidth:5,backgroundColor:"#f5f0d8"},crosshair:{position:"absolute",width:26,height:26,borderWidth:1,borderColor:"#e8f4e8",borderRadius:13,alignItems:"center",justifyContent:"center"},crossH:{position:"absolute",width:26,height:1,backgroundColor:"#e8f4e8"},crossV:{position:"absolute",height:26,width:1,backgroundColor:"#e8f4e8"},crossDot:{width:4,height:4,borderRadius:2,backgroundColor:"#e8f4e8"},boardHint:{position:"absolute",top:10,left:10,right:10,alignItems:"center"},boardHintText:{color:"#17251c",fontSize:11,fontWeight:"900",backgroundColor:"#f0e6c8cc",paddingHorizontal:12,paddingVertical:6,borderRadius:14},bowEmoji:{position:"absolute",bottom:8,left:12,fontSize:38},
+ wind:{alignItems:"center",paddingVertical:10},windText:{color:"#c8d7c5",fontSize:12},board:{flex:1,minHeight:250,maxHeight:500,borderRadius:20,overflow:"hidden",borderWidth:2,borderColor:"#71815b",backgroundColor:"#b7cba0",position:"relative"},sky:{...StyleSheet.absoluteFillObject,backgroundColor:"#8ba9a0"},ground:{position:"absolute",left:0,right:0,bottom:0,height:"22%",backgroundColor:"#45634b",borderTopWidth:3,borderColor:"#a5a66e"},targetStand:{position:"absolute",width:5,backgroundColor:"#73563a"},target:{position:"absolute",width:86,height:86,alignItems:"center",justifyContent:"center"},ring:{position:"absolute",borderWidth:5,backgroundColor:"#f5f0d8"},crosshair:{position:"absolute",width:26,height:26,borderWidth:1,borderColor:"#e8f4e8",borderRadius:13,alignItems:"center",justifyContent:"center"},crossH:{position:"absolute",width:26,height:1,backgroundColor:"#e8f4e8"},crossV:{position:"absolute",height:26,width:1,backgroundColor:"#e8f4e8"},crossDot:{width:4,height:4,borderRadius:2,backgroundColor:"#e8f4e8"},boardHint:{position:"absolute",top:10,left:10,right:10,alignItems:"center"},boardHintText:{color:"#17251c",fontSize:11,fontWeight:"900",backgroundColor:"#f0e6c8cc",paddingHorizontal:12,paddingVertical:6,borderRadius:14},bowEmoji:{position:"absolute",bottom:8,left:12,fontSize:38},
  actionRow:{paddingTop:10,gap:9},turnMessage:{textAlign:"center",color:"#d4e0d4",fontSize:12},fire:{height:50,borderRadius:14,backgroundColor:"#65705f",alignItems:"center",justifyContent:"center"},fireReady:{backgroundColor:"#e6bf58"},fireText:{color:"#1c2118",fontWeight:"900",fontSize:16},
  resultBox:{flex:1,alignItems:"center",justifyContent:"center",gap:14},resultTitle:{fontSize:22,fontWeight:"900",color:"#f2d68c",textAlign:"center"},resultScore:{fontSize:42,color:"#fff",fontWeight:"900"}
 });
