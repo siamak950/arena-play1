@@ -14,6 +14,7 @@
 
 ## فناوری
 - Frontend: Expo Router / React Native، Android و Web.
+- بازی جدید: کمانداران دوئل، رقابت آنلاین یک‌به‌یک با حساب مشترک Arena Play و داوری امتیاز در Supabase.
 - Backend: FastAPI برای health و مسیرهای پایه احراز هویت.
 - Database/Auth: Supabase Postgres و Auth.
 - CI: تست Backend، بررسی TypeScript و export وب.
