@@ -147,11 +147,15 @@ export default function ClassicArchery(){
       <View style={s.ground}/>
       <View style={s.targetStand}/>
       <View style={[s.target,{left:targetX-43,top:targetY-43}]}>
-       <View style={[s.ring,{width:86,height:86,borderRadius:43,borderColor:"#fff"}]}/>
-       <View style={[s.ring,{width:68,height:68,borderRadius:34,borderColor:"#d83b35"}]}/>
-       <View style={[s.ring,{width:48,height:48,borderRadius:24,borderColor:"#f2d34f"}]}/>
-       <View style={[s.ring,{width:27,height:27,borderRadius:14,borderColor:"#d83b35"}]}/>
-       <View style={[s.ring,{width:9,height:9,borderRadius:5,borderColor:"#fff",backgroundColor:"#fff"}]}/>
+       <View style={[s.ring,{width:86,height:86,borderRadius:43,borderColor:"#fff",backgroundColor:"#e9e1c8"}]}>
+        <View style={[s.ring,{width:68,height:68,borderRadius:34,borderColor:"#d83b35",backgroundColor:"#d83b35"}]}>
+         <View style={[s.ring,{width:48,height:48,borderRadius:24,borderColor:"#f2d34f",backgroundColor:"#f2d34f"}]}>
+          <View style={[s.ring,{width:27,height:27,borderRadius:14,borderColor:"#d83b35",backgroundColor:"#d83b35"}]}>
+           <View style={[s.ring,{width:9,height:9,borderRadius:5,borderColor:"#fff",backgroundColor:"#fff"}]}/>
+          </View>
+         </View>
+        </View>
+       </View>
       </View>
       {aim&&<View pointerEvents="none" style={[s.crosshair,{left:aim.x-13,top:aim.y-13}]}><View style={s.crossH}/><View style={s.crossV}/><View style={s.crossDot}/></View>}
       <View pointerEvents="none" style={s.boardHint}><Text style={s.boardHintText}>{myTurn?"روی صفحه لمس کن و نشانه بگیر":"نوبت حریف است"}</Text></View>
