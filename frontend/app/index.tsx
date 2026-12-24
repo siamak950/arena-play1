@@ -9,7 +9,7 @@ const games=[
  {id:"cups",title:"توپ و لیوان",subtitle:"حدس بزن توپ زیر کدام لیوان است",image:"https://images.unsplash.com/photo-1622543925917-763c34d1a86e?w=1200&q=90",live:false,icon:"🎯"},
  {id:"hokm",title:"حکم",subtitle:"بازی ورق چهار نفره",image:"https://images.unsplash.com/photo-1606167668584-78701c57f13d?w=1200&q=90",live:false,icon:"🂡"}
 ];
-const upcoming=[{title:"تاس",icon:"🎲"},{title:"تخته‌نرد",icon:"⚄"},{title:"منچ",icon:"▦"}];
+const upcoming=[{id:"dice",title:"تاس",icon:"🎲"},{id:"backgammon",title:"تخته‌نرد",icon:"⚄"},{id:"ludo",title:"منچ",icon:"▦"}];
 const links=[
  {label:"حساب من",icon:"👤",route:"/profile"},
  {label:"کیف پول سکه",icon:"▣",route:"/buy-coins"},
@@ -30,14 +30,14 @@ export default function Index(){
     <View style={s.headerSpacer}/>
     <View style={s.brandBox}><Text style={s.brand}>ARENA PLAY</Text><Text style={s.welcome}>خوش آمدی، {profile?.display_name||profile?.username||"بازیکن"}</Text></View>
    </View>
-   {games.map(g=><Pressable key={g.id} onPress={()=>router.push((g.id==="archer"?"/archer":"/coming") as never)} style={s.heroCard}>
+   {games.map(g=><Pressable key={g.id} onPress={()=>router.push((g.id==="archer"?"/archer":{pathname:"/coming",params:{game:g.id,title:g.title}}) as never)} style={s.heroCard}>
     <ImageBackground source={{uri:g.image}} resizeMode="cover" style={s.heroImage} imageStyle={s.heroImageStyle}>
      <View style={s.heroShade}/>
      <View style={s.heroTop}><View style={[s.liveBadge,!g.live&&{backgroundColor:"#555"}]}><Text style={s.liveText}>{g.live?"آنلاین ⚡":"به‌زودی"}</Text></View></View>
      <View style={s.heroBottom}><Text style={s.heroTitle}>{g.title}</Text><Text style={s.heroSubtitle}>{g.subtitle}</Text></View>
     </ImageBackground>
    </Pressable>)}
-   <View style={s.upcomingRow}>{upcoming.map(item=><View key={item.title} style={s.upcomingCard}><Text style={s.upcomingIcon}>{item.icon}</Text><Text style={s.upcomingTitle}>{item.title}</Text><Text style={s.upcomingSoon}>به‌زودی</Text></View>)}</View>
+   <View style={s.upcomingRow}>{upcoming.map(item=><Pressable key={item.id} onPress={()=>router.push(({pathname:"/coming",params:{game:item.id,title:item.title}}) as never)} style={s.upcomingCard}><Text style={s.upcomingIcon}>{item.icon}</Text><Text style={s.upcomingTitle}>{item.title}</Text><Text style={s.upcomingSoon}>به‌زودی</Text></Pressable>)}</View>
    <View style={s.actions}>
     <Pressable style={s.actionButton} onPress={()=>go("/profile")}><Text style={s.actionText}>حساب من</Text><Text style={s.actionIcon}>👤</Text></Pressable>
     <Pressable style={s.actionButton} onPress={()=>go("/buy-coins")}><Text style={s.actionText}>کیف سکه</Text><Text style={s.actionIcon}>▣</Text></Pressable>
