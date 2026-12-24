@@ -152,6 +152,43 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
  #dock #snd{width:40px!important;min-width:40px!important}
  #dock #watchGame{min-width:82px!important;font-size:10px!important}
 }
+
+/* Final isolated control bar: fixed icon buttons, flexible action button */
+#dock{
+ display:flex!important;direction:rtl!important;align-items:stretch!important;
+ gap:6px!important;left:8px!important;right:8px!important;
+ bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;
+ height:46px!important;padding:0!important;margin:0!important;
+}
+#dock>button{
+ box-sizing:border-box!important;display:flex!important;
+ align-items:center!important;justify-content:center!important;
+ flex:0 0 auto!important;height:46px!important;min-height:46px!important;
+ max-height:46px!important;margin:0!important;padding:0 8px!important;
+ line-height:1!important;letter-spacing:0!important;
+ border-radius:10px!important;white-space:nowrap!important;
+ transform:none!important;align-self:stretch!important;
+}
+#dock>#fire{
+ flex:1 1 0!important;width:auto!important;min-width:0!important;
+ font-size:clamp(11px,3.4vw,14px)!important;font-weight:700!important;
+}
+#dock>#snd{
+ flex:0 0 42px!important;width:42px!important;min-width:42px!important;
+ max-width:42px!important;font-size:18px!important;
+}
+#dock>#watchGame{
+ flex:0 0 112px!important;width:112px!important;min-width:112px!important;
+ max-width:112px!important;font-size:11px!important;padding:0 5px!important;
+}
+@media(max-width:360px){
+ #dock{gap:5px!important;height:42px!important}
+ #dock>button{height:42px!important;min-height:42px!important;max-height:42px!important}
+ #dock>#snd{flex-basis:38px!important;width:38px!important;min-width:38px!important;max-width:38px!important}
+ #dock>#watchGame{flex-basis:100px!important;width:100px!important;min-width:100px!important;max-width:100px!important;font-size:10px!important}
+ #dock>#fire{font-size:11px!important}
+}
+
 </style></head><body>
 <div id="err"></div>
 <div id="v">
