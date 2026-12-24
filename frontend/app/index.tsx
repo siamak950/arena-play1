@@ -5,7 +5,7 @@ import {supabase} from "../src/lib/supabase";
 
 type Profile={username?:string|null;display_name?:string|null;coins?:number|null;role?:string|null;status?:string|null};
 const games=[
- {id:"archer",title:"کماندار آنلاین",subtitle:"رقابت تیراندازی آنلاین",image:"https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=90",live:true,icon:"🏹"},
+ {id:"archer",title:"تیروکمان",subtitle:"بازی آنلاین تیراندازی",image:"https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=90",live:true,icon:"🏹"},
  {id:"cups",title:"توپ و لیوان",subtitle:"حدس بزن توپ زیر کدام لیوان است",image:"https://images.unsplash.com/photo-1622543925917-763c34d1a86e?w=1200&q=90",live:false,icon:"🎯"},
  {id:"hokm",title:"حکم",subtitle:"بازی ورق چهار نفره",image:"https://images.unsplash.com/photo-1606167668584-78701c57f13d?w=1200&q=90",live:false,icon:"🂡"}
 ];
