@@ -33,7 +33,7 @@ The live test requires four distinct active Arena accounts and four separate bro
 Do not run a live four-account test against customer balances. Use dedicated test accounts with a small test entry fee.
 
 ## Backups
-Run `scripts/backup-supabase.sh` from a trusted host with `SUPABASE_DB_URL` configured. Store backups outside the web root and off-host. Verify restores periodically. Supabase's managed backup frequency/retention depends on the project's plan; this script is an additional export, not a substitute for provider backups.
+A daily GitHub Actions workflow is included. Add the `SUPABASE_DB_URL` database connection string as a repository Actions secret to activate it; artifacts are retained for 14 days. You can also run `scripts/backup-supabase.sh` from a trusted host with the same variable configured. Store long-term backups outside the web root and off-host. Verify restores periodically. Supabase's managed backup frequency/retention depends on the project's plan; this script is an additional export, not a substitute for provider backups.
 
 ## Capacity and millions of users
 No millions-of-concurrent-users claim is made. The current deployment has not undergone a load test. Start with staged k6 tests against a staging project, monitor Supabase Realtime concurrent connections, Postgres CPU/IO, query latency, connection pool saturation and API errors, then increase limits/compute based on measurements. At larger scale, introduce a dedicated realtime gateway, Redis for ephemeral presence/rate limits, queue-based background work, and multiple stateless gateway instances behind a load balancer. Do not add these costs before a measured bottleneck justifies them.
