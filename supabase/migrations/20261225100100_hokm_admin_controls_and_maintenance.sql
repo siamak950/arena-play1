@@ -69,4 +69,7 @@ revoke all on function public.hokm_admin_update_service_settings(boolean,text,te
 grant execute on function public.hokm_admin_update_service_settings(boolean,text,text) to authenticated;
 revoke all on function public.hokm_admin_list_rooms() from public,anon;
 grant execute on function public.hokm_admin_list_rooms() to authenticated;
-grant execute on function public.hokm_get_service_settings() to anon,authenticated;
+revoke all on function public.hokm_capture_match_history() from public,anon,authenticated;
+revoke all on function public.hokm_maintenance_write_guard() from public,anon,authenticated;
+revoke all on function public.hokm_get_service_settings() from public,anon;
+grant execute on function public.hokm_get_service_settings() to authenticated;
