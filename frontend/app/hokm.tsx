@@ -23,7 +23,7 @@ export default function Hokm(){
   });
   return()=>{alive=false;subscription.unsubscribe();};
  },[router]);
- if(!authScript)return <View style={s.loading}><ActivityIndicator size="large" color="#e5c34d"/><Text style={s.text}>در حال اتصال امن به بازی حکم…</Text></View>;
+ if(!authScript)return <View style={s.loading}><ActivityIndicator size="large" color="#e5c34d"/><Text style={s.text}>در حال اتصال امن به حکم پادشاهی…</Text></View>;
  return <View style={s.page}>
   <WebView key={authScript} source={{uri:GAME_URL}} injectedJavaScriptBeforeContentLoaded={authScript}
    javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false}
