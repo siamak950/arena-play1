@@ -1,32 +1,3 @@
 {
-  "expo": {
-    "name": "حکم پادشاهی",
-    "slug": "hokm-padeshahi",
-    "scheme": "hokmpadeshahi",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "userInterfaceStyle": "dark",
-    "plugins": [
-      "expo-router"
-    ],
-    "web": {
-      "bundler": "metro",
-      "output": "static"
-    },
-    "android": {
-      "package": "com.siamak.arena.play"
-    },
-    "extra": {
-      "router": {
-        "origin": false
-      },
-      "eas": {
-        "projectId": "a29e49c7-761f-44fd-ad75-13e578837400"
-      }
-    },
-    "owner": "siamakafshin",
-    "experiments": {
-      "baseUrl": "/arena-play1"
-    }
-  }
+ "expo":{"name":"Arena","slug":"arena-shell","scheme":"arena","version":"1.0.0","orientation":"portrait","userInterfaceStyle":"dark","plugins":["expo-router"],"web":{"bundler":"metro","output":"static"},"android":{"package":"com.siamak.arena.play"},"extra":{"router":{"origin":false},"eas":{"projectId":"a29e49c7-761f-44fd-ad75-13e578837400"}},"owner":"siamakafshin","experiments":{"baseUrl":"/arena-play1"}}
 }

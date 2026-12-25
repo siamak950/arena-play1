@@ -1,33 +1,14 @@
-# حکم پادشاهی
+# Arena — clean shell
 
-برنامه مستقل بازی حکم چهار نفره، فارسی و راست‌چین برای وب و اندروید.
+This repository contains only the account entry shell and the retained Supabase database migrations for account identity, email verification, central wallet and administrative wallet controls.
 
-## ساختار برنامه
-- حکم پادشاهی یک برنامه مستقل است و زیرمجموعه منوی Arena یا هیچ بخش بازی دیگری نیست.
-- صفحه ورود و ثبت‌نام، دروازه اصلی برنامه است.
-- پس از ورود موفق، کاربر مستقیماً وارد بازی حکم تمام‌صفحه می‌شود.
-- بازی اصلی در WebView اندروید و iframe تمام‌صفحه وب اجرا می‌شود.
-- شناسه بسته اندروید برای حفظ امکان به‌روزرسانی نصب‌های قبلی عمداً تغییر داده نشده است.
+No game client, game artwork, game routes, game assets or legacy game interface is included.
 
-## اتصال حساب
-- پروژه Supabase: `picnglvztaremrbbcxii`
-- ورود و ثبت‌نام با نام کاربری و رمز از Edge Function `username-auth` انجام می‌شود.
-- نشست Supabase برای ورود پایدار استفاده می‌شود.
-- کلید service_role نباید در کلاینت یا مخزن قرار گیرد.
+## Frontend
+Expo Router app. Authentication continues to use the existing Supabase Edge Function `username-auth`. The Supabase client persists the authenticated session.
 
-## فناوری
-- Expo Router / React Native
-- بازی حکم در `frontend/public/hokm_online.html`
-- Supabase Auth و Postgres
+## Database
+The existing Supabase migration history is retained to avoid breaking the live account and wallet schema. Migration files are backend/database history; they are not included in the client bundle.
 
-## اجرای محلی
-```bash
-cd frontend
-npm install
-npm run typecheck
-npm run web
-npm run build:web
-```
-
-## انتشار
-تغییرات هویت و مسیر ورود برنامه در مخزن اعمال شده‌اند. ساخت و نصب APK و آزمون ورود واقعی روی دستگاه جداگانه باید از طریق workflow انتشار تأیید شود.
+## Build
+`cd frontend && npm install && npm run build:web`
