@@ -144,6 +144,8 @@ export default function HokmScreen() {
   const me = game?.players?.find(p=>p.seat===game.my_seat);
   const isOwner = game?.room?.owner_id===userId;
   const isMyTurn = game?.room?.turn_seat===game?.my_seat;
+  const ownHands = me?.team===2 ? game?.room?.team2_hands : game?.room?.team1_hands;
+  const opponentHands = me?.team===2 ? game?.room?.team1_hands : game?.room?.team2_hands;
 
   return <View style={s.page}>
     <View style={s.top}>
@@ -203,7 +205,7 @@ export default function HokmScreen() {
       {game?.room?.status==="playing" && <View style={s.card}>
         <Text style={s.heading}>{isMyTurn?"نوبت شماست":"در انتظار نوبت"}</Text>
         <Text style={s.muted}>حکم: {SUITS.find(x=>x.id===game.room.trump_suit)?.label || "—"} · دست {game.room.hand_no} · دور {game.room.trick_no}</Text>
-        <Text style={s.muted}>امتیاز دست‌ها: تیم شما {game.room.team1_hands} - {game.room.team2_hands} تیم رقیب</Text>
+        <Text style={s.muted}>امتیاز دست‌ها: تیم شما {ownHands} - {opponentHands} تیم رقیب</Text>
         <View style={s.cards}>{(game.my_hand||[]).map(card=><Pressable key={card} disabled={!isMyTurn||busy} onPress={()=>playCard(card)} style={[s.playCard,!isMyTurn&&s.cardDisabled]}><Text style={[s.cardText,["H","D"].includes(card[0])&&s.red]}>{cardLabel(card)}</Text></Pressable>)}</View>
         {isMyTurn&&<Text style={s.muted}>برای بازی، یکی از کارت‌های خود را انتخاب کن.</Text>}
       </View>}
