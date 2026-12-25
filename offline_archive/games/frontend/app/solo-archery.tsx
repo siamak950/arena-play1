@@ -1,6 +1,0 @@
-import {Pressable,Text,View,StyleSheet} from "react-native";
-import {useRouter} from "expo-router";
-import {WebView} from "react-native-webview";
-import GAME_HTML from "../src/lib/soloArcheryHtml";
-export default function SoloArchery(){const router=useRouter();return <View style={s.page}><View style={s.header}><Pressable onPress={()=>router.back()} style={s.back}><Text style={s.backText}>‹ بازگشت</Text></Pressable><View style={s.brand}><Text style={s.title}>کماندار سه‌بعدی</Text><Text style={s.sub}>تمرین تک‌نفره Arena Play</Text></View></View><WebView source={{html:GAME_HTML,baseUrl:"https://siamak950.github.io/arena-play1/"}} javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} setSupportMultipleWindows={false} style={s.web}/></View>}
-const s=StyleSheet.create({page:{flex:1,backgroundColor:"#101b25"},header:{height:58,flexDirection:"row",alignItems:"center",paddingHorizontal:12,gap:12,backgroundColor:"#14231d",borderBottomWidth:1,borderBottomColor:"#b18b45"},back:{paddingHorizontal:12,paddingVertical:8,borderRadius:10,backgroundColor:"#26392d"},backText:{color:"#f2d58f",fontWeight:"800"},brand:{flex:1,alignItems:"flex-end"},title:{color:"#f2d58f",fontWeight:"900",fontSize:15},sub:{color:"#b8c5b8",fontSize:10,marginTop:3},web:{flex:1,backgroundColor:"#101b25"}});
