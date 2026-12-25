@@ -8,7 +8,7 @@ export default function Root({ children }: PropsWithChildren) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#101411" />
-        <title>ARENA PLAY</title>
+        <title>حکم پادشاهی</title>
         <ScrollViewStyleReset />
         <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
       </head>
