@@ -6,7 +6,6 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "icon": "./assets/icon.png",
     "plugins": [
       "expo-router"
     ],
@@ -15,11 +14,7 @@
       "output": "static"
     },
     "android": {
-      "package": "com.siamak.arena.play",
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#062b16"
-      }
+      "package": "com.siamak.arena.play"
     },
     "extra": {
       "router": {
