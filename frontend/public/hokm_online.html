@@ -906,7 +906,9 @@ $('dr').addEventListener('click',goFull);}
       const session = event.data.session;
       if (!session?.access_token || !session?.refresh_token) return resolve(false);
       const {error} = await db.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
-      resolve(!error);
+      if (error) { resolve(false); return; }
+      resolve(true);
+      if (window.__HOKM_BOOT__ && !window.__HOKM_USER_READY__) void window.__HOKM_BOOT__();
     });
   });
   const $ = id => document.getElementById(id);
@@ -1232,6 +1234,7 @@ $('dr').addEventListener('click',goFull);}
   const boot = async () => {
     try{
       await ensureSession();
+      window.__HOKM_USER_READY__=true;
       window.__ARENA_BALANCE__=centralBalance();
       $('login').hidden=true; $('rooms').hidden=true;
       const saved=localStorage.getItem(activeKey);
@@ -1246,6 +1249,7 @@ $('dr').addEventListener('click',goFull);}
       }else await showRooms();
     }catch(err){showLoginHelp(errorText(err));}
   };
+  window.__HOKM_BOOT__ = boot;
   db.auth.onAuthStateChange((_event,session)=>{
     if(!session){disconnectRoom();hub.style.display='none';showLoginHelp('برای ورود به بازی، ابتدا در Arena Play وارد حساب شوید.');}
   });
