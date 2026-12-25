@@ -39,7 +39,16 @@ export default function Index(){
    <View style={s.brandBox}><Text style={s.brand}>ARENA PLAY</Text><Text style={s.welcome}>خوش آمدی، {profile?.display_name||profile?.username||"بازیکن"}</Text></View>
    <View style={s.walletPill}><Text style={s.walletCoin}>◆</Text><Text style={s.walletSmall}>{Number(profile?.coins||0).toLocaleString("fa-IR")}</Text></View>
   </View>
-  <View style={s.empty}/>
+  <View style={s.empty}>
+   <Pressable onPress={()=>router.push("/hokm" as never)} style={s.gameCard}>
+    <Text style={s.gameIcon}>🂡</Text>
+    <View style={s.gameInfo}>
+     <Text style={s.gameTitle}>حکم آنلاین</Text>
+     <Text style={s.gameSubtitle}>بازی چهار نفره با کیف پول مرکزی Arena Play</Text>
+    </View>
+    <Text style={s.gameArrow}>‹</Text>
+   </Pressable>
+  </View>
   <Modal visible={drawer} transparent animationType="fade" onRequestClose={()=>setDrawer(false)}>
    <View style={s.modalRoot}>
     <Pressable style={s.shade} onPress={()=>setDrawer(false)}/>
@@ -73,7 +82,13 @@ const s=StyleSheet.create({
  walletPill:{height:42,minWidth:78,borderRadius:24,backgroundColor:"#302817",flexDirection:"row",alignItems:"center",justifyContent:"center",gap:7,paddingHorizontal:12},
  walletCoin:{fontSize:19,color:"#e5c34d",fontWeight:"900"},
  walletSmall:{fontSize:12,color:"#e5c34d",fontWeight:"800"},
- empty:{flex:1},
+ empty:{flex:1,justifyContent:"center",paddingHorizontal:18},
+ gameCard:{minHeight:112,borderRadius:20,backgroundColor:"#1d261f",borderWidth:1,borderColor:"#9b7c3e",flexDirection:"row",alignItems:"center",padding:18,gap:14},
+ gameIcon:{fontSize:42,color:"#e5c34d"},
+ gameInfo:{flex:1,alignItems:"flex-end"},
+ gameTitle:{fontSize:20,fontWeight:"900",color:"#f2d58f"},
+ gameSubtitle:{fontSize:11,color:"#b9b1a0",marginTop:6,textAlign:"right"},
+ gameArrow:{fontSize:32,color:"#d7b75d"}
  modalRoot:{flex:1,flexDirection:"row"},
  shade:{...StyleSheet.absoluteFillObject,backgroundColor:"#000b"},
  drawer:{width:"82%",maxWidth:350,backgroundColor:"#171717",paddingTop:48,paddingHorizontal:18,paddingBottom:25,borderRightWidth:1,borderColor:"#8a7130"},
