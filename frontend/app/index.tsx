@@ -20,6 +20,6 @@ export default function Index(){
  },[router]);
  return <View style={{flex:1,backgroundColor:"#101811",alignItems:"center",justifyContent:"center",gap:12}}>
   <ActivityIndicator size="large" color="#e5c34d"/>
-  <Text style={{color:"#e5c34d"}}>در حال ورود به بازی حکم…</Text>
+  <Text style={{color:"#e5c34d"}}>در حال ورود به حکم پادشاهی…</Text>
  </View>;
 }
