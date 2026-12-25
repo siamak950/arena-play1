@@ -2,7 +2,7 @@ import React,{useEffect,useRef} from "react";
 import {View,StyleSheet} from "react-native";
 import {useRouter} from "expo-router";
 import {supabase} from "../src/lib/supabase";
-const GAME_URL="/arena-play1/hokm_online.html?v=hokm-padeshahi-1";
+const GAME_URL="/arena-play1/hokm_online.html?v=hokm-padeshahi-2";
 const GAME_ORIGIN="https://siamak950.github.io";
 export default function HokmWeb(){
  const router=useRouter();const frame=useRef<HTMLIFrameElement|null>(null);
