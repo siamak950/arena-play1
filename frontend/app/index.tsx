@@ -88,7 +88,7 @@ const s=StyleSheet.create({
  gameInfo:{flex:1,alignItems:"flex-end"},
  gameTitle:{fontSize:20,fontWeight:"900",color:"#f2d58f"},
  gameSubtitle:{fontSize:11,color:"#b9b1a0",marginTop:6,textAlign:"right"},
- gameArrow:{fontSize:32,color:"#d7b75d"}
+ gameArrow:{fontSize:32,color:"#d7b75d"},
  modalRoot:{flex:1,flexDirection:"row"},
  shade:{...StyleSheet.absoluteFillObject,backgroundColor:"#000b"},
  drawer:{width:"82%",maxWidth:350,backgroundColor:"#171717",paddingTop:48,paddingHorizontal:18,paddingBottom:25,borderRightWidth:1,borderColor:"#8a7130"},
