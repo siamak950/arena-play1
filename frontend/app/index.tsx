@@ -1,9 +1,11 @@
 import React,{useState} from "react";
+import {useRouter} from "expo-router";
 import {ActivityIndicator,KeyboardAvoidingView,Platform,Pressable,StyleSheet,Text,TextInput,View} from "react-native";
 import {supabase} from "../src/lib/supabase";
 const URL="https://picnglvztaremrbbcxii.supabase.co";
 const KEY="sb_publishable_xTLgwpJZOryRqmVCSslyvA_Tu2xdNrb";
 export default function AuthScreen(){
+ const router=useRouter();
  const [mode,setMode]=useState<"login"|"register">("login");
  const [username,setUsername]=useState(""); const [password,setPassword]=useState(""); const [repeat,setRepeat]=useState("");
  const [busy,setBusy]=useState(false); const [message,setMessage]=useState("");
@@ -19,7 +21,7 @@ export default function AuthScreen(){
    if(!result.session?.access_token||!result.session?.refresh_token)throw new Error("پاسخ ورود سرور ناقص است.");
    const {error}=await supabase.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token}); if(error)throw error;
    if(result.profile?.status!=="active"){await supabase.auth.signOut();throw new Error(result.profile?.status==="pending"?"حساب در انتظار تأیید است.":"حساب فعال نیست.");}
-   setMessage("ورود موفق بود.");
+   setMessage("ورود موفق بود."); router.replace("/hokm");
   }catch(e:any){const map:Record<string,string>={invalid_password:"رمز عبور اشتباه است.",invalid_login_identifier:"نام کاربری اشتباه است.",account_not_found:"حسابی پیدا نشد."};setMessage(map[e?.message]||e?.message||"خطای نامشخص.");}
   finally{setBusy(false);}
  };
