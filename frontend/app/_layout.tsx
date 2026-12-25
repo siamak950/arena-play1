@@ -18,7 +18,7 @@ export default function RootLayout(){
   const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>void ping());
   return()=>{alive=false;if(timer)clearInterval(timer);appSub.remove();subscription.unsubscribe();};
  },[]);
- return <View style={s.app}><StatusBar style="light"/><Stack screenOptions={{headerShown:false,contentStyle:{backgroundColor:"#101811"}}}/><View pointerEvents="none" style={s.ornament}><View style={s.topRule}/><View style={s.seal}><Text style={s.sealText}>☼</Text></View><View style={s.bottomRule}/><Text style={s.brand}>اَریا • ARENA PLAY • ایران</Text></View></View>;
+ return <View style={s.app}><StatusBar style="light"/><Stack screenOptions={{headerShown:false,contentStyle:{backgroundColor:"#101811"}}}/><View pointerEvents="none" style={s.ornament}><View style={s.topRule}/><View style={s.seal}><Text style={s.sealText}>☼</Text></View><View style={s.bottomRule}/><Text style={s.brand}>حکم پادشاهی</Text></View></View>;
 }
 
 export function ErrorBoundary({error,retry}:ErrorBoundaryProps){
