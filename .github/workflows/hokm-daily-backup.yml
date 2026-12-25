@@ -1,0 +1,31 @@
+name: Hokm daily database backup
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Export Supabase database
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p backup
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::warning::Set the SUPABASE_DB_URL repository secret to enable backups."
+            exit 0
+          fi
+          umask 077
+          pg_dump "$SUPABASE_DB_URL" --format=custom --no-owner --no-acl --file "backup/arena-$(date -u +%Y%m%dT%H%M%SZ).dump"
+      - name: Store encrypted workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hokm-database-backup-${{ github.run_id }}
+          path: backup/*.dump
+          retention-days: 14
+          if-no-files-found: ignore
