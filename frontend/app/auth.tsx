@@ -1,4 +1,4 @@
-import {useEffect,useState} from "react";
+import {useEffect,useState,useRef} from "react";
 import {Pressable,StyleSheet,Text,TextInput,View,ActivityIndicator,ScrollView,KeyboardAvoidingView,Platform,Animated,Image} from "react-native";
 import {useLocalSearchParams,useRouter} from "expo-router";
 import {supabase} from "../src/lib/supabase";
@@ -8,7 +8,7 @@ const auroraBg='data:image/svg+xml;utf8,'+encodeURIComponent(auroraSvg);
 const SUPABASE_URL=process.env.EXPO_PUBLIC_SUPABASE_URL??"https://picnglvztaremrbbcxii.supabase.co";
 const SUPABASE_KEY=process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY??process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY??"sb_publishable_xTLgwpJZOryRqmVCSslyvA_Tu2xdNrb";
 export default function AuthScreen(){
- const router=useRouter();const params=useLocalSearchParams<{next?:string}>();
+ const router=useRouter();const params=useLocalSearchParams<{next?:string}>();\n const scrollRef=useRef<ScrollView>(null);\n const revealField=()=>{setTimeout(()=>scrollRef.current?.scrollToEnd({animated:true}),250);};
  const [mode,setMode]=useState<"register"|"login">(params.next==="admin"?"login":"login");
  const [initData,setInitData]=useState("");const [telegramName,setTelegramName]=useState("");
  const [loginUsername,setLoginUsername]=useState("");const [password,setPassword]=useState("");const [password2,setPassword2]=useState("");
@@ -30,9 +30,9 @@ html,body,#root{background:#10202b!important;font-family:Vazirmatn,Tahoma,sans-s
 #aurora-login-button{background:#fff;color:#173039;box-shadow:0 6px 24px #7ff0c055}
 `;document.head.appendChild(style);return()=>style.remove();},[]);
 
- return <KeyboardAvoidingView style={s.screen} behavior={Platform.OS==="ios"?"padding":undefined}>
+ return <KeyboardAvoidingView style={s.screen} behavior={Platform.OS==="ios"?"padding":"height"} keyboardVerticalOffset={Platform.OS==="ios"?24:0}>
  <View pointerEvents="none" style={s.sky}><Image source={{uri:auroraBg}} resizeMode="cover" style={StyleSheet.absoluteFill}/><View style={s.snowLayer}>{Array.from({length:28},(_,i)=><View key={i} style={[s.snowDot,{left:(((i*37)%100)+"%") as `${number}%`,top:(((i*61)%100)+"%") as `${number}%`,opacity:.25+(i%5)*.12}]}/>)}</View></View>
- <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
+ <ScrollView ref={scrollRef} style={{flex:1}} contentContainerStyle={s.container} keyboardShouldPersistTaps="always" keyboardDismissMode="on-drag">
  <View nativeID="aurora-login-card" style={s.card}>
   <View style={s.targetArea}>
    <Animated.View style={[s.target,{transform:[{scale:targetPulse.interpolate({inputRange:[0,1],outputRange:[1,1.035]})}]}]}>
@@ -44,10 +44,10 @@ html,body,#root{background:#10202b!important;font-family:Vazirmatn,Tahoma,sans-s
   <View style={s.body}>
    <View style={s.avatar}><Text style={s.avatarIcon}>♙</Text></View>
    <Text style={s.welcome}>{mode==="register"?"ساخت حساب تازه":"خوش برگشتی"}</Text>
-   {mode==="register"&&<TextInput value={loginUsername} onChangeText={setLoginUsername} autoCapitalize="none" placeholder="نام کاربری" placeholderTextColor="#cfe0dc" style={s.input} textAlign="right"/>}
+   {mode==="register"&&<TextInput value={loginUsername} onChangeText={setLoginUsername} autoCapitalize="none" placeholder="نام کاربری" placeholderTextColor="#cfe0dc" style={s.input} textAlign="right" onFocus={revealField} returnKeyType="next"/>}
    {mode==="login"&&<TextInput value={loginUsername} onChangeText={setLoginUsername} autoCapitalize="none" placeholder="نام کاربری" placeholderTextColor="#cfe0dc" style={s.input} textAlign="right"/>}
-   <TextInput value={password} onChangeText={setPassword} secureTextEntry={!showPassword} placeholder="رمز عبور" placeholderTextColor="#cfe0dc" style={s.input} textAlign="left"/>
-   {mode==="register"&&<TextInput value={password2} onChangeText={setPassword2} secureTextEntry={!showPassword} placeholder="تکرار رمز عبور" placeholderTextColor="#cfe0dc" style={s.input} textAlign="left"/>}
+   <TextInput value={password} onChangeText={setPassword} secureTextEntry={!showPassword} placeholder="رمز عبور" placeholderTextColor="#cfe0dc" style={s.input} textAlign="left" onFocus={revealField} returnKeyType={mode==="register"?"next":"go"} onSubmitEditing={mode==="login"?submit:undefined}/>
+   {mode==="register"&&<TextInput value={password2} onChangeText={setPassword2} secureTextEntry={!showPassword} placeholder="تکرار رمز عبور" placeholderTextColor="#cfe0dc" style={s.input} textAlign="left" onFocus={revealField} returnKeyType="go" onSubmitEditing={submit}/>}
    <Pressable onPress={()=>setShowPassword(!showPassword)} style={s.check}><View style={[s.checkbox,showPassword&&s.checked]}>{showPassword&&<Text style={s.tick}>✓</Text>}</View><Text style={s.checkText}>نمایش رمز</Text></Pressable>
    {!!error&&<Text style={s.error}>{error}</Text>}
    <Pressable nativeID="aurora-login-button" disabled={busy||!ready} onPress={submit} style={[s.go,(busy||!ready)&&s.disabled]}><Text style={s.goText}>{busy?"در حال بررسی...":mode==="register"?"ثبت‌نام":"ورود"}</Text></Pressable>
