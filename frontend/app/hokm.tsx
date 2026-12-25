@@ -45,7 +45,7 @@ export default function HokmScreen() {
 
   const loadRooms = useCallback(async () => {
     const data = await rpc("hokm_list_rooms");
-    setRooms(Array.isArray(data) ? data : []);
+    setRooms(Array.isArray(data) ? data.map((x:any)=>({...x,id:x.room_id,player_count:x.players})) : []);
   },[rpc]);
 
   const loadState = useCallback(async (id:string) => {
