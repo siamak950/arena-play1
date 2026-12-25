@@ -899,6 +899,16 @@ $('dr').addEventListener('click',goFull);}
   const db = createClient(PROJECT_URL, PUBLISHABLE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
+  const parentAuthReady = new Promise(resolve => {
+    if (window.parent === window) return resolve(false);
+    window.addEventListener('message', async event => {
+      if (event.source !== window.parent || event.data?.type !== 'ARENA_AUTH') return;
+      const session = event.data.session;
+      if (!session?.access_token || !session?.refresh_token) return resolve(false);
+      const {error} = await db.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
+      resolve(!error);
+    });
+  });
   const $ = id => document.getElementById(id);
   const escHtml = value => String(value ?? '').replace(/[&<>"']/g, c =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -982,8 +992,13 @@ $('dr').addEventListener('click',goFull);}
       });
       if(error) throw error;
     }
-    const {data:{session},error} = await db.auth.getSession();
+    let {data:{session},error} = await db.auth.getSession();
     if(error) throw error;
+    if(!session?.user && window.parent !== window) {
+      await Promise.race([parentAuthReady,new Promise(resolve=>setTimeout(resolve,5000))]);
+      ({data:{session},error} = await db.auth.getSession());
+      if(error) throw error;
+    }
     if(!session?.user) throw new Error('برای ورود به حکم، ابتدا با حساب Arena Play وارد شوید.');
     const {data,error:profileError} = await db.from('game_profiles')
       .select('id,username,display_name,coins,status,avatar_url')
