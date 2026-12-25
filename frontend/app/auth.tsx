@@ -9,7 +9,8 @@ const SUPABASE_URL=process.env.EXPO_PUBLIC_SUPABASE_URL??"https://picnglvztaremr
 const SUPABASE_KEY=process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY??process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY??"sb_publishable_xTLgwpJZOryRqmVCSslyvA_Tu2xdNrb";
 export default function AuthScreen(){
  const router=useRouter();const params=useLocalSearchParams<{next?:string}>();
- const scrollRef=useRef<ScrollView>(null);\n const revealField=()=>{setTimeout(()=>scrollRef.current?.scrollToEnd({animated:true}),250);};
+ const scrollRef=useRef<ScrollView>(null);
+ const revealField=()=>{setTimeout(()=>scrollRef.current?.scrollToEnd({animated:true}),250);};
  const [mode,setMode]=useState<"register"|"login">(params.next==="admin"?"login":"login");
  const [initData,setInitData]=useState("");const [telegramName,setTelegramName]=useState("");
  const [loginUsername,setLoginUsername]=useState("");const [password,setPassword]=useState("");const [password2,setPassword2]=useState("");
