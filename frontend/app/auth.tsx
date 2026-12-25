@@ -40,7 +40,7 @@ html,body,#root{background:#10202b!important;font-family:Vazirmatn,Tahoma,sans-s
     <View style={s.targetArrow}><Text style={s.arrowText}>➤</Text></View>
    </Animated.View>
   </View>
-  <Text nativeID="aurora-login-title" style={s.title}>AURORA</Text>
+  <Text nativeID="aurora-login-title" style={s.title}>حکم پادشاهی</Text>
   <View style={s.body}>
    <View style={s.avatar}><Text style={s.avatarIcon}>♙</Text></View>
    <Text style={s.welcome}>{mode==="register"?"ساخت حساب تازه":"خوش برگشتی"}</Text>
