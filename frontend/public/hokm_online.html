@@ -908,7 +908,7 @@ $('dr').addEventListener('click',goFull);}
       const {error} = await db.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
       if (error) { resolve(false); return; }
       resolve(true);
-      if (window.__HOKM_BOOT__ && !window.__HOKM_USER_READY__) void window.__HOKM_BOOT__();
+      if (window.__HOKM_BOOT__ && !window.__HOKM_USER_READY__ && !window.__HOKM_BOOT_RETRIED__) { window.__HOKM_BOOT_RETRIED__=true; void window.__HOKM_BOOT__(); }
     });
   });
   const $ = id => document.getElementById(id);
